@@ -1,23 +1,25 @@
 ---
-title: Integrate Strong Customer Authentication (SCA)
+title: Integrate Strong Customer Authentication in a mobile app
 audience:
   - dev
 related:
   - /users/concepts/consent
   - /users/concepts/consent/sca
   - /users/concepts/consent/statuses
+  - /users/guides/consent/integrate-sca-web
   - /users/guides/consent/configure-notifications
 ---
 
-# Integrate Strong Customer Authentication (SCA)
+# Integrate Strong Customer Authentication in a mobile app
 
 If you embed Swan into your own mobile app, integrate <Term id="sca">Strong Customer Authentication</Term> (SCA) using an **in-app browser** so your users complete SCA without leaving your app.
 Review [SCA in your mobile app](/users/concepts/consent/sca#mobile-app) for how this changes the default browser behavior and when the integration is relevant.
 
-:::danger In-app browser required
-For security reasons, all links **must open** in in-app browsers.<br />
-**Never use WebViews** to open URLs (`consentUrl` or `oAuthUrl`).
-:::
+import ScaOpenRules from '../../../_shared/partials/_sca-open-rules.mdx';
+
+<ScaOpenRules />
+
+Building a web app instead? Read [Integrate Strong Customer Authentication in a web app](/users/guides/consent/integrate-sca-web).
 
 ## What you'll need {#what-you-need}
 
@@ -161,11 +163,6 @@ openBrowser("https://my-company-api.com/auth").catch((error) => {
 This six-step process describes an ideal path for your users to consent.
 This example uses the action of creating a card.
 
-It's important that, when clicked, **consent links respect one of the following behaviors**:
-
-- Option 1: The link opens a pop-up that redirects the user to another page. Upon redirect, the pop-up closes automatically.
-- Option 2: The link opens within the same page, then redirects the user to the rest of the flow.
-
 ### 4.1 Create card button {#configure-consent-button}
 
 First, the user clicks a **Create a card** button in your app.
@@ -275,3 +272,22 @@ openBrowser(consentUrl).catch((error) => {
   console.error(error);
 });
 ```
+
+## Security recommendations {#security}
+
+The examples on this page are deliberately minimal. In production, treat the deep link as a public channel: any app on the device can register your custom URL scheme, and anyone can send your user a crafted link.
+
+**Do**
+
+- Redirect to your app with a short-lived, single-use code, and have the app exchange it for its session over HTTPS.
+- Bind that code to the app that started sign-in with a [PKCE](https://datatracker.ietf.org/doc/html/rfc7636) verifier, so an intercepted code is useless.
+- Only handle a callback while a sign-in started by your app is in progress.
+- Store the session identifier in the device's secure storage (Keychain on iOS, Keystore on Android).
+- Keep Swan tokens on your server, refresh them there, and revoke them when the user logs out.
+- Confirm the consent status by querying Swan's API from your server.
+
+**Don't**
+
+- Don't put a session identifier or a token in the deep link.
+- Don't store the session identifier in `AsyncStorage` or other unencrypted storage.
+- Don't trust the query parameters of a callback without checking them on your server.

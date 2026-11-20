@@ -19,7 +19,13 @@ import InfoNotVisible from '../../partials/_info-not-visible.mdx';
 
 View the physical card numbers, which is different from the virtual card numbers, by calling the `viewPhysicalCardNumbers` mutation which returns a consent.
 When you do this, make sure you're authenticated with a user access token using the name of the card's account member.
-Then a `consentUrl` is returned, inviting the user to start the <Term id="sca">Strong Customer Authentication</Term> with Swan.
+Then a `consentUrl` is returned, inviting the user to start <Term id="sca">Strong Customer Authentication</Term> (SCA) with Swan.
+
+import ScaOpenRules from '../../../_shared/partials/_sca-open-rules.mdx';
+
+<ScaOpenRules />
+
+For the full redirect flow with a code example, read [Integrate Strong Customer Authentication in a web app](/users/guides/consent/integrate-sca-web).
 
 import AfterConsent from '../../partials/_after-consent.mdx';
 
@@ -28,9 +34,9 @@ import AfterConsent from '../../partials/_after-consent.mdx';
 ![Swan card with information masked and revealed](../../../images/cards/cards-view-info.png)
 
 :::info Store `consentId`
-To avoid repeating the Strong Customer Authentication each time the client wants to reveal the card numbers, the same `consentUrl` can be called anytime for five minutes after the consent.
+To avoid repeating the Strong Customer Authentication (SCA) each time the client wants to reveal the card numbers, the same `consentUrl` can be called anytime for five minutes after the consent.
 Store the `consentId` on your side and run a consent query to check that the consent status is `Accepted` and the `updatedAt` is less than five minutes old, before reusing the `consentUrl`.
-The `consentUrl` only works in the cardholder's browser where the consent was completed.
+The `consentUrl` only works in the cardholder's browser where the `consentUrl` was opened, even if the cardholder confirms SCA on their phone.
 :::
 
 ### Mutation {#view-number-mutation}

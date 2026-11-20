@@ -1128,6 +1128,7 @@ module.exports = [
   { from: "/topics/users/consent/guide-create-multiconsent", to: "/users/guides/consent/create-multiconsent" },
   { from: "/topics/users/consent/guide-implement-s2s", to: "/users/guides/consent/implement-s2s" },
   { from: "/topics/users/consent/guide-integrate-sca", to: "/users/guides/consent/integrate-sca" },
+  { from: "/topics/users/consent/guide-integrate-sca-web", to: "/users/guides/consent/integrate-sca-web" },
   { from: "/topics/users/identifications", to: "/users/concepts/identifications/" },
   { from: "/topics/users/identifications/guide-get-identifications", to: "/users/guides/user-operations/get-info/identifications" },
   { from: "/topics/users/identifications/guide-get-latest-id", to: "/users/guides/user-operations/get-info/latest-identification" },

@@ -28,12 +28,12 @@ flowchart TD
     DC([Case created]) --> WIR[WaitingForInitialRequirements]
     WIR --> PIR[PendingInternalReview]
     PIR --> WFAI[WaitingForAdditionalInformation]
-    PIR --> WNSC[WaitingForNotaryShareDepositCertificate<br/><em>Notary reviews</em>]
+    PIR --> WNSC[WaitingForNotaryShareDepositCertificate<br/>Notary reviews]
     WFAI --> PIR
     PIR -.->|Transfer returned| WIR
     
     WNSC --> WRE[WaitingForRegisterExtract]
-    WRE --> WNT[WaitingForNotaryTransfer<br/><em>Notary reviews</em>]
+    WRE --> WNT[WaitingForNotaryTransfer<br/>Notary reviews]
     WNT -->|Approved| CO([Completed])
     WNT -.->|Rejected| WRE
     
@@ -69,14 +69,14 @@ Each [shareholder](/accounts/concepts/capital-deposits/shareholders) carries the
 ```mermaid
 %%{ init: { 'flowchart': { 'curve': 'linear' } } }%%
 flowchart LR
-    SC((Shareholder<br/>created)) -.-> P[Pending<br/>Onboarding]
-    P -.-> WV[WaitingFor<br/>Verification]
-    WV -.-> WT[WaitingFor<br/>Transfer]
-    WT -.-> CT[Capital<br/>Transferred]
-    CT -.-> CN[CapitalFunds<br/>WiredToNotary]
-    P -.-> CDC[CapitalDepositCanceled]
-    WV -.-> CDC
-    WT -.-> CDC
+    SC((Shareholder created)) --> P[PendingOnboarding]
+    P --> WV[WaitingForVerification]
+    WV --> WT[WaitingForTransfer]
+    WT --> CT[CapitalTransferred]
+    CT --> CN[CapitalFundsWiredToNotary]
+    P --> CDC[CapitalDepositCanceled]
+    WV --> CDC
+    WT --> CDC
     CT -.->|Swan only| CDC
     CN -.->|Swan only| CDC
     subgraph COM[Complete]
@@ -95,7 +95,7 @@ flowchart LR
 | --- | --- |
 | `PendingOnboarding` | Default status after the shareholder is created; the shareholder must complete their onboarding and their account must be created to continue.<br/><br/>**Next steps**: When the account is created, the status moves to `WaitingForVerification`, or directly to `WaitingForTransfer` if the account holder is already `Verified`. |
 | `WaitingForVerification` | Possible status if the account holder verification isn't complete at the moment the shareholder's account is created.<br/><br/>Status bypassed if the [account holder status](/accounts/concepts/account-holders/verification) is already `Verified`.<br/><br/>**Next steps**: When verification completes, the status moves to `WaitingForTransfer`. |
-| `WaitingForTransfer` | Waiting for the shareholder to deposit the full share capital in their Swan account created during onboarding, which must be transferred from an account belonging to the shareholder. The transfer must be a [SEPA Credit Transfer](/accounts/concepts/capital-deposits/shareholders#transfer-requirements); international credit transfers aren't accepted and are rejected automatically.<br/><br/>**Next steps**: When the full share capital arrives, the status moves to `CapitalTransferred`. |
+| `WaitingForTransfer` | Waiting for the shareholder to deposit the full expected capital deposit amount in their Swan account created during onboarding, which must be transferred from an account held in the shareholder's name. The transfer must be a [SEPA Credit Transfer](/accounts/concepts/capital-deposits/shareholders#transfer-requirements); international credit transfers aren't accepted and are rejected automatically.<br/><br/>**Next steps**: When the full expected capital deposit amount arrives, the status moves to `CapitalTransferred`. |
 | `CapitalTransferred` | Waiting for the rest of the capital deposit case to be ready and the funds to be transferred to the notary.<br/><br/>**Next steps**: When Swan wires the funds to the notary, the status moves to `CapitalFundsWiredToNotary`. |
 | `CapitalFundsWiredToNotary` | Still waiting for the rest of the capital deposit case to be ready, but now the funds are with the notary. |
 | `CapitalDepositCanceled` | When a [`CapitalDepositCase` is `Canceled`](#case), the shareholder status changes to `CapitalDepositCanceled`. Every shareholder status can reach it.<br/><br/>After a shareholder reaches `CapitalTransferred`, you can no longer [cancel the case with the API](/accounts/guides/capital-deposits/cancel), but Swan still can.<br/><br/>If an account was already created for the shareholder, the account is also closed automatically. |
@@ -107,11 +107,11 @@ Each required document moves from `Pending` to `Uploaded`, then to `Validated` o
 ```mermaid
 %%{ init: { 'flowchart': { 'curve': 'linear' } } }%%
 flowchart LR
-    DC((Document<br/>created)) -..-> P[Pending]
-    P -..-> U[Uploaded]
-    U -..-> RF[Refused]
-    RF -..-> U
-    U -..-> V[Validated]
+    DC((Document created)) --> P[Pending]
+    P --> U[Uploaded]
+    U --> RF[Refused]
+    RF --> U
+    U --> V[Validated]
     subgraph F[Final status]
         V
     end

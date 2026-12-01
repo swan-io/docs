@@ -1,0 +1,31 @@
+---
+title: 3 December 2026
+type: release
+---
+
+## Improvements
+
+💎 It's now easier to see who manages each account from your Dashboard. The account administrator is the person who manages the Swan account: one of the company's legal representatives, or someone acting with a power of attorney. Your Dashboard now shows this role clearly and consistently on the onboarding, account holder, and account membership pages.
+
+- Company onboarding pages now show the account administrator.
+- Company account holder pages no longer label the account administrator as a legal representative, and they now list the company's legal representatives alongside its ultimate beneficial owners (UBOs).
+- Account membership pages show whether the member is the account administrator in the rights section.
+
+📄 Onboarding French associations is now faster. Swan now asks for the signed statutes during onboarding, so your users no longer get a follow-up document request after the review. For associations with the legal form Association déclarée or Association de droit local, the supporting document collection now requires the `SignedStatus` purpose alongside `GeneralAssemblyMinutes`. If you build your upload flow from the [list of required onboarding documents](/topics/onboarding/overview/guide-get-list) returned by the API, you don't need to change anything. If you hardcode the documents you collect, add the signed statutes for these associations.
+
+📮 Onboarding now catches invalid postal codes before the review. Swan checks each postal code against the format of the address country, and an onboarding with an invalid postal code can't be finalized. Make sure your onboarding forms show this error so your users can fix their address.
+
+## API updates
+
+### Upcoming breaking changes
+
+🔑 From **18 January 2027**, account members will need both `canInitiatePayments` and `canManageBeneficiaries` to initiate a credit transfer to an unsaved beneficiary. Members with `canInitiatePayments` only will still be able to pay trusted beneficiaries. This applies to `initiateCreditTransfers` and `initiateInternationalCreditTransfers`, in Sandbox and Live. After this date, a transfer to an unsaved beneficiary initiated by a member without `canManageBeneficiaries` returns a `ForbiddenRejection`. Before then, check which account members send credit transfers to new beneficiaries, and either give them `canManageBeneficiaries` or have the beneficiary added as trusted first. Learn more about [beneficiaries and membership permissions](/topics/payments/credit-transfers/#beneficiaries-permissions).
+
+### Reminders
+
+📄 On **14 December 2026**, the account statement API will stop returning its deprecated fields, and `generateAccountStatement` will reject the `statementType` input. If you read or generate account statements through the API, move to the replacement fields before this date, as [announced on 19 November](/changelog/19-november-2026#upcoming-breaking-changes). The changes apply to the `accountStatement` query, `Account.statements`, and the `generateAccountStatement` mutation:
+
+- `fees` is replaced by `feeCredits` and `feeDebits`.
+- `status` is replaced by the `statusInfo` object.
+- `type` is replaced by `format`, and the statement download URL is only available in `statusInfo`.
+- The `statementType` input of `generateAccountStatement` is replaced by `format`. Requests that still send `statementType` will be rejected.

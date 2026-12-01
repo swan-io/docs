@@ -642,11 +642,7 @@ module.exports = {
           label: "Fraud protection",
           link: { type: "doc", id: "partnership/protections/fraud/index" },
           collapsed: true,
-          items: [
-            "partnership/protections/fraud/types",
-            "partnership/protections/fraud/support-playbook",
-            "partnership/protections/fraud/quick-reference",
-          ],
+          items: ["partnership/protections/fraud/types"],
         },
         "partnership/protections/secure-integration/index",
         "partnership/protections/data",

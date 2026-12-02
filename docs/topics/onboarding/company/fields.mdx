@@ -4,6 +4,7 @@ title: Company onboarding fields
 
 import CountryCodeAddress from '../partials/_country-code-address.mdx';
 import CountryCodeBirth from '../partials/_country-code-birth.mdx';
+import NationalityCode from '../partials/_nationality-code.mdx';
 import IneligibleTerritory from '../partials/_ineligible-territory.mdx';
 
 # Company onboarding fields
@@ -51,6 +52,8 @@ If you provide `accountAdmin` information through the API and include the onboar
 | `preferredLanguage` | <Req /> | <Req /> | <Req /> | <Req /> | <Req /> | <Req /> |
 | `taxIdentificationNumber` | <Opt /> | <Opt /> | <Opt /> | <Opt /> | <Opt /> | <Opt /> |
 | `typeOfRepresentation` | <Req /> | <Req /> | <Req /> | <Req /> | <Req /> | <Req /> |
+
+<NationalityCode />
 
 **Available options**
 
@@ -229,6 +232,8 @@ Each individual must have a `type` that determines which additional fields are r
 
 ⁶ `nationality` is required if `type` is `LegalRepresentative` or `LegalRepresentativeAndUltimateBeneficialOwner`.
 
+<NationalityCode />
+
 **Available options**
 
 - `type`: `UltimateBeneficialOwner`, `LegalRepresentative`, `LegalRepresentativeAndUltimateBeneficialOwner`.
@@ -260,13 +265,13 @@ Each individual must have a `type` that determines which additional fields are r
 | `birthDate` | <Req /> | <Req /> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ⁸</span> | <Req /> | <Req /> | <Req /> |
 | `city` | <Req /> | <Req /> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ⁸</span> | <Req /> | <Req /> | <Req /> |
 | `country` | <Req /> | <Req /> | <Req /> | <Req /> | <Req /> | <Req /> |
-
-
 | `postalCode` | <span style={{whiteSpace: "nowrap"}}><Cnd /> ⁹</span> | <NA /> | <NA /> | <NA /> | <NA /> | <NA /> |
 
 ⁸ In Germany, `birthDate` and `city` are required if `relatedIndividuals[i].type` is `LegalRepresentative` or `LegalRepresentativeAndUltimateBeneficialOwner`.
 
 ⁹ `postalCode` is required if `relatedIndividuals[i].birthInfo.country` is `FRA`. Don't provide it otherwise.
+
+<CountryCodeBirth />
 
 An ultimate beneficial owner can be any age. A legal representative (`LegalRepresentative` or `LegalRepresentativeAndUltimateBeneficialOwner`) must be 18 or older, otherwise the request is rejected. `birthDate` can't be in the future.
 
@@ -276,8 +281,6 @@ An ultimate beneficial owner can be any age. A legal representative (`LegalRepre
 
 | Field | 🇫🇷<br/>France | 🇧🇪<br/>Belgium | 🇩🇪<br/>Germany | 🇮🇹<br/>Italy | 🇳🇱<br/>Netherlands | 🇪🇸<br/>Spain |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
-
-
 | `taxIdentificationNumber` | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹⁰</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹⁰</span> | <Req /> | <Req /> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹⁰</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹⁰</span> |
 
 ¹⁰ `taxIdentificationNumber` is required if `relatedIndividuals[i].type` is `UltimateBeneficialOwner` or `LegalRepresentativeAndUltimateBeneficialOwner` and at least one of the following is true:
@@ -292,8 +295,6 @@ An ultimate beneficial owner can be any age. A legal representative (`LegalRepre
 | Field | 🇫🇷<br/>France | 🇧🇪<br/>Belgium | 🇩🇪<br/>Germany | 🇮🇹<br/>Italy | 🇳🇱<br/>Netherlands | 🇪🇸<br/>Spain |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
 | `isUnitedStatesPerson` | <Req /> | <Req /> | <Req /> | <Req /> | <Req /> | <Req /> |
-
-
 | `unitedStatesTaxIdentificationNumber` | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹¹</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹¹</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹¹</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹¹</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹¹</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹¹</span> |
 
 ¹¹ `unitedStatesTaxIdentificationNumber` is required if `relatedIndividuals[i].unitedStatesTaxInfo.isUnitedStatesPerson` is `true`.
@@ -317,8 +318,6 @@ The `ultimateBeneficialOwner` object is required if `type` is `UltimateBeneficia
 | Field | 🇫🇷<br/>France | 🇧🇪<br/>Belgium | 🇩🇪<br/>Germany | 🇮🇹<br/>Italy | 🇳🇱<br/>Netherlands | 🇪🇸<br/>Spain |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
 | `ultimateBeneficialOwner.qualificationType` | <Req /> | <Req /> | <Req /> | <Req /> | <Req /> | <Req /> |
-
-
 | `ultimateBeneficialOwner.ownership.type` | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹²</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹²</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹²</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹²</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹²</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹²</span> |
 | `ultimateBeneficialOwner.ownership.totalPercentage` | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹²</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹²</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹²</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹²</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹²</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹²</span> |
 | `ultimateBeneficialOwner.controlTypes` | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹³</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹³</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹³</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹³</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹³</span> | <span style={{whiteSpace: "nowrap"}}><Cnd /> ¹³</span> |

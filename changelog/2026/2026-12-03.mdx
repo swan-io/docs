@@ -11,7 +11,7 @@ type: release
 - Company account holder pages have a new **Legal representatives** tab, next to **Ultimate beneficial owners**.
 - On account membership pages, the **Rights** section shows **Account admin** instead of **Legal representative**.
 
-📄 Onboarding French associations is now faster. Swan now requests the signed [articles of association](/partnership/document-center/company-registration/france#association-documents) (`SignedStatus`) with the latest general meeting minutes. This applies to the legal forms Association déclarée and Association de droit local. Collecting them upfront avoids a follow-up document request after the review. If your integration uses the [required supporting documents](/topics/onboarding/overview/guide-get-list) returned by the API, you don't need to change anything.
+📄 Onboarding French associations is now faster. Swan now requests the signed [articles of association](/partnership/document-center/company-registration/france#association-documents) (supporting document purpose `SignedStatus`) with the latest general meeting minutes. This applies to the legal forms Association déclarée and Association de droit local. Collecting them upfront avoids a follow-up document request after the review. If your integration uses the [required supporting documents](/topics/onboarding/overview/guide-get-list) returned by the API, you don't need to change anything.
 
 📮 Onboarding now catches invalid postal codes before the review. Swan checks each postal code against the format of the address country, in both [company](/topics/onboarding/company/fields#company-address) and [individual](/topics/onboarding/individual/fields#address) onboardings. An onboarding with an invalid postal code can't be finalized. If you build your own onboarding forms, show this error so your users can fix their address.
 
@@ -26,11 +26,11 @@ type: release
 
 ### Upcoming breaking changes
 
-🔑 From **18 January 2027**, account members will need both `canInitiatePayments` and `canManageBeneficiaries` to send a credit transfer to an unsaved beneficiary. This applies in Sandbox and Live. Before this date, make sure account members who pay new beneficiaries have both permissions. This enforces the rule announced on [6 September 2024](/changelog/6-september-2024) and described in [beneficiaries and membership permissions](/topics/payments/credit-transfers/#beneficiaries-permissions).
+🔑 From **18 January 2027**, account members will need both `canInitiatePayments` and `canManageBeneficiaries` to initiate a credit transfer to an unsaved beneficiary. This applies in Sandbox and Live. Before this date, make sure account members who pay new beneficiaries have both permissions. This enforces the rule announced on [6 September 2024](/changelog/6-september-2024) and described in [beneficiaries and membership permissions](/topics/payments/credit-transfers/#beneficiaries-permissions).
 
 ### Reminders
 
-📄 On **14 December 2026**, the account statement API will stop returning its deprecated fields, and `generateAccountStatement` will reject the `statementType` input. This change was [announced on 19 November](/changelog/19-november-2026#upcoming-breaking-changes). If you read or [generate account statements](/topics/accounts/overview/guide-generate-statement) through the API, move to the replacement fields before this date. The changes apply to the `accountStatement` query, `Account.statements`, and the `generateAccountStatement` mutation:
+📄 On **14 December 2026**, the account statement API will stop returning its deprecated fields, and `generateAccountStatement` will reject the `statementType` input. This change was [announced on 19 November](/changelog/19-november-2026#upcoming-breaking-changes). If you read or [generate account statements](/topics/accounts/overview/guide-generate-statement) through the API, move to the replacement fields before this date. The changes apply to the [`accountStatement`](https://api-reference.swan.io/queries/account-statement/) query, [`Account.statements`](https://api-reference.swan.io/objects/account/), and the [`generateAccountStatement`](https://api-reference.swan.io/mutations/generate-account-statement/) mutation:
 
 - `fees` is replaced by `feeCredits` and `feeDebits`.
 - `status` is replaced by the `statusInfo` object.

@@ -1,0 +1,38 @@
+---
+title: 3 December 2026
+type: release
+---
+
+## Improvements
+
+💎 Your Dashboard now shows the [account administrator](/topics/operations/guide-change-account-admin-legal-representative/) of company account holders more clearly:
+
+- Company onboarding and account holder pages have an **Account admin** section.
+- Company account holder pages have a new **Legal representatives** tab, next to **Ultimate beneficial owners**.
+- On account membership pages, the **Rights** section shows **Account admin** instead of **Legal representative**.
+
+📄 Onboarding French associations is now faster. Swan now requests the signed [articles of association](/partnership/document-center/company-registration/france#association-documents) (supporting document purpose `SignedStatus`) with the latest general meeting minutes. This applies to the legal forms Association déclarée and Association de droit local. Collecting them up front avoids a follow-up document request after the review. If your integration uses the [required supporting documents](/topics/onboarding/overview/guide-get-list) returned by the API, you don't need to change anything.
+
+📮 Onboarding now catches invalid postal codes before the review. Swan checks each postal code against the format of the address country, in both [company](/topics/onboarding/company/fields#company-address) and [individual](/topics/onboarding/individual/fields#address) onboardings. The onboarding is marked `Invalid`, with an `Invalid` error on the postal code field, with details explaining the expected format for the country. If you build your own onboarding forms, show these details so your users can fix their address.
+
+🛠️ The [capital deposit](/topics/capital-deposits/) pages of your Dashboard now help you find and unblock stuck cases faster:
+
+- The shareholder details view shows the onboarding form URL and your onboarding configuration.
+- From [step 2](/topics/capital-deposits/guide-dashboard#step-2-shareholder-kyc--funding) (shareholder KYC and funding), the shareholders table shows the account holder ID instead of the onboarding ID, with a link to the account holder page.
+- Copy buttons can be found next to the onboarding ID and account holder ID.
+- You can drag and drop files onto a document row to upload them.
+
+## API updates
+
+### Reminders
+
+📄 On **14 December 2026**, the account statement API will stop returning its deprecated fields, and `generateAccountStatement` will reject the `statementType` input. This change was [announced on 19 November](/changelog/19-november-2026#upcoming-breaking-changes). If you read or [generate account statements](/topics/accounts/overview/guide-generate-statement) through the API, move to the replacement fields before this date. These changes apply to the [`accountStatement`](https://api-reference.swan.io/queries/account-statement/) query, [`Account.statements`](https://api-reference.swan.io/objects/account/), and the [`generateAccountStatement`](https://api-reference.swan.io/mutations/generate-account-statement/) mutation:
+
+- `fees` is replaced by `feeCredits` and `feeDebits`.
+- `status` is replaced by the `statusInfo` object.
+- `type` is replaced by `format`, and the statement download URL is only available in `statusInfo`.
+- The `statementType` input of `generateAccountStatement` is replaced by `format`. Requests that still send `statementType` will be rejected.
+
+## Coming up
+
+🚨 Soon, you and your users will be able to report fraud to Swan as a single structured case, from the Dashboard, Web Banking, or the API. This covers fraudulent card payments and credit transfers. We'll share the release date and the documentation in an upcoming changelog entry.

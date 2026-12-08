@@ -128,6 +128,63 @@ import DayTime from '../../../partials/_day-time.mdx';
 
 <DayTime />
 
+## Receipts {#receipts}
+
+Card network rules and local regulations require merchants to offer their customers a receipt for in-person card payments.
+You build this receipt with data from the merchant payment.
+
+### Build your own receipt {#build-receipt}
+
+In-person merchant payments include a `receiptDetails` object.
+It contains the card data that Stripe provides for receipts, such as the application identifier (AID).
+Combine it with the payment's other details, such as the amount and date, to build the receipt.
+
+Swan adds the receipt details when it creates the merchant payment.
+To get them, listen for the [`MerchantPayment.Created` webhook](../../../../developers/using-api/webhooks.mdx#events-merchants-payments), then query the merchant payment.
+
+```graphql
+query GetReceiptDetails {
+  merchantPayment(id: "$MERCHANT_PAYMENT_ID") {
+    ... on InPersonCardMerchantPayment {
+      id
+      amount {
+        value
+        currency
+      }
+      statusInfo {
+        status
+      }
+      receiptDetails {
+        accountType
+        applicationPreferredName
+        dedicatedFileName
+        authorizationResponseCode
+        applicationCryptogram
+        terminalVerificationResults
+        transactionStatusInformation
+      }
+    }
+  }
+}
+```
+
+The `receiptDetails` fields match the fields in [Stripe's custom receipts documentation](https://docs.stripe.com/terminal/features/receipts#custom).
+
+| Field | Stripe field | Label on the receipt | Stripe requirement |
+| --- | --- | --- | --- |
+| `accountType` | `account_type` | Account type | Required |
+| `applicationPreferredName` | `application_preferred_name` | Application name | Required |
+| `dedicatedFileName` | `dedicated_file_name` | AID | Required |
+| `authorizationResponseCode` | `authorization_response_code` | ARC | Optional |
+| `applicationCryptogram` | `application_cryptogram` | Application cryptogram | Optional |
+| `terminalVerificationResults` | `terminal_verification_results` | TVR | Optional |
+| `transactionStatusInformation` | `transaction_status_information` | TSI | Optional |
+
+:::caution Handle `null` values
+`receiptDetails` and each of its fields can be `null` when Stripe doesn't provide the information.
+In the Sandbox, simulated payments only return some fields, such as `accountType` and `authorizationResponseCode`.
+:::
+
 ## Refunds {#refunds}
 
 import InPersonCardRefundLimitation from '../partials/_in-person-card-refund-limitation.mdx';

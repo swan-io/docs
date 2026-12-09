@@ -9,7 +9,7 @@ import ContentTypeIcon from '../ContentTypeIcon';
  *        · tracks (side-by-side audience reading paths) · grid.
  */
 
-const AUDIENCE = { dev: 'Developers', ops: 'Operators' };
+const AUDIENCE = { dev: 'Developers', ops: 'Operations' };
 
 function AudienceChips({ audience }) {
   if (!audience) return null;

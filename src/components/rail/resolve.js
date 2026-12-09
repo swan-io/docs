@@ -23,7 +23,7 @@ export function resolveRoute(map, route) {
   return null;
 }
 
-export const AUDIENCE_LABELS = { dev: "Developers", ops: "Operators" };
+export const AUDIENCE_LABELS = { dev: "Developers", ops: "Operations" };
 
 // Diátaxis type chip derived from the route's section segment. Matches both
 // nested pages (/concepts/x) and the section hub itself (.../concepts).

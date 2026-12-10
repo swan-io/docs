@@ -14,14 +14,17 @@ related:
 
 ## Statuses {#statuses}
 
+Card transactions have eight types: authorization, debit, debit reversal, refund (also called credit), refund reversal (credit reversal), chargeback, chargeback reversal, and chargeback representment.
+Only authorizations move through `Pending`, `Released`, and `Rejected`.
+Every other type has one status, `Booked`.
+
 ```mermaid
 %%{ init: { 'flowchart': { 'curve': 'linear' } } }%%
 flowchart LR
-    PI((Payment<br/>initiated)) -.-> P[Pending]
+    PI((Authorization<br/>requested)) -.-> P[Pending]
     PI -.-> RJ[Rejected]
     P -.->RL[Released]
-    PI -.-> B[Booked]
-    P -.-> B
+    OT((Debit, refund,<br/>or chargeback)) -.-> B[Booked]
     subgraph S[Successful]
         B
     end
@@ -31,6 +34,7 @@ flowchart LR
         S
     end
     style PI fill:#D4D3D5,stroke:#514F59
+    style OT fill:#D4D3D5,stroke:#514F59
     style F fill:#fffdf4,stroke:#cca922
     style S fill:#dfedf2,stroke:#4d8296,stroke-width:3px
 ```

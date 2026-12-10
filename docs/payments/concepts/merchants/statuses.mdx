@@ -137,6 +137,8 @@ flowchart LR
     I -.-> CN[Canceled]
     A -.-> CN[Canceled]
     CP -.-> D[Disputed]
+    CP -.-> PD[PartiallyDisputed]
+    PD -.-> D
 
     subgraph FR[Funds received]
         CP
@@ -162,7 +164,7 @@ flowchart LR
 | `Rejected` | The payment was rejected by Swan or another participant in the payment scheme before the funds were captured. This is a final status. |
 | `Captured` | The funds are captured (card payments) or the debit is processed (all other methods) and debited from the customer's account. This can be the final status of a successful payment.<br /><br />**Next steps**: The customer can dispute the payment (`Disputed` or `PartiallyDisputed`), depending on the payment method. Refunds don't change the status: they show in the payment's [balances](/payments/concepts/merchants/payments#balances) (`totalRefunded`) and as new transactions. |
 | `Disputed` | The customer disputed the payment with their bank for the full amount. This is a final status. |
-| `PartiallyDisputed` | The customer disputed only part of the payment with their bank. |
+| `PartiallyDisputed` | The customer disputed only part of the payment with their bank.<br /><br />**Next steps**: A further chargeback can move the payment to `Disputed`. |
 
 ### Statuses by payment method {#payments-statuses-by-method}
 

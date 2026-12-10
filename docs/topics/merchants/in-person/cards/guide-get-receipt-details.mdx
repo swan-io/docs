@@ -1,0 +1,86 @@
+---
+title: Get receipt details
+---
+
+# Get receipt details
+
+You can **call the API** to get the [receipt details](./index.mdx#receipts) of an in-person card payment.
+Use them to build the receipt you give to the customer.
+
+:::tip Prerequisites
+You need a **project access token** or a **user access token** for an account member with the `canViewAccount` permission.
+:::
+
+## Guide {#guide}
+
+1. Listen for the [`MerchantPayment.Created` webhook](../../../../developers/using-api/webhooks.mdx#events-merchants-payments).
+1. Call the `merchantPayment` query.
+1. Add the merchant payment ID from the webhook's `resourceId` (line 2).
+1. Add `InPersonCardMerchantPayment` (line 3), then `receiptDetails` (line 12).
+1. Add any other payment details you need for the receipt, such as the amount.
+
+## Query {#query}
+
+<a href="https://explorer.swan.io?query=cXVlcnkgR2V0UmVjZWlwdERldGFpbHMgewogIG1lcmNoYW50UGF5bWVudChpZDogIiRNRVJDSEFOVF9QQVlNRU5UX0lEIikgewogICAgLi4uIG9uIEluUGVyc29uQ2FyZE1lcmNoYW50UGF5bWVudCB7CiAgICAgIGlkCiAgICAgIGFtb3VudCB7CiAgICAgICAgdmFsdWUKICAgICAgICBjdXJyZW5jeQogICAgICB9CiAgICAgIHN0YXR1c0luZm8gewogICAgICAgIHN0YXR1cwogICAgICB9CiAgICAgIHJlY2VpcHREZXRhaWxzIHsKICAgICAgICBhY2NvdW50VHlwZQogICAgICAgIGFwcGxpY2F0aW9uUHJlZmVycmVkTmFtZQogICAgICAgIGRlZGljYXRlZEZpbGVOYW1lCiAgICAgICAgYXV0aG9yaXphdGlvblJlc3BvbnNlQ29kZQogICAgICAgIGFwcGxpY2F0aW9uQ3J5cHRvZ3JhbQogICAgICAgIHRlcm1pbmFsVmVyaWZpY2F0aW9uUmVzdWx0cwogICAgICAgIHRyYW5zYWN0aW9uU3RhdHVzSW5mb3JtYXRpb24KICAgICAgfQogICAgfQogIH0KfQo%3D&tab=api" className="explorer-badge">Open in API Explorer</a>
+
+```graphql {2,3,12} showLineNumbers
+query GetReceiptDetails {
+  merchantPayment(id: "$MERCHANT_PAYMENT_ID") {
+    ... on InPersonCardMerchantPayment {
+      id
+      amount {
+        value
+        currency
+      }
+      statusInfo {
+        status
+      }
+      receiptDetails {
+        accountType
+        applicationPreferredName
+        dedicatedFileName
+        authorizationResponseCode
+        applicationCryptogram
+        terminalVerificationResults
+        transactionStatusInformation
+      }
+    }
+  }
+}
+```
+
+## Payload {#payload}
+
+:::note Sandbox example
+This payload comes from a Sandbox payment, so some receipt details are `null`.
+Simulated payments in the Sandbox only return some fields, such as `accountType` and `authorizationResponseCode`.
+In Live, fields can also be `null` when Stripe doesn't provide the information. Learn more about [receipt details](./index.mdx#receipts).
+:::
+
+Review the receipt details (lines 12-19).
+
+```json {12-19} showLineNumbers
+{
+  "data": {
+    "merchantPayment": {
+      "id": "$MERCHANT_PAYMENT_ID",
+      "amount": {
+        "value": "12.50",
+        "currency": "EUR"
+      },
+      "statusInfo": {
+        "status": "Captured"
+      },
+      "receiptDetails": {
+        "accountType": "credit",
+        "applicationPreferredName": null,
+        "dedicatedFileName": null,
+        "authorizationResponseCode": "3030",
+        "applicationCryptogram": null,
+        "terminalVerificationResults": null,
+        "transactionStatusInformation": null
+      }
+    }
+  }
+}
+```

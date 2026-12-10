@@ -14,30 +14,40 @@ related:
 
 # Incoming International Credit Transfers
 
-<p className="ia-lede">Any debtor can send money to a Swan account through SWIFT using Swan's existing BICs. Intermediary banks convert the amount to euros and deduct their fees along the way, and Swan books whatever remains immediately.</p>
+<p className="ia-lede">Any debtor can send money to a Swan account through SWIFT using Swan's existing BICs. Intermediary banks convert the amount to euros and deduct their fees along the way, and Swan books whatever remains once it receives the funds, usually on the next working day.</p>
 
 Swan's existing [Bank Identifier Codes (BICs)](/accounts/concepts/ibans/local) are connected to SWIFT, so Swan users don't need an additional <Term id="ibans">IBAN</Term> to receive SWIFT transfers.
+
+The transfer goes through an intermediary bank, which depends on the currency sent.
+The debtor's bank needs both Swan's BIC and the intermediary BIC, listed in the [details to share with the debtor](#incoming-intermediary-bic).
+If the intermediary BIC is missing or wrong, the transfer might be delayed or returned.
+
 A `Limited` account can't receive International Credit Transfers: refer to [limited account restrictions](/accounts/concepts/account/type-and-level#limited-account-restrictions).
 
-<details>
-  <summary>Swan and intermediary bank details for incoming transfers</summary>
-  <div>
-<ul><li>Swan address<ul><li>Name: Swan SAS</li><li>Address: 95 Avenue du Président Wilson</li><li>Postal code: 93100</li><li>City: Montreuil</li><li>Country: France</li></ul></li><li>Swan BIC and SWIFT code: `SWNBFR22`</li><li>Intermediary bank: the BIC depends on the incoming currency. Refer to [intermediary BIC by incoming currency](#incoming-intermediary-bic).</li></ul>
-  </div>
-</details>
+## Details to share with the debtor {#incoming-intermediary-bic}
 
-## Intermediary BIC by incoming currency {#incoming-intermediary-bic}
+### Swan bank details {#incoming-swan-details}
+
+The debtor's bank needs these details to send an International Credit Transfer to a Swan account:
+
+- **Beneficiary IBAN**: The Swan account's IBAN.
+- **Beneficiary bank**: Swan SAS, 95 Avenue du Président Wilson, 93100 Montreuil, France.
+- **Beneficiary bank BIC (SWIFT code)**: The BIC that matches the country of the IBAN. For example, `SWNBFR22` for a French IBAN (starting with `FR`). The [local IBAN formats](/accounts/concepts/ibans/local#formats) list the BIC of each country.
+- **Intermediary bank BIC**: Depends on the currency sent.
+
+### Intermediary BIC by currency {#incoming-bic-by-currency}
 
 Use the 11-character BIC (with `XXX`) when the sending bank requires it.
 
 | Intermediary BIC | Incoming currencies |
 | --- | --- |
 | `TRWIGB2BXXX` | `AUD`, `CAD`, `CHF`, `CZK`, `DKK`, `GBP`, `HKD`, `HUF`, `JPY`, `NOK`, `NZD`, `PLN`, `SEK`, `SGD`, `USD` |
-| `TRWIBEB3XXX` | `AED`, `BHD`, `BWP`, `CNY`, `EUR`, `ILS`, `KWD`, `MAD`, `MXN`, `OMR`, `QAR`, `RON`, `RSD`, `SAR`, `THB`, `TND`, `TRY`, `UGX`, `ZAR` |
+| `TRWIBEB3XXX` | `AED`, `BWP`, `CNY`, `EUR`, `ILS`, `MAD`, `MXN`, `RON`, `THB`, `TRY`, `UGX`, `ZAR` |
 
 `TRWIGB2BXXX` is the BIC of Wise Payments Limited, United Kingdom; `TRWIBEB3XXX` is the BIC of Wise Europe SA, Belgium.
 
-If the incoming currency isn't listed, contact Swan support before sharing account details with the debtor.
+If the debtor's currency isn't listed, ask the debtor to have their bank convert the amount to euros before sending it, and use `TRWIBEB3XXX` as the intermediary BIC.
+Otherwise, the transfer might be returned or delayed, or other banks along the way might charge higher fees.
 
 ## Standard flow {#incoming-flow}
 
@@ -55,26 +65,36 @@ If the incoming currency isn't listed, contact Swan support before sharing accou
 1. Intermediary bank B charges a €50 processing fee and deducts it from the transfer amount.
 1. Intermediary bank B passes the transfer on to Swan.
     - After the conversion and the fee deduction, €850 remains.
-1. Swan books the incoming SWIFT transfer's remaining amount (€850) immediately to the Swan user's account.
+1. Swan books the incoming SWIFT transfer's remaining amount (€850) to the Swan user's account once it receives the funds, usually on the next working day.
 1. Swan charges a €5 processing fee separately from the transfer.
 
 ## SWIFT details {#incoming-swift}
 
-Incoming International Credit Transfers sent on SWIFT can be sent with one of the following specifications:
+When a debtor pays by SWIFT, their bank chooses who pays the bank fees.
+This choice is called the charge option.
+There are three charge options:
 
 1. **`SHA`**: Splits fees between the debtor and their beneficiary. For instance, the payer might pay the fees charged by their bank and the beneficiary might pay the intermediary banks fees. The standard flow example uses `SHA`.
 1. **`BEN`**: All fees paid by the beneficiary by deducting them from the transaction amount.
 1. **`OUR`**: All fees paid by the debtor. Some banks might not respect this, though, so it's possible to receive an intermediary bank fee as a beneficiary anyway.
 
+Swan doesn't control which charge option the debtor's bank uses, and doesn't show it on the transaction.
+To see how much was deducted before the transfer reached Swan, compare these two fields on the `InternationalCreditTransferTransaction` type:
+
+- `instructedAmount`: the amount the debtor instructed
+- `intermediaryBankFees`: the fees charged by intermediary banks
+
 ## Booked transfers {#incoming-booked}
 
-When Swan receives an incoming International Credit Transfer, Swan books it immediately and creates an `InternationalCreditTransferTransaction` type (step 8 in the [standard flow](#incoming-flow)).
+When Swan receives an incoming International Credit Transfer, Swan checks it and waits for the funds to reach Swan's account.
+Swan then books the transfer and creates an `InternationalCreditTransferTransaction` type (step 8 in the [standard flow](#incoming-flow)).
+This usually happens on the next working day.
 
 Use the `transaction` query with the ID of your International Credit Transfer to [get information](/payments/guides/credit-transfers/international/get-info).
 
 ## Notifications {#incoming-notifications}
 
-Subscribe to the `Transaction.Booked` [webhook](/build/using-api/webhooks#events-transactions) to be notified any time an incoming transfer is booked.
+Subscribe to the `Transaction.Booked` [webhook](/build/using-api/webhooks#events-transactions) to be notified when an incoming transfer is booked, usually on the next working day after Swan receives it.
 The notification's `resourceId` is the incoming transaction's ID.
 The [notification content](/build/using-api/webhooks#event-handling-info) section of the webhooks reference shows the payload.
 

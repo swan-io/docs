@@ -56,8 +56,9 @@ Instead, they appear at the payment level through the payment object status `Aut
 ### Settled status {#settled-status}
 
 The `Settled` status means a credit transfer was `Booked` on the account to settle the merchant.
-Individual card transactions don't affect the balance. The `Settled` status is final.
+Individual card transactions don't affect the balance.
 Instead, the credit transfer affects the `Booked` balance directly.
+The `Settled` status is final.
 
 Every `Settled` transaction includes a `settlementTransactionId` field. Use it to identify the credit transfer that affects the balance.
 Each settlement credit transfer also includes the list of settled transactions.
@@ -119,7 +120,7 @@ For in-person card payments, the settlement is a credit transfer.
 
 :::info Delayed settlements
 In rare cases, a settlement can be delayed.
-If it doesn't arrive within **5 business days**, reach out through our [Partner support request form](https://partner-support.swan.io/hc/en-gb/requests/new).
+If it doesn't arrive within **five business days**, reach out through our [Partner support request form](https://partner-support.swan.io/hc/en-gb/requests/new).
 :::
 
 The minimum amount for a settlement credit transfer is **€1**.
@@ -139,33 +140,7 @@ It contains the card data that Stripe provides for receipts, such as the applica
 Combine it with the payment's other details, such as the amount and date, to build the receipt.
 
 Swan adds the receipt details when it creates the merchant payment.
-To get them, listen for the [`MerchantPayment.Created` webhook](../../../../developers/using-api/webhooks.mdx#events-merchants-payments), then query the merchant payment.
-
-```graphql
-query GetReceiptDetails {
-  merchantPayment(id: "$MERCHANT_PAYMENT_ID") {
-    ... on InPersonCardMerchantPayment {
-      id
-      amount {
-        value
-        currency
-      }
-      statusInfo {
-        status
-      }
-      receiptDetails {
-        accountType
-        applicationPreferredName
-        dedicatedFileName
-        authorizationResponseCode
-        applicationCryptogram
-        terminalVerificationResults
-        transactionStatusInformation
-      }
-    }
-  }
-}
-```
+To get them, follow the [Get receipt details](./guide-get-receipt-details.mdx) guide.
 
 The `receiptDetails` fields match the fields in [Stripe's custom receipts documentation](https://docs.stripe.com/terminal/features/receipts#custom).
 
@@ -181,7 +156,6 @@ The `receiptDetails` fields match the fields in [Stripe's custom receipts docume
 
 :::caution Handle `null` values
 `receiptDetails` and each of its fields can be `null` when Stripe doesn't provide the information.
-In the Sandbox, simulated payments only return some fields, such as `accountType` and `authorizationResponseCode`.
 :::
 
 ## Refunds {#refunds}
@@ -228,4 +202,5 @@ To respond to disputes, ask your merchant to [submit a request](https://supportf
 - [Request in-person card payment method](./guide-request-method.mdx)
 - [Initialize the device for payments](./guide-initialize.mdx)
 - [Create in-person card payments](./guide-create-payments.mdx)
+- [Get receipt details](./guide-get-receipt-details.mdx)
 - [Sandbox](./sandbox.mdx)

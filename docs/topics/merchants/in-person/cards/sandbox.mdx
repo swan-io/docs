@@ -11,6 +11,7 @@ When testing your integration, use the Partner Testing API to simulate in-person
 - Merchant profile status: **Enabled**.
 - In-person card payment method status: **Enabled**.
 - [Simulate updating the statuses](../../sandbox.mdx) for your merchant profile and payment method if needed.
+- A **project access token**. The simulations don't accept user access tokens.
 
 ## Simulate enabling the payment method {#enable-method}
 
@@ -53,8 +54,12 @@ mutation SimulateInPersonAuthorization {
       }
     }
   ) {
+    __typename
     ... on SimulateIncomingInPersonCardAuthorizationSuccessPayload {
       paymentIntentId
+    }
+    ... on Rejection {
+      message
     }
   }
 }
@@ -76,8 +81,12 @@ mutation SimulateInPersonRejection {
       }
     }
   ) {
+    __typename
     ... on SimulateIncomingInPersonCardAuthorizationSuccessPayload {
       paymentIntentId
+    }
+    ... on Rejection {
+      message
     }
   }
 }
@@ -93,10 +102,11 @@ mutation SimulateInPersonRejection {
 | `AmericanExpress` | <Yes /> | <No /> |
 | `Discover` | <Yes /> | <No /> |
 
-Available rejection reasons (Visa only): 
-`RejectedByCardIssuer` 
-`SoftDeclineRejectedByCardIssuer`
-`SoftDeclineInsufficientFunds`.
+Available rejection reasons (Visa only):
+
+- `RejectedByCardIssuer`
+- `SoftDeclineRejectedByCardIssuer`
+- `SoftDeclineInsufficientFunds`
 
 :::info Finding the merchant payment
 The simulation returns a `paymentIntentId`, not a merchant payment ID.
@@ -121,6 +131,7 @@ mutation SimulateInPersonSettlement {
       ]
     }
   ) {
+    __typename
     ... on SimulateIncomingInPersonCardSettlementSuccessPayload {
       merchantPayments {
         id
@@ -128,6 +139,9 @@ mutation SimulateInPersonSettlement {
           status
         }
       }
+    }
+    ... on Rejection {
+      message
     }
   }
 }

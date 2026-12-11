@@ -94,6 +94,7 @@ module.exports = [
   // each guide beside its technical counterpart (mirrored 16 November 2026).
   { from: "/topics/operations", to: "/get-started/partner-operations" },
   { from: "/topics/operations/guide-navigate-dashboard", to: "/get-started/partner-operations/navigate-dashboard" },
+  { from: "/topics/operations/guide-respond-fraud-report", to: "/get-started/partner-operations/respond-fraud-report" },
   { from: "/topics/operations/guide-account-verification", to: "/accounts/guides/account-holders/manage-verification" },
   { from: "/topics/operations/guide-change-account-admin-legal-representative", to: "/accounts/guides/memberships/admin-change-requests" },
   { from: "/topics/operations/guide-troubleshoot-binding-errors", to: "/accounts/guides/memberships/troubleshoot-binding-errors" },

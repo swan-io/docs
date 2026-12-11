@@ -67,6 +67,7 @@ module.exports = annotateAudience(annotate({
     ]),
     top("Partner operations", [
       doc("get-started/partner-operations/navigate-dashboard", "Navigate your Dashboard"),
+      doc("get-started/partner-operations/respond-fraud-report", "Respond to a fraud report"),
     ], "get-started/partner-operations/index"),
     top("Resources & support", [
       extLink("Status", "https://status.swan.io/", '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />'),

@@ -1,5 +1,7 @@
 ---
 title: Idempotency
+audience:
+  - dev
 ---
 
 # Idempotency
@@ -7,7 +9,7 @@ title: Idempotency
 Idempotency ensures that API operations execute only once, even if you retry the same request multiple times.
 This prevents duplicate transactions caused by network issues, system interruptions, or request timeouts.
 
-## How it works
+## How it works {#how-it-works}
 
 When you include an `idempotencyKey` in a supported mutation:
 
@@ -15,7 +17,7 @@ When you include an `idempotencyKey` in a supported mutation:
 2. **Subsequent requests**: Swan checks for existing operations and returns the current state instead of creating a new one.
 3. **Key expiration**: After 24 hours, the same key can be reused for a new operation.
 
-## Supported operations
+## Supported operations {#operations}
 
 Idempotency is available for operations that create resources or have side effects, including:
 
@@ -24,7 +26,7 @@ Idempotency is available for operations that create resources or have side effec
 - [`initiateSepaDirectDebitMerchantPayment`](/payments/guides/merchants/online/sdd/initiate/) to prevent duplicate merchant payment collections.
 - [`initiateFundingRequest`](/accounts/guides/funding/initiate-request) to prevent duplicate account funding requests.
 
-## Idempotency key requirements
+## Idempotency key requirements {#idempotency-key-requirements}
 
 Your `idempotencyKey` must be:
 
@@ -33,7 +35,7 @@ Your `idempotencyKey` must be:
 - **Alphanumeric characters, hyphens, and underscores only**.
 - **Scoped to your authentication context**: Keys are isolated by project and user, ensuring the same key used by different projects or users will not conflict.
 
-## Example usage
+## Example usage {#example}
 
 ```graphql
 mutation ExampleWithIdempotency {
@@ -69,9 +71,9 @@ mutation ExampleWithIdempotency {
 }
 ```
 
-## Response behavior
+## Response behavior {#response}
 
-### First request
+### First request {#first-request}
 Returns the operation result and stores it with your idempotency key.
 
 ```json
@@ -93,7 +95,7 @@ Returns the operation result and stores it with your idempotency key.
 }
 ```
 
-### Subsequent requests
+### Subsequent requests {#subsequent-requests}
 Returns the **current state** of the original operation. If the payment status has changed (e.g., user provided consent), the response reflects this.
 
 ```json
@@ -112,34 +114,34 @@ Returns the **current state** of the original operation. If the payment status h
 }
 ```
 
-## Error handling
+## Error handling {#errors}
 
 Swan handles idempotency differently based on when errors occur.
 
-### Validation errors (before execution)
+### Validation errors (before execution) {#validation-errors}
 Requests that fail parameter validation (e.g., invalid IBAN format) never reach execution, so no idempotent result is stored.
 You can safely retry these requests with the same key after fixing the validation issues.
 
-### Business logic errors (during execution)  
+### Business logic errors (during execution) {#business-errors}
 Requests that pass validation but fail during execution (e.g., insufficient funds) store the error result with the idempotency key.
 Subsequent requests with the same key return the identical error, even if conditions have changed.
 
 For example, if a payment fails due to insufficient funds, retrying with the same idempotency key returns the same error even after the account is funded.
 
-## Best practices
+## Best practices {#best-practices}
 
 - **Generate unique keys**: Use UUID v4 or similar for each distinct operation.
 - **Store keys locally**: Keep track of idempotency keys for operations you might need to retry.
 - **Handle current state**: Your application should handle responses that reflect the current state, not just the initial state.
 - **Use for critical operations**: Always include idempotency keys for payment initiation and other critical operations.
 
-## Key expiration
+## Key expiration {#key-expiration}
 
 Idempotency keys expire after 24 hours. After expiration:
 - The same key can be reused for a new operation.
 - Previous results are no longer accessible when using that key.
 - This prevents indefinite storage of operation results.
 
-## Related
+## Related {#related}
 
 - [Errors and rejections](/build/using-api/errors-rejections) · [Pagination](/build/using-api/pagination)

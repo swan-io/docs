@@ -84,6 +84,31 @@ The `labelType` can be one of the following:
 
 You'll find the invoice reference in the `transaction.label` field after retrieving your transaction data.
 
+### Category purpose {#category-purpose}
+
+A category purpose tells the beneficiary's bank what kind of payment a transfer is, such as a salary, a supplier payment, or a tax payment.
+It's an **optional** field from the ISO 20022 standard that travels in the payment message, so it isn't specific to Swan.
+
+The beneficiary's bank can use it to apply specific processing.
+For example, some banks charge their customers lower fees to receive a salary payment.
+Adding a category purpose doesn't change Swan's fees or how Swan processes the transfer.
+
+Add a category purpose with the `categoryPurpose` field:
+
+- [On a single credit transfer](./guide-initiate-ct.mdx#category-purpose), with the `initiateCreditTransfers` mutation.
+- [On a Standing Order](./guide-schedule-so.mdx#guide-category-purpose), with the `scheduleStandingOrder` mutation. The value applies to every transfer the Standing Order sends.
+
+Swan supports [45 category purpose values](./category-purpose-codes.mdx), each matching an ISO 20022 code.
+
+:::caution Category purpose isn't an instruction
+Swan includes the value in the payment message without changing it.
+The beneficiary's bank decides what to do with it, so don't rely on a specific result.
+:::
+
+Swan also reads the category purpose of incoming transfers.
+For outgoing and incoming transfers, you'll find the value in the `categoryPurpose` field of the `SEPACreditTransferTransaction`.
+For Standing Orders, it's also in the `categoryPurpose` field of the `StandingOrder`.
+
 ### Transfer limitations {#limitations}
 
 1. Credit transfers can't be sent if [**account holder verification**](../../../onboarding/account-holders/index.mdx#verification-process) is still **in progress**.

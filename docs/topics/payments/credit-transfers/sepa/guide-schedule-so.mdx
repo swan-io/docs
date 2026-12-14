@@ -178,3 +178,90 @@ Your `targetAvailableBalance` information is also provided (lines 14-16).
   }
 }
 ```
+
+## Add a category purpose {#guide-category-purpose}
+
+Add a [category purpose](./index.mdx#category-purpose) to tell the beneficiary's bank what kind of payment each transfer from your Standing Order is.
+The example schedules a monthly salary payment.
+
+1. Call the `scheduleStandingOrder` mutation.
+1. Add all required information, including `period`, account ID, your redirect URL, and your `sepaBeneficiary` (lines 4-13).
+    - For `period`, choose Monthly.
+    - Add the `amount` object with your fixed `value` and its `currency` (line 15).
+1. Add `categoryPurpose` and choose one of the [category purpose codes](./category-purpose-codes.mdx) (line 16).
+1. Add the consent URL to the success payload (line 27): `statusInfo` > `StandingOrderConsentPendingStatusInfo` > `consent` > `consentUrl`.
+1. Add `categoryPurpose` to the success payload to confirm the value you set (line 32).
+1. Add rejections (not shown).
+
+:::info One value for every transfer
+You can't change the category purpose of a Standing Order.
+To use a different value, [cancel the Standing Order](./guide-cancel-so.mdx) and schedule a new one.
+:::
+
+### Mutation {#category-purpose-mutation}
+
+<a href="https://explorer.swan.io?query=bXV0YXRpb24gU2FsYXJ5U3RhbmRpbmdPcmRlciB7CiAgc2NoZWR1bGVTdGFuZGluZ09yZGVyKAogICAgaW5wdXQ6IHsKICAgICAgcGVyaW9kOiBNb250aGx5CiAgICAgIGFjY291bnRJZDogIiRZT1VSX0FDQ09VTlRfSUQiCiAgICAgIGNvbnNlbnRSZWRpcmVjdFVybDogIiRZT1VSX1JFRElSRUNUX1VSTCIKICAgICAgbGFiZWw6ICJNb250aGx5IHNhbGFyeSIKICAgICAgZmlyc3RFeGVjdXRpb25EYXRlOiAiMjAyNy0wMS0yNVQiCiAgICAgIHNlcGFCZW5lZmljaWFyeTogewogICAgICAgIGliYW46ICJOTDc5UkFCTzcxMTQ1MDcyODMiCiAgICAgICAgbmFtZTogIkNhdGhhcmlqbmUgSmFuc3NlbiIKICAgICAgICBzYXZlOiBmYWxzZQogICAgICB9CiAgICAgIHJlZmVyZW5jZTogIlBheXJvbGwiCiAgICAgIGFtb3VudDogeyB2YWx1ZTogIjMyMDAiLCBjdXJyZW5jeTogIkVVUiIgfQogICAgICBjYXRlZ29yeVB1cnBvc2U6IFNhbGFyeVBheW1lbnQKICAgIH0KICApIHsKICAgIC4uLiBvbiBTY2hlZHVsZVN0YW5kaW5nT3JkZXJTdWNjZXNzUGF5bG9hZCB7CiAgICAgIF9fdHlwZW5hbWUKICAgICAgc3RhbmRpbmdPcmRlciB7CiAgICAgICAgc3RhdHVzSW5mbyB7CiAgICAgICAgICBzdGF0dXMKICAgICAgICAgIC4uLiBvbiBTdGFuZGluZ09yZGVyQ29uc2VudFBlbmRpbmdTdGF0dXNJbmZvIHsKICAgICAgICAgICAgX190eXBlbmFtZQogICAgICAgICAgICBjb25zZW50IHsKICAgICAgICAgICAgICBjb25zZW50VXJsCiAgICAgICAgICAgIH0KICAgICAgICAgIH0KICAgICAgICB9CiAgICAgICAgaWQKICAgICAgICBjYXRlZ29yeVB1cnBvc2UKICAgICAgfQogICAgfQogIH0KfQo%3D&tab=api" className="explorer-badge">Open in API Explorer</a>
+
+```graphql {4-13,15-16,27,32} showLineNumbers
+mutation SalaryStandingOrder {
+  scheduleStandingOrder(
+    input: {
+      period: Monthly
+      accountId: "$YOUR_ACCOUNT_ID"
+      consentRedirectUrl: "$YOUR_REDIRECT_URL"
+      label: "Monthly salary"
+      firstExecutionDate: "2027-01-25T"
+      sepaBeneficiary: {
+        iban: "NL79RABO7114507283"
+        name: "Catharijne Janssen"
+        save: false
+      }
+      reference: "Payroll"
+      amount: { value: "3200", currency: "EUR" }
+      categoryPurpose: SalaryPayment
+    }
+  ) {
+    ... on ScheduleStandingOrderSuccessPayload {
+      __typename
+      standingOrder {
+        statusInfo {
+          status
+          ... on StandingOrderConsentPendingStatusInfo {
+            __typename
+            consent {
+              consentUrl
+            }
+          }
+        }
+        id
+        categoryPurpose
+      }
+    }
+  }
+}
+```
+
+### Payload {#category-purpose-payload}
+
+The payload shows the Standing Order created with the status `ConsentPending` (line 7), provides the `consentUrl` (line 10), and returns the `categoryPurpose` you set (line 14).
+
+```json {7,10,14} showLineNumbers
+{
+  "data": {
+    "scheduleStandingOrder": {
+      "__typename": "ScheduleStandingOrderSuccessPayload",
+      "standingOrder": {
+        "statusInfo": {
+          "status": "ConsentPending",
+          "__typename": "StandingOrderConsentPendingStatusInfo",
+          "consent": {
+            "consentUrl": "https://identity.swan.io/consent?consentId=$YOUR_CONSENT_ID&env=Sandbox"
+          }
+        },
+        "id": "$YOUR_STANDING_ORDER_ID",
+        "categoryPurpose": "SalaryPayment"
+      }
+    }
+  }
+}
+```

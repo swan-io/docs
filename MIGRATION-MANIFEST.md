@@ -38,13 +38,13 @@ docs/<domain>/
     sandbox-<thing>.mdx              # ≤2 sandbox guides: flat files
     sandbox/                         # ≥3 sandbox guides: folder with its own hub
   reference/
-    index.mdx                        # Reference hub (lanes flowmap by lookup group)
+    index.mdx                        # Resources hub (lanes flowmap by lookup group)
     <lookup>.mdx or <lookup>/        # Terse lookup tables
   partials/_<name>.mdx               # Domain-local shared fragments
 ```
 
-- The **folder types the page**: `/concepts/`, `/guides/`, `/reference/` drive the Concept/Guide/Reference chip and icon. No page-type frontmatter key exists.
-- **Sandbox simulation pages are Guides, never Reference** (relocated branch-wide; changelog links updated with them).
+- The **folder types the page**: `/concepts/`, `/guides/`, `/reference/` drive the Concept/Guide/Resource chip and icon (the type is named "Resources" since 14 December 2026; folder, routes, the `Ref` key and the `ia-type-ref` class keep their names, see Appendix). No page-type frontmatter key exists.
+- **Sandbox simulation pages are Guides, never Resources** (relocated branch-wide; changelog links updated with them).
 - **Status machines:** the full state machine (diagram + definitions table) lives on ONE page (shape in §4); concept and guide pages link to it, never duplicate it.
 
 ### Partials doctrine
@@ -85,7 +85,7 @@ The nav tree is defined only in `sidebars.ia.js`; the file tree alone does nothi
     ]),
     doc("<domain>/guides/sandbox-<thing>", "Sandbox: <thing>"),
   ], "<domain>/guides/index", "ia-type-guide"),
-  top("Reference", [
+  top("Resources", [
     ...
   ], "<domain>/reference/index", "ia-type-ref"),
 ],
@@ -98,7 +98,7 @@ The nav tree is defined only in `sidebars.ia.js`; the file tree alone does nothi
 - **Category-index wiring — ONE canonical pattern (settled 13 August 2026):** a category (or `top()` section) whose index page exists always sets `link:` to that index and NEVER lists it as a child. No "Overview" child rows. Verified: a linked index participates in prev/next pagination natively, `ia-nav` derives the dropdown target from `link.id` (hub path), and llms-txt contributes `link.id` hubs — nothing depends on the child row. Listing the index BOTH ways puts it twice in the pagination sequence ("next page" loops to itself); the former link-less-plus-"Overview"-child pattern is retired (all six instances converted 13 August 2026: Protections, Onboarding, Capital deposits, Memberships, Become a partner, GraphQL). The sidebar-LEADING overview doc (rule above) is a different construct — it stays, labeled "<Section> overview", never bare "Overview".
 - **Categories without any index doc are auto-wired** by `ia-sidebar-index-targets.js`: click (and direct URL, via generated redirects) resolves to the nearest ancestor index. All children of an index-less category must share ONE directory, or the generated redirect degrades (fires from the shallower common path, or not at all — the direct URL then 404s). To give such a category a real landing page, create an index and `link:` it per the rule above.
 - **Sidebar audience badges are fully derived — never hand-author them** (14 August 2026): `ia-sidebar-audience.js` (wired into the `sidebars.ia.js` export) reads each doc's `audience` frontmatter and stamps `ia-aud-dev`/`ia-aud-ops` classNames; `ia-shell.css` renders them as an icon-only pill (dev = code brackets, ops = control sliders) at the row's end, **shown only on row hover/focus** (always-on pills wallpaper the tree), with a tooltip below the row ("For developers" / "For Dashboard operators"); `DocSidebarItem/{Link,Category}` add the matching `aria-label`. Placement rule: every single-audience page carries its stamp (children inside a uniform section included — hover any row and it answers), and a category is stamped too when every doc under it shares one audience; dual-audience and audience-less pages are never badged and make ancestors non-uniform; counterpart halves (From the Dashboard / Using the API) badge like any other single-audience page. Two deliberate exclusions: a category's own `link:` index (hubs are deliberately dual entry points; the badge speaks for the section's contents), and `ia-type-*` top sections (their `::before` already draws the type icon). The same role icons replace the dot on every `.ia-audience-tag` (rail, path-picker, counterpart cards) via mask + currentColor, so the sidebar's bare icon is taught by the labeled badges on every page. Consequence for authors: narrowing or widening a page's `audience` frontmatter moves sidebar badges automatically — check the affected section after edits (dry-run: `node -e "require('./sidebars.ia.js')"` then inspect classNames).
-- **Sidebar tooltips must be hosted on row containers, never on label anchors** (14 August 2026): `.menu__link`/theme-classic's `.categoryLink` have `overflow: hidden` (label ellipsis), which clips any anchor-hosted `[data-ia-tip]` bubble entirely, and Infima transforms `.menu__list-item--collapsed .menu__link--sublist::after` (a bubble hosted there rotates into the row as a dark smear on hover). Sidebar tooltips (audience + the typed-section Concept/Guide/Reference descriptions) are therefore pure-CSS `::after` bubbles with static `content`, hosted on `.menu__list-item-collapsible` (categories) or the leaf `<li>` — see the "Sidebar row tooltips" block in `ia-shell.css`. The typed-section `data-ia-tip` never painted for this reason; it was removed from `DocSidebarItem/Category`. Tooltip sentences live in TWO places that must stay in sync: `ia-shell.css` (visual) and `DocSidebarItem/{Link,Category}` (aria-label). `[data-ia-tip]` remains correct for non-sidebar hosts (navbar flyout, terms, breadcrumb).
+- **Sidebar tooltips must be hosted on row containers, never on label anchors** (14 August 2026): `.menu__link`/theme-classic's `.categoryLink` have `overflow: hidden` (label ellipsis), which clips any anchor-hosted `[data-ia-tip]` bubble entirely, and Infima transforms `.menu__list-item--collapsed .menu__link--sublist::after` (a bubble hosted there rotates into the row as a dark smear on hover). Sidebar tooltips (audience + the typed-section Concept/Guide/Resource descriptions) are therefore pure-CSS `::after` bubbles with static `content`, hosted on `.menu__list-item-collapsible` (categories) or the leaf `<li>` — see the "Sidebar row tooltips" block in `ia-shell.css`. The typed-section `data-ia-tip` never painted for this reason; it was removed from `DocSidebarItem/Category`. Tooltip sentences live in TWO places that must stay in sync: `ia-shell.css` (visual) and `DocSidebarItem/{Link,Category}` (aria-label). `[data-ia-tip]` remains correct for non-sidebar hosts (navbar flyout, terms, breadcrumb).
 
 ### Redirects (all rules)
 - Keep slugs stable. A **reframed** page keeps its slug — rename title/H1/labels only; a slug change would chain the legacy `topics/` redirect (precedent: `resend-invitation` reframed "Send or resend...").
@@ -120,12 +120,12 @@ Only these keys, ever: `title`, `audience` (dev/ops, scalar or list), `related` 
 |---|---|---|---|
 | Domain overview | `[dev, ops]` | – | main concept + sibling domains |
 | Section hub (concepts/guides/reference index) | `[dev, ops]` | – | the two sibling section hubs |
-| Concept sub-hub | `[dev, ops]` | – | its facets + owning reference/guide pages |
+| Concept sub-hub | `[dev, ops]` | – | its facets + owning resource/guide pages |
 | Leaf concept, statuses | `[dev, ops]` (narrow if truly one-audience) | – | parent concept + related guides |
 | Dual-path chooser | `[dev, ops]` | – | the backing concept pages |
 | `using-the-api` | `dev` | `.../from-the-dashboard` | chooser + counterpart + concepts |
 | `from-the-dashboard` | `ops` | `.../using-the-api` | chooser + counterpart + concepts |
-| Reference table | `[dev, ops]` or `dev` | – | concepts that use the table |
+| Resource table | `[dev, ops]` or `dev` | – | concepts that use the table |
 
 Any page with rail metadata needs at least one real h2/h3 (production build throws otherwise; see §8 gates).
 
@@ -137,15 +137,15 @@ Any page with rail metadata needs at least one real h2/h3 (production build thro
 3. `## Concepts` + a `graph`/`spokes` flowmap of the domain's main concepts — only when every non-root node truly hangs off the root (§9's true-feeder condition; Users qualifies). When some concepts precede or own the root instead, split into two fences under the same heading, each introduced by a line of prose: a `chain` for the lifecycle (creation → root → end-of-life) and a `spokes` of the root's real satellites (precedent: Accounts overview, 12 August 2026). Every concept sub-hub must appear in exactly one of the fences.
 4. `## Find your path` + a `tracks` flowmap: one track per audience (`Developers`/`dev`, `Operations`/`ops`; label settled 8 December 2026), each item typed `Concept`/`Guide`/`Ref` with a one-line desc.
 
-   Tracks are CURATED (settled and enforced 6 August 2026): aim for 5–7 items per track, hard ceiling 7; order as a first-session journey (ALL concepts, then guides, then AT MOST one reference, last — no interleaving; a track with no first-session lookup table has no Ref item, like the Users operators track); select by "needed in the first session" and "highest-traffic tasks"; every item must also be reachable through the section hubs (tracks are a shortcut, never coverage). All four existing domain overviews comply.
+   Tracks are CURATED (settled and enforced 6 August 2026): aim for 5–7 items per track, hard ceiling 7; order as a first-session journey (ALL concepts, then guides, then AT MOST one resource, last — no interleaving; a track with no first-session lookup table has no Ref item, like the Users operators track); select by "needed in the first session" and "highest-traffic tasks"; every item must also be reachable through the section hubs (tracks are a shortcut, never coverage). All four existing domain overviews comply.
 
 ### Concepts hub (`concepts/index.mdx`) — model: `docs/users/concepts/index.mdx`
 H1 "<Domain> concepts" → ia-lede → one section per model cluster, each with its own heading and a flowmap that fits the content (Users: `spine` layout, one node per concept sub-hub with its leaves as `branches`). Never leave a flowmap headingless.
 
-### Guides hub and Reference hub — models: `docs/users/guides/index.mdx`, `docs/users/reference/index.mdx`
-H1 → ia-lede → `## In this section` → a `lanes` flowmap, one lane per task/lookup group. These are honest nav cards; don't dress them as a flow. Coverage is CURATED, not mechanical: list what a reader would look up directly; leaves under a sub-hub may be represented by the sub-hub entry (the Users reference hub lists Identity methods + Recommendations, not Expert/PVID/QES individually). Curation still needs a completeness check: every sidebar leaf must be reachable from a hub entry either directly or through its listed sub-hub.
+### Guides hub and Resources hub — models: `docs/users/guides/index.mdx`, `docs/users/reference/index.mdx`
+H1 → ia-lede → `## In this section` → a `lanes` flowmap, one lane per task/lookup group. These are honest nav cards; don't dress them as a flow. Coverage is CURATED, not mechanical: list what a reader would look up directly; leaves under a sub-hub may be represented by the sub-hub entry (the Users resources hub lists Identity methods + Recommendations, not Expert/PVID/QES individually). Curation still needs a completeness check: every sidebar leaf must be reachable from a hub entry either directly or through its listed sub-hub.
 
-Section-hub `title` is the bare section name (`Concepts`, `Guides`, `Reference`); the H1 is domain-qualified (`# Users concepts`). They intentionally differ.
+Section-hub `title` is the bare section name (`Concepts`, `Guides`, `Resources`); the H1 is domain-qualified (`# Users concepts`). They intentionally differ.
 
 **Nested guide sub-hub** (e.g. `guides/onboarding/`, blessed 12 August 2026; template settled 13 August 2026): verb-first lede → `## In this section` nav flowmap (`grid`/`lanes`/`pathway` per §9) → genuinely shared operational content after (cross-cutting notices, link mechanics). Nothing else sits between the lede and the nav. Shape precedents: onboarding, account-holders (lede → nav directly); capital-deposits, memberships (one orienting line after the nav). A concept-pointer paragraph BETWEEN lede and nav is the retrofit target: trimmed on Account operations, Memberships, and Billing (13 August 2026; the pointer survives in the `related` rail). ~~Four Accounts hubs still carry it — closure, ibans, documents, funding — retrofit during DOC-1879~~ (RESOLVED: the 25 August 2026 residual sweep verified all four already trimmed; correcting the earlier "one outlier" claim: a full sweep found six, not one). Billing's trim also registered the `billing` glossary id (partial `_billing.mdx`, prose lifted verbatim from the concept page) and wrapped the hub lede's first mention, because the trimmed pointer was that page's Term-floor escape hatch — check the same interaction on the remaining four. The leaf-coverage gate applies to the sub-hub's own leaves, including dual-path trios (each trio's chooser must appear in a lane).
 
@@ -176,7 +176,7 @@ Shared prerequisites live in ONE partial imported by all three pages; never rest
 ### Single-path API guide (get-list, get-info, ...)
 Lede → prerequisites → numbered steps → query/mutation fence with explorer badge. State Sandbox vs Live in every example.
 
-### Reference table page
+### Resource table page
 Terse. Field tables: `<Req/><Opt/><Cnd/>` on every row + one `<FieldRequirementsLegend/>` near first use. Feature/support tables: `<Supported/><Unsupported/>` + `<SupportStatusLegend/>`; `<Yes/><No/>` for binary cells. Tabs for per-variant content (country, process, Sandbox vs Live).
 
 Eligibility and other binary markers are ALWAYS a table column with `<Yes/>`/`<No/>` cells and a column header naming the property; never a bespoke inline symbol on list items (settled 6 August 2026: the former ⮂ marker in `users/reference/sensitive-operations.mdx` was converted to a "Server-to-server" column). The same applies to requirement badges: the `<Req/><Opt/><Cnd/>` column is headed "Requirement", never left with an empty header (settled 6 August 2026; empty-header tables in Payments predate the rule and are retrofitted during that domain's pass).
@@ -198,8 +198,8 @@ Do not carry external iframes (Figma and similar) into migrated pages; replace w
 - **Domain overview:** concepts spokes flowmap + audience tracks flowmap.
 - **Concepts hub:** relationship flowmap of the domain model.
 - **Guide showing a mutation/query:** explorer-badge link above the fence (no API call → no link). The badge's base64 must encode the REAL query shown — the md-mirror decodes it into an example (§11).
-- **Reference field table:** badge on every row + one legend.
-- **Guides/reference hubs:** lanes flowmap from which every sidebar leaf is reachable (directly or via its listed sub-hub).
+- **Resource field table:** badge on every row + one legend.
+- **Guides/resources hubs:** lanes flowmap from which every sidebar leaf is reachable (directly or via its listed sub-hub).
 
 ### Glossary registration contract (12 August 2026)
 - The glossary heading MUST carry an explicit `{#anchor}` — that anchor IS the `<Term id>`. The section's first `<Component />` must be the imported definition partial (else the heading is skipped as a section grouper). The partial's FIRST SENTENCE becomes the tooltip — write it to stand alone. Singular aliases (`iban`→`ibans`, `card`→`cards`, …) are hand-registered in `plugins/ia-glossary-terms/index.js`.
@@ -212,12 +212,12 @@ Do not carry external iframes (Figma and similar) into migrated pages; replace w
 ## 6. Cross-linking and anchors (SRP + DRY)
 
 ### Links
-- One canonical home per fact: concepts → reference for tables; guides → concepts for the why; restrictions live on the owning concept.
+- One canonical home per fact: concepts → resources for tables; guides → concepts for the why; restrictions live on the owning concept.
 - Chooser pages and counterpart pages link both ways (`counterpart` frontmatter drives the rail).
 - Link text: **navigational** links name the target page; never "above/below/previously". **Tail pointers** are different (12 August 2026): never append a "Review X" sentence after a sentence that already states the fact — make the fact itself the link text.
-- Sub-hub previews its leaves in one line each, then links; leaves link back to the parent and sideways to guides/reference via `related`.
-- Sibling section hubs cross-reference each other in `related` (concepts ↔ guides ↔ reference).
-- `related` precision: point at the NARROWEST owning leaf, not the concept hub; reference leaves also list their parent hub.
+- Sub-hub previews its leaves in one line each, then links; leaves link back to the parent and sideways to guides/resources via `related`.
+- Sibling section hubs cross-reference each other in `related` (concepts ↔ guides ↔ resources).
+- `related` precision: point at the NARROWEST owning leaf, not the concept hub; resource leaves also list their parent hub.
 - The cross-linking pass is body-wide: link first mentions inside admonitions, numbered steps, and partials too, across domains where the owner lives elsewhere.
 
 ### Anchors (all rules, 12 August 2026)
@@ -256,7 +256,7 @@ Pre-flight: confirm canonical branch; confirm the authoritative migration map (t
 **Pass 2 — Content Pass (rollout by leverage):**
 1. Rail-metadata backfill (audience first, then related).
 2. Explorer links + Tabs on API guides.
-3. Reference-table badges + legends.
+3. Resource-table badges + legends.
 4. Term pass: wrap the first unlinked jargon mention per page across the domain (mechanics in §5).
 5. Hubs: create/upgrade concept hubs and flowmaps (recipes in §4, §9).
 6. Clearer phrasing with ZERO information loss; DRY enforcement via cross-links (§6); SRP surgery where a page mixes concerns (§10).
@@ -296,7 +296,7 @@ Pick the layout from the content; never dress a list of sub-page cards as a fake
 | Hub + true feeders | `graph` / `spokes` (first node = root) |
 | Domain model with facets | `graph` / `spine` (nodes with `branches`) |
 | Flat ordered nav list | `pathway` |
-| Guides/reference nav by group | `lanes` (or `grid`) |
+| Guides/resources nav by group | `lanes` (or `grid`) |
 | Audience-split entry | `tracks` |
 
 Spokes' "true feeders" condition is strict: a node that precedes, creates, or owns the root is not a feeder. When a domain's concepts split between lifecycle and satellites, use a `chain` + `spokes` fence pair under one heading (§4, Accounts overview precedent).
@@ -311,11 +311,11 @@ Detection heuristics and the settled fix for each recurring page disease. Preced
 - **And-title smell:** a concept page titled "X and Y" over two unrelated objects splits into one page per object, each paired with its guide via `related`. Precedent: "Statements and bank details" → `account/statements` + `account/bank-details`. Redirect per §2 (split → primary).
 - **Embedded status machine:** a status diagram + table living mid-page in a concept narrative extracts to its own statuses leaf (shape per §4); the flow-owning page keeps its sequence diagram; the two pages exchange one-line pointers. Precedent: `account-holders/verification` → `verification-statuses` (auxiliary tables tightly coupled to one status, like `WaitingForInformation` requirements, move WITH the statuses).
 - **Stub leaf:** a leaf of only bullet lists (~20 lines) merges into its hub with a redirect; hubs are the home of "why use this" content. Precedent: `multiple-accounts/benefits` → hub.
-- **Fat hub:** an overgrown concept hub sheds facet leaves, split by page TYPE — prose model → concept leaf, long API-object list → reference page — and keeps one-line pointers. Precedent (Users): consent hub → `sca.mdx`, `server-to-server.mdx`, `reference/sensitive-operations.mdx`.
+- **Fat hub:** an overgrown concept hub sheds facet leaves, split by page TYPE — prose model → concept leaf, long API-object list → resource page — and keeps one-line pointers. Precedent (Users): consent hub → `sca.mdx`, `server-to-server.mdx`, `reference/sensitive-operations.mdx`.
 - **Model facts squatting on operational pages** move to the owning concept or hub: `versioning` → memberships hub; `remove-identification` → permissions; "Company accounts"/"Unlimited memberships" → memberships hub.
 - **Ops-guide candidate:** a single-path API guide whose task also exists in the Dashboard → `git mv` to `<task>/using-the-api.mdx`, add the chooser as `<task>/index.mdx` (legacy URL resolves to the chooser — no redirect, §2), add `from-the-dashboard.mdx`, flip the sidebar entry to a `cat(...)`. Precedent (Users): export, deactivate.
 - **Reframed pages keep their slug**; titles name the precise API object (invitation **notification**, not invitation). Precedent: `resend-invitation`.
-- **Type-mixed guide:** a guide that is mostly regulatory/model exposition plus lookup tables sheds that block to ONE concept leaf — rules and their tightly-coupled classification tables move together (statuses-page logic), resisting a three-way concept+reference scatter of a single concern. The guide keeps its slug (no redirect), its task content, and states the boundary fact with the link as the text (§6 tail-pointer rule). Detection: the owning concept links OUT to the guide for the fact (§ Misplacement, link-graph inversion). Precedent: `guides/billing/compliant-billing` → `concepts/billing/regulated-fees` (13 August 2026; `fees.mdx` delegation un-inverted, "billing model" inbound link on card-packages retargeted to the concept hub).
+- **Type-mixed guide:** a guide that is mostly regulatory/model exposition plus lookup tables sheds that block to ONE concept leaf — rules and their tightly-coupled classification tables move together (statuses-page logic), resisting a three-way concept+resource scatter of a single concern. The guide keeps its slug (no redirect), its task content, and states the boundary fact with the link as the text (§6 tail-pointer rule). Detection: the owning concept links OUT to the guide for the fact (§ Misplacement, link-graph inversion). Precedent: `guides/billing/compliant-billing` → `concepts/billing/regulated-fees` (13 August 2026; `fees.mdx` delegation un-inverted, "billing model" inbound link on card-packages retargeted to the concept hub).
 - **Grab-bag dissolution:** a "tasks" page that is several legacy pages merged behind anchors (redirects.js targeting `page#anchor` is the tell) dissolves back into one leaf per task; tail-pointer sections (a one-liner linking to a dedicated chooser) are dropped, sandbox sections move to the domain `sandbox/` folder, and each legacy redirect repoints DIRECTLY at its new leaf (no chaining through the dead page). The dead URL needs no redirect if it never shipped to live. Precedents: `onboarding/account-holder-tasks` → `guides/account-holders/{add-account,get-verification-status,request-first-transfer}` + `sandbox/account-holders` + export chooser moved to `account-holders/export/` (13 August 2026); `guides/capital-deposits` hub `#france` walkthrough → `capital-deposits/deposit-capital` leaf, three tail-pointer sections dropped as verified duplication (13 August 2026 — the variant where the grab-bag is a HUB that stays: only the merged content moves out, the hub itself is trimmed, not deleted).
 
 ### Misplacement detectors
@@ -693,6 +693,14 @@ Worked from `.claude/handoffs/2026-12-10-desktop-do-list.md`, part A. Uncommitte
 - **Backlog item 4, `audience`:** the 19 Build pages are `dev` (the 14 August entry's "likely near-uniform dev"; every one has an H2, so the rail gate holds; `related` stays for the Build pass, DOC-1884). **Left:** the six WIP placeholders, which this Appendix says to stamp when their content lands.
 - **docs-check warns left on the changed files (20, after the badge restore; production build green on the Mac in 19 s):** two known false positives on `changelog/2026/2026-12-03.mdx`; the four `verify-beneficiary` links; four kept superset badges (`cards/guides/physical/print` three, `merchants/online/sdd/update` one); ten house-style warns that predate the session on Build and Get started pages it touched (five "web banking" on `choose-integration`, one on `postman-collection`, curly quotes on `sandbox-users`, `brand-communication` and `orias-registration`, the ampersand in "Resources & support"), left for the Build and Get started passes.
 
+### Third content type renamed from "Reference" to "Resources" (14 December 2026, user: "Rename 'References' to 'Resources' throughout")
+
+Uncommitted when written.
+- **Name:** the section is "Resources", one page is a "Resource" (chip, rail group, tooltip "Resource. Look up exact details: fields, parameters, and specs."), the shape is the "Resource table page".
+- **Renamed:** the four `top("Resources", ...)` sidebar sections, the four hub titles and H1s ("Users resources"), the Onboarding and Memberships sub-hub H1s, the page "Capital deposit resources" (title, H1, two hub cards, five link texts), the link texts and ledes that named the type ("the card settings resource", "in the resources section"), the Get started partnership map, the `llms.txt` summary, two skill descriptions in `static/.well-known/skills/index.json`, the tooltip in `ia-shell.css` and `ContentTypeIcon`, code comments, and §1 to §10 of this manifest.
+- **Same pass, not the type:** the Get started group "Resources & support" is now "Resources and support" on the page H2 (`{#resources}` kept) and in `sidebars.ia.js` (house style; closes the ampersand warn of the 10 December entry).
+- **Kept on purpose:** the `reference/` folders and every `/reference/` route (slug rule, §2 Redirects; settled by the user the same day, pick 1a "keep `/reference/`" over a move to `/resources/`), the internal `Ref` type key, the `ia-type-ref` class and `type-ref.svg`; "API Reference" (the product at api-reference.swan.io); the ordinary word (reference number, reference date, for reference, cross reference, reference implementation, `reference` fields); the `preview/` tree's legacy section (title "Legacy onboarding reference", sidebar label "Legacy reference (deprecated)" in `sidebars.js`, "preserved as a read-only reference": deprecated guides kept for reference, not pages of the type; the mentions that name the type were renamed: two on `preview/new-onboarding/index`, anchor `#field-reference` kept, and the ledes of the two field pages scheduled for deletion, `individual` and `company`, which render in the preview sidebar), the external-source lists headed "References" on the open banking AIS and PIS pages, the navbar's "Tools & references" column; the changelog; dated Appendix entries and `DOC-1880-CARDS-PLAN.md`, which keep the name in use when they were written.
+
 ### Pending verification — DOC-1879
 Product facts the schema cannot answer, awaiting team confirmation:
 1. Usage-metrics "Additional account fee" row — name contradicts its own explanation.
@@ -724,7 +732,7 @@ Product facts the schema cannot answer, awaiting team confirmation:
 - Rename `get-started/_partials/` → `get-started/partials/` during the Get Started pass (§1 naming rule).
 - Several definition partials are glossary-only, not yet consumed on their owning concept pages per the §5 dual-consumption contract (e.g. `_iban`, `_account-funding`, `_billing` — the last added 13 August 2026 with prose lifted verbatim from `accounts/concepts/billing/index.mdx`, so no drift yet). Fold consumption into each domain's content pass; watch Term rebalance on insertion.
 - Retrofit Cards' legacy "Status flow"/"Status definitions" split during DOC-1880 (§4 statuses shape).
-- Retrofit Payments' empty-header badge tables during DOC-1881 (§4 reference tables).
+- Retrofit Payments' empty-header badge tables during DOC-1881 (§4 resource tables).
 - ~~`_shared/partials/_transaction-statuses.mdx` retier~~ RESOLVED 22 September 2026: the partial no longer exists on the branch and `transactions/statuses.mdx` inlines the table; nothing to retier. The `_transaction-statements.mdx` partial has one consumer (`transactions/statements.mdx`, moved from the hub the same day) plus the glossary — dual-consumption contract intact.
 - Convert PVID/QES regional prose lists to the Expert-style country matrix during the identity-methods September edit (deferred 13 August 2026).
 - Refresh or retire the local `~/Documents/api-reference` clone: its 22 May 2026 snapshot lags far beyond its date (entire March-beta onboarding API absent). Superseded as fast path by the GQL MCP (§10) — keep only if offline grep is still wanted.
@@ -733,7 +741,7 @@ Product facts the schema cannot answer, awaiting team confirmation:
 - **Public onboarding links create/update split (18 June 2026 changelog, FRONT-1910):** Dashboard > Onboarding > Public links now has separate toggles for creating and updating accounts. Not yet reflected anywhere in the migrated tree — the onboarding hub links section (`accounts/guides/onboarding/index.mdx`), the `_public-onboarding-links.mdx` partial, and the create `from-the-dashboard` guides all predate the split (checked 13 August 2026). Internal review of FRONT-1910 (Nicolas Moreau) also flagged that the update-mode Dashboard wording lacks the data-exposure warning create mode has, and that the docs "Learn more" target should clarify it. Fold into the DOC-1879 Accounts content pass or the fork-alignment sweep below. Note the update mode is a *setting* in the Dashboard, but updating still happens via API or the shared onboarding link — there is deliberately no Dashboard UI for editing onboarding fields, so the update guides stay API-only.
 - **Old onboarding API retirement (end of September 2026):** everything below retires with the previous onboarding mutations and queries. Per §10 freshness rules, confirm the removal actually shipped before deleting anything — deploys slip. The full list (inventoried 13 August 2026):
   - `accounts/guides/onboarding/migrate-api.mdx` — the migration guide itself; retarget its inbound entry in `redirects.js` when it goes.
-  - The mapping tables — asymmetric homes: the company mapping is a standalone page, `accounts/reference/onboarding/company-onboarding-fields-api-mapping.mdx` (also listed in `company-onboarding-fields.mdx` `related`, the onboarding reference hub, and the domain reference hub — remove all three entries with it); the individual mapping is the `## API mapping {#api-mapping}` SECTION on the surviving `individual-onboarding-fields.mdx` page. Both render from partials `reference/onboarding/partials/_{company,individual}-api-mapping.mdx`, which retire with them (their only other consumers are in the preview tree below).
+  - The mapping tables — asymmetric homes: the company mapping is a standalone page, `accounts/reference/onboarding/company-onboarding-fields-api-mapping.mdx` (also listed in `company-onboarding-fields.mdx` `related`, the onboarding resources hub, and the domain resources hub — remove all three entries with it); the individual mapping is the `## API mapping {#api-mapping}` SECTION on the surviving `individual-onboarding-fields.mdx` page. Both render from partials `reference/onboarding/partials/_{company,individual}-api-mapping.mdx`, which retire with them (their only other consumers are in the preview tree below).
   - The `guides/onboarding/partials/_deprecated-mutation-timeline.mdx` partial and the deprecation admonitions on its consumers: the onboarding hub, `manage-onboardings/get-info` and `manage-onboardings/finalize` (formerly one `manage-onboardings` page), `company/update`, `individual/update`, and both create `using-the-api` guides.
   - The `docs/preview/new-onboarding/` tree (including `legacy-onboarding/`) — in no sidebar, but still crawlable via the md-mirror and sitemap (§11).
 - **Docs v2/v3 fork alignment (deferred by decision, 12 August 2026):** this branch forked from live in June 2026; live Docs v2 kept evolving. Repo changelog stops at 7 May 2026; live has 18 June, 16 July, 30 July entries. During alignment, sweep ALL pages against live v2 and the post-May changelog entries. **Post-fork changelog sweep for Users + Accounts done (28 August 2026):** 18 June — virtual IBAN status filtering documented on `ibans/get-info/using-the-api.mdx` (`filters` arg, `VirtualIbanEntriesFilterInput`, schema-verified); 2026 reason codes already aligned; FRONT-1910 tracked on DOC-1879; 255-char company-name limit stated nowhere in v3, no drift. 30 July — unified document rejection labels verified: `documents/statuses.mdx#refused` matches the live `SupportingDocumentReasonCode` enum member-for-member. Remaining entries are Cards/Payments: 16 July `cancelPhysicalCardRenewal` + `addDigitalCards` undocumented (→ DOC-1880); 30 July VoP `Closing`-status matching re-check on `incoming-vop-requests.mdx` + `addReceivedSepaDirectDebitB2bMandate` SEPA-format validation from 31 August, no note on `direct-debit/add-mandate.mdx` (→ DOC-1881). Drift found and already fixed in v3 (12 August 2026): `accounts/concepts/closure/reason-codes.mdx` June reversal (`DormantAccount` deprecated → `Inactivity` reinstated; `CapitalDepositCanceled` → `CapitalDepositWithdrawn` added; retroactive migration of pre–2 April closures). Fixed same day but absent from live v2 (inherited gaps, pre-fork): funding `FundingSourceStatus.Rejected` and `AccountVerificationStatus.PendingReview`, supporting-document reason-code table conflation — v2 needs these ported the other way.

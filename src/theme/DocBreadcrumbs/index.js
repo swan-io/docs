@@ -12,7 +12,7 @@ import ContentTypeIcon from '@site/src/components/ContentTypeIcon';
 import AreaIcon from '@site/src/components/AreaIcon';
 import styles from './styles.module.css';
 
-// DOC-1814: a content-type (Concept/Guide/Reference) or area (product/build/
+// DOC-1814: a content-type (Concept/Guide/Resource) or area (product/build/
 // get-started) icon before each crumb — same primitives as the rail and the
 // prev/next page cards, so breadcrumbs read in the same visual language.
 function CrumbIcon({route}) {

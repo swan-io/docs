@@ -7,7 +7,7 @@ import AreaIcon from "@site/src/components/AreaIcon";
 
 // DOC-1814 page card — replaces the stock prev/next pagination with a compact
 // card pair, auto-derived from sidebar order (metadata.previous/next). The arrow
-// carries direction; the content-type icon (Concept/Guide/Reference) or area icon
+// carries direction; the content-type icon (Concept/Guide/Resource) or area icon
 // (product/build/get-started) carries the label — no redundant "Previous/Next" word
 // (kept as aria-label for screen readers). Reuses the rail's type primitives.
 function Indicator({ route }) {

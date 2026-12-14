@@ -319,7 +319,7 @@ module.exports = annotateAudience(annotate({
         doc("accounts/guides/sandbox/funding", "Sandbox: funding"),
       ], { link: "accounts/guides/sandbox/index" }),
     ], "accounts/guides/index", "ia-type-guide"),
-    top("Reference", [
+    top("Resources", [
       cat("Onboarding", [
         cat("Country requirements", [
           doc("accounts/reference/onboarding/country-requirements/france", "🇫🇷 France"),
@@ -416,7 +416,7 @@ module.exports = annotateAudience(annotate({
         doc("cards/guides/sandbox-digital", "Sandbox: digital cards"),
       ]),
     ], "cards/guides/index", "ia-type-guide"),
-    top("Reference", [
+    top("Resources", [
       doc("cards/reference/spending-limits", "Spending limits"),
       doc("cards/reference/card-settings", "Card settings"),
       doc("cards/reference/shipping-and-delivery", "Shipping and delivery"),
@@ -596,7 +596,7 @@ module.exports = annotateAudience(annotate({
         doc("payments/guides/sandbox/merchant-checks", "Sandbox: merchant French checks"),
       ], { link: "payments/guides/sandbox/index" }),
     ], "payments/guides/index", "ia-type-guide"),
-    top("Reference", [
+    top("Resources", [
       doc("payments/reference/sepa", "SEPA countries and availability"),
       doc("payments/reference/international-transfers", "International transfer countries and rails"),
       doc("payments/reference/card-payment-countries", "Card payment countries"),
@@ -656,7 +656,7 @@ module.exports = annotateAudience(annotate({
       ]),
       doc("users/guides/sandbox-identifications", "Sandbox: identifications"),
     ], "users/guides/index", "ia-type-guide"),
-    top("Reference", [
+    top("Resources", [
       cat("Identity methods (Expert, PVID, QES)", [
         doc("users/reference/identity-methods/expert", "Expert"),
         doc("users/reference/identity-methods/pvid", "PVID"),

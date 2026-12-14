@@ -25,7 +25,7 @@ const fillEmptySections = (items) =>
 
 const sidebars = {
   ...ia,
-  // DOC-1814 batch 2: partnership migrated to get-started/become-a-partner (+ accounts/users reference).
+  // DOC-1814 batch 2: partnership migrated to get-started/become-a-partner (+ accounts/users resources).
   // Remnant only — identity documents are deferred to the users batch.
   previewSidebar: [
     {

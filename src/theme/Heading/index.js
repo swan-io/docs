@@ -4,7 +4,7 @@ import { useLocation } from "@docusaurus/router";
 import { typeChip } from "@site/src/components/rail/resolve";
 import ContentTypeIcon from "@site/src/components/ContentTypeIcon";
 
-// Prepend the content-type icon to the page title (h1) on Concept/Guide/Reference
+// Prepend the content-type icon to the page title (h1) on Concept/Guide/Resource
 // routes, so [Concept] Memberships vs [Guide] Memberships are unmistakable.
 // All other headings pass through untouched.
 export default function HeadingWrapper({ children, ...props }) {

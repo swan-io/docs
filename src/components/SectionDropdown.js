@@ -29,7 +29,7 @@ function DesktopNodes({ nodes, level }) {
     <ul className={level === 1 ? "dropdown__menu ia-nav-menu" : "ia-flyout__menu"}>
       {nodes.map((node, i) => {
         const exp = expandable(node, level);
-        // Level-1 nodes are the content-type groups (Concepts/Guides/Reference);
+        // Level-1 nodes are the content-type groups (Concepts/Guides/Resources);
         // give them the same Diátaxis tooltip the sidebar and rail use.
         const chip = level === 1 ? typeChip(node.to) : null;
         const tip = chip ? DESCRIPTIONS[chip] : undefined;

@@ -7,7 +7,7 @@ module.exports = [
   // that carries their context. Derived from sidebars.ia.js, see
   // ia-sidebar-index-targets.js.
   ...categoryRedirects(require("./sidebars.ia.js")),
-  // DOC-1834 — Sandbox simulation pages reclassified from Reference to Guides
+  // DOC-1834 — Sandbox simulation pages reclassified from Resources to Guides
   // (they're task pages; convention decision recorded on the epic).
   { from: "/accounts/reference/sandbox", to: "/accounts/guides/sandbox" },
   { from: "/accounts/reference/sandbox/sandbox-billing", to: "/accounts/guides/sandbox/billing" },
@@ -1025,7 +1025,7 @@ module.exports = [
     from: "/topics/accounts/documents/sandbox",
     to: "/accounts/guides/sandbox/documents",
   },
-  // DOC-1814: reference pages nested into topic subfolders
+  // DOC-1814: resource pages nested into topic subfolders
   { from: "/accounts/reference/membership-permissions", to: "/accounts/reference/memberships/membership-permissions" },
   { from: "/accounts/reference/membership-fields", to: "/accounts/reference/memberships/membership-fields" },
   { from: "/accounts/reference/multiple-accounts-requirements", to: "/accounts/reference/accounts/multiple-accounts-requirements" },

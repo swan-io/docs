@@ -2,7 +2,7 @@ const sidebars = require("../../sidebars.ia.js");
 
 // Derive the top-nav dropdown tree from sidebars.ia.js — the single source of
 // truth — so the nav never needs a second hand-maintained index. Mirrors the
-// sidebar's type-first shape (Concepts / Guides / Reference → domains → pages).
+// sidebar's type-first shape (Concepts / Guides / Resources → domains → pages).
 // Exposed via setGlobalData and consumed by src/components/SectionDropdown.js.
 // Same lifecycle pattern as plugins/ia-rail-meta. Zero new dependencies.
 
@@ -40,7 +40,7 @@ function deriveItem(it) {
 function deriveSidebar(sb) {
   const overview = sb.find((x) => x.type === "doc");
   const root = overview ? idToRoute(overview.id) : null;
-  // Top-level categories are the content-type groups (Concepts/Guides/Reference,
+  // Top-level categories are the content-type groups (Concepts/Guides/Resources,
   // or Tools/Using the API/GraphQL for build).
   const groups = sb
     .filter((x) => x.type === "category")

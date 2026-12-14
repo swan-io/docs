@@ -39,7 +39,7 @@ const SUMMARY =
   "features into your product. This documentation covers Swan's core products " +
   "— accounts, cards, and payments — along with how to onboard users and build " +
   "on the GraphQL API. Pages are grouped by product and by content type " +
-  "(concepts, guides, and reference).";
+  "(concepts, guides, and resources).";
 
 // doc id -> route. Mirrors plugins/ia-nav idToRoute: "/" + id, drop a trailing
 // "/index", collapse a bare trailing slash.

@@ -84,7 +84,9 @@ For example, if you had 12 subscriptions to a Sandbox event:
 Webhooks notify your application that an event has occurred, but they don't contain sensitive information. 
 If an event involves sensitive information, use the Swan API or Dashboard, both of which require authentication, to retrieve the full details.
 
-To help verify that webhook requests actually come from Swan and not someone who just knows your endpoint URL, you can use **webhook secrets**. Each request includes a shared secret in the `x-swan-secret` header. This secret acts like a password, known only to you and Swan.
+To help verify that webhook requests actually come from Swan and not someone who just knows your endpoint URL, you can use **webhook secrets**. Each request includes a shared secret in the `x-swan-secret` header. This secret acts like a password. Swan stores it encrypted, so once it's saved, nobody can view it, Swan included.
+
+The Dashboard shows your webhook secret only once, when you create or rotate it. Store it in a server-side secrets manager, and rotate it if you lose it.
 
 We strongly recommend checking the HTTP header on every webhook request. 
 If you've set a webhook secret and it's missing or incorrect, reject the request to prevent unauthorized or fake webhook attempts.

@@ -69,7 +69,7 @@ module.exports = annotateAudience(annotate({
       doc("get-started/partner-operations/navigate-dashboard", "Navigate your Dashboard"),
       doc("get-started/partner-operations/respond-fraud-report", "Respond to a fraud report"),
     ], "get-started/partner-operations/index"),
-    top("Resources & support", [
+    top("Resources and support", [
       extLink("Status", "https://status.swan.io/", '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />'),
       extLink("Trust Center", "https://trust.swan.io/", '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />'),
       extLink("Roadmap", "https://swanio.notion.site/Swan-Public-Roadmap-385e4b2e91b3409786a6c8e885654a22", '<polygon points="1 6 8 3 16 6 23 3 23 18 16 21 8 18 1 21 1 6" /><line x1="8" y1="3" x2="8" y2="18" /><line x1="16" y1="6" x2="16" y2="21" />'),

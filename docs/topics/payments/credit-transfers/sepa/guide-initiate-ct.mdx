@@ -148,20 +148,16 @@ mutation initiateWithLabelType {
 ### Add a category purpose {#category-purpose}
 
 Add an optional [category purpose](./index.mdx#category-purpose) to tell the beneficiary's bank what kind of payment you're sending.
-For example, a salary or a supplier payment.
 
-1. Call the `initiateCreditTransfers` mutation.
-1. Add all required information, marked by an (*) asterisk in API Explorer, including your Swan `accountId` (line 6), and information such as your redirect URL and your transfer amount.
-1. Add [an `idempotencyKey`](../../../../developers/using-api/idempotency.mdx) to prevent duplicate payments (line 4).
-1. For this use case, add information about your `sepaBeneficiary`, including their name and IBAN (lines 10-11).
+1. Follow the steps to [send a SEPA Credit Transfer](#guide-sepa).
 1. Add `categoryPurpose` and choose one of the [category purpose codes](./category-purpose-codes.mdx) (line 15).
-1. Add the `InitiateCreditTransfersSuccessPayload` payload (line 19).
-1. Add the consent URL to the success payload (line 27): `statusInfo` > `PaymentConsentPending` > `consent` > `consentUrl`.
-1. Add rejections (not shown).
+
+The field works the same way for [instant](#guide-instant) and [internal](#guide-internal) transfers.
+Each credit transfer has its own `categoryPurpose`, so when you [send multiple credit transfers](#guide-multiple), you can set a different value on each one, or none.
 
 <a href="https://explorer.swan.io?query=bXV0YXRpb24gSW5pdGlhdGVXaXRoQ2F0ZWdvcnlQdXJwb3NlIHsKICBpbml0aWF0ZUNyZWRpdFRyYW5zZmVycygKICAgIGlucHV0OiB7CiAgICAgIGlkZW1wb3RlbmN5S2V5OiAiJFlPVVJfSURFTVBPVEVOQ1lfS0VZIgogICAgICBjb25zZW50UmVkaXJlY3RVcmw6ICIkWU9VUl9SRURJUkVDVF9VUkwiCiAgICAgIGFjY291bnRJZDogIiRZT1VSX0FDQ09VTlRfSUQiCiAgICAgIGNyZWRpdFRyYW5zZmVyczogewogICAgICAgIGFtb3VudDogeyB2YWx1ZTogIjI1MDAiLCBjdXJyZW5jeTogIkVVUiIgfQogICAgICAgIHNlcGFCZW5lZmljaWFyeTogewogICAgICAgICAgaWJhbjogIklUMjNQMDMwMDIwMzI4MDYzMjEyMzU1Mzc0OCIKICAgICAgICAgIG5hbWU6ICJGcmFuY2VzY2EgVmVycmlsbGkiCiAgICAgICAgICBzYXZlOiBmYWxzZQogICAgICAgIH0KICAgICAgICBtb2RlOiBSZWd1bGFyCiAgICAgICAgY2F0ZWdvcnlQdXJwb3NlOiBTYWxhcnlQYXltZW50CiAgICAgIH0KICAgIH0KICApIHsKICAgIC4uLiBvbiBJbml0aWF0ZUNyZWRpdFRyYW5zZmVyc1N1Y2Nlc3NQYXlsb2FkIHsKICAgICAgX190eXBlbmFtZQogICAgICBwYXltZW50IHsKICAgICAgICBpZAogICAgICAgIHN0YXR1c0luZm8gewogICAgICAgICAgLi4uIG9uIFBheW1lbnRDb25zZW50UGVuZGluZyB7CiAgICAgICAgICAgIF9fdHlwZW5hbWUKICAgICAgICAgICAgY29uc2VudCB7CiAgICAgICAgICAgICAgY29uc2VudFVybAogICAgICAgICAgICB9CiAgICAgICAgICB9CiAgICAgICAgfQogICAgICB9CiAgICB9CiAgfQp9Cg%3D%3D&tab=api" className="explorer-badge">Open in API Explorer</a>
 
-```graphql {4,6,10-11,15,19,27} showLineNumbers
+```graphql {15} showLineNumbers
 mutation InitiateWithCategoryPurpose {
   initiateCreditTransfers(
     input: {
@@ -197,11 +193,6 @@ mutation InitiateWithCategoryPurpose {
   }
 }
 ```
-
-:::info One category purpose per transfer
-The `categoryPurpose` field belongs to each credit transfer, not to the whole request.
-When you [send multiple credit transfers](#guide-multiple) in one call, each transfer can have its own value, or none.
-:::
 
 To confirm the value Swan recorded, call the `transaction` query (line 2) with a [project access token](../../../../developers/using-api/authentication/index.mdx#tokens-project).
 Add `categoryPurpose` on the `SEPACreditTransferTransaction` type (lines 4-5).

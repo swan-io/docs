@@ -170,6 +170,29 @@ flowchart LR
 | `Ongoing (Valid)` | <ul><li>This is the first status assigned to an onboarding if **using the API** and you **included all required information** with your mutation.</li><li>Status changes to `Valid` when missing required information is submitted or if incorrect information is updated.</li></ul>**Next step**: User completes form, clicks "Finalize," and provides consent to complete the onboarding process |
 | `Finalized` | Onboarding completed |
 
+### Inactive onboardings {#inactive}
+
+An ongoing onboarding becomes inactive after three months without an update.
+Finalized onboardings and [capital deposit](../capital-deposits/index.mdx) onboardings aren't affected.
+
+You can't use or recover an inactive onboarding:
+{/* TO CONFIRM (Nicolas): can't be recovered */}
+
+- The `updateCompanyAccountHolderOnboarding`, `updateIndividualAccountHolderOnboarding` and `finalizeAccountHolderOnboarding` mutations return `OnboardingNotFoundRejection`.
+- The `accountHolderOnboarding` query returns `null`, and the onboarding doesn't appear in the `accountHolderOnboardings` list.
+  {/* TO CONFIRM (Nicolas): null for the query; deprecated `onboarding` query behaviour */}
+- Mutations on the onboarding's supporting document collection return `SupportingDocumentCollectionNotFoundRejection`.
+- The onboarding link stops working, so your user can't complete the onboarding with it.
+  {/* TO CONFIRM (Nicolas): what the user sees */}
+- The onboarding doesn't appear in your Dashboard.
+
+To keep an onboarding active, update it at least once every three months.
+Any update counts, including uploading a supporting document.
+{/* TO CONFIRM (Nicolas): do changes made by the user through the onboarding link count? */}
+The `updatedAt` field shows when the onboarding was last updated.
+
+If an onboarding is inactive, create a new onboarding for your user.
+
 ## API sequence diagram {#diagram}
 
 Review this sequence diagram that depicts the onboarding flow with the API.

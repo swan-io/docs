@@ -955,3 +955,123 @@ a.flowmap-spine-node:hover { background: var(--ifm-background-surface-color); te
 }
 .ia-mermaid-overlay__close:hover { background: rgba(0, 0, 0, 0.78); }
 .ia-mermaid-overlay__close svg { width: 1.35rem; height: 1.35rem; display: block; }
+
+/* ============================================================
+   DOC-1884 — Developer resources lesson blocks
+   (src/components/Lesson). In short box, Do and Avoid pair,
+   tour stops, and the landing tour (type legend, product doors).
+   Colours come from Infima and the --ia-* tokens; the three type
+   tints are the only new tokens.
+   ============================================================ */
+:root {
+  --ia-type-concept: var(--ifm-color-primary);
+  --ia-type-guide: var(--ia-ops);
+  --ia-type-ref: #a9611f;
+}
+.ia-stop--concept { --ia-sc: var(--ia-type-concept); }
+.ia-stop--guide { --ia-sc: var(--ia-type-guide); }
+.ia-stop--ref { --ia-sc: var(--ia-type-ref); }
+.ia-stop--area { --ia-sc: var(--ia-ink-3); }
+.ia-stop--concept, .ia-stop--guide, .ia-stop--ref, .ia-stop--area {
+  --ia-sb: color-mix(in srgb, var(--ia-sc) 11%, transparent);
+}
+
+/* In short */
+.ia-short {
+  border: 1px solid color-mix(in srgb, var(--ia-primary) 28%, transparent);
+  background: color-mix(in srgb, var(--ia-primary) 6%, transparent);
+  border-radius: 10px; padding: 0.85rem 1.1rem; margin: 0 0 1.25rem;
+}
+.ia-short__k {
+  display: block; font-family: var(--ifm-font-family-monospace); font-size: 0.76rem; font-weight: 500;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--ia-primary);
+}
+.ia-short > ul { list-style: none; margin: 0.45rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.ia-short > ul > li { position: relative; padding-left: 1.2rem; line-height: 1.45; margin: 0; }
+.ia-short > ul > li::before {
+  content: ""; position: absolute; left: 0.1rem; top: 0.6em; width: 0.4rem; height: 0.4rem;
+  border-radius: 50%; background: var(--ia-primary);
+}
+.ia-short > p:last-child { margin-bottom: 0; }
+
+/* Do and Avoid */
+.ia-da { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; margin: 0 0 1.25rem; }
+.ia-da__c {
+  border: 1px solid var(--ia-line); border-radius: 10px; padding: 0.75rem 0.95rem;
+  background: var(--ia-surface); min-width: 0;
+}
+.ia-da__c--do { border-top: 3px solid var(--ifm-color-success); }
+.ia-da__c--no { border-top: 3px solid var(--ifm-color-danger); }
+.ia-da__k { display: flex; align-items: center; gap: 0.4rem; font-size: 0.92rem; }
+.ia-da__k svg { width: 1rem; height: 1rem; flex: none; }
+.ia-da__c--do .ia-da__k { color: var(--ifm-color-success-darkest); }
+.ia-da__c--no .ia-da__k { color: var(--ifm-color-danger-darkest); }
+.ia-da__c > ul { list-style: none; margin: 0.45rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.ia-da__c > ul > li { margin: 0; line-height: 1.4; color: var(--ia-ink-2); }
+.ia-da__c > p:last-child { margin-bottom: 0; }
+
+/* Tour stops */
+.ia-stops {
+  display: grid; grid-template-columns: repeat(var(--ia-stops-cols, 1), minmax(0, 1fr));
+  gap: 0.6rem; margin: 0 0 1.25rem;
+}
+.ia-stop {
+  display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.65rem 0.85rem;
+  border: 1px solid var(--ia-line); border-left: 3px solid var(--ia-sc);
+  border-radius: 8px; background: var(--ia-surface); color: inherit; min-width: 0;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.ia-stop, .ia-stop:hover { text-decoration: none; color: inherit; }
+.ia-stop:hover { border-color: var(--ia-sc); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05); }
+.ia-stop__ic {
+  display: inline-grid; place-items: center; width: 2rem; height: 2rem; flex: none;
+  border-radius: 8px; background: var(--ia-sb); color: var(--ia-sc);
+}
+.ia-stop__ic .ia-type-icon { width: 1.1rem; height: 1.1rem; }
+.ia-stop__b { display: flex; flex-direction: column; min-width: 0; }
+.ia-stop__k {
+  font-family: var(--ifm-font-family-monospace); font-size: 0.72rem; font-weight: 500;
+  letter-spacing: 0.05em; text-transform: uppercase; color: var(--ia-sc);
+}
+.ia-stop__t { font-weight: 600; color: var(--ifm-link-color); line-height: 1.35; }
+.ia-stop__d { color: var(--ia-ink-2); font-size: 0.92rem; line-height: 1.4; }
+
+/* Landing tour: type legend */
+.ia-tlegend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin: 0.4rem 0 0.9rem; }
+.ia-tlegend__c {
+  display: flex; gap: 0.55rem; align-items: flex-start; padding: 0.6rem 0.7rem;
+  border-radius: 8px; background: var(--ia-sb); min-width: 0;
+}
+.ia-tlegend__c .ia-type-icon { color: var(--ia-sc); margin-top: 0.25rem; }
+.ia-tlegend__c b { display: block; color: var(--ia-sc); }
+.ia-tlegend__c span { color: var(--ia-ink-2); font-size: 0.9rem; line-height: 1.35; }
+
+/* Landing tour: product doors */
+.ia-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; margin: 0.6rem 0 1.25rem; }
+.ia-door {
+  border: 1px solid var(--ia-line); border-radius: 10px; background: var(--ia-surface);
+  padding: 0.85rem 1rem; min-width: 0;
+}
+.ia-door__h {
+  display: flex; align-items: center; gap: 0.5rem; font-family: var(--ifm-heading-font-family);
+  font-weight: 600; font-size: 1.1rem; color: var(--ifm-heading-color);
+}
+.ia-door__h:hover { color: var(--ia-primary); text-decoration: none; }
+.ia-door__h .ia-type-icon { color: var(--ia-primary); }
+.ia-door__d { display: block; color: var(--ia-ink-2); font-size: 0.9rem; line-height: 1.35; margin: 0.2rem 0 0.7rem; }
+.ia-door__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+.ia-door__t {
+  display: flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.4rem 0.2rem;
+  border-radius: 6px; background: var(--ia-sb); color: var(--ia-sc);
+  font-weight: 600; font-size: 0.86rem; white-space: nowrap; min-width: 0;
+  transition: box-shadow 0.15s;
+}
+.ia-door__t:hover { color: var(--ia-sc); text-decoration: none; box-shadow: inset 0 0 0 1px var(--ia-sc); }
+
+/* Icons inside link cards keep the pointer, and their tooltip stays off. */
+.ia-stop .ia-type-icon, .ia-door .ia-type-icon { cursor: inherit; }
+.ia-stop .ia-type-icon::after, .ia-door .ia-type-icon::after { display: none; }
+
+@media (max-width: 720px) {
+  .ia-da, .ia-doors, .ia-tlegend, .ia-stops { grid-template-columns: minmax(0, 1fr); }
+}

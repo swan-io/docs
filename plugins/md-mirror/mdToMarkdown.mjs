@@ -294,6 +294,81 @@ function renderElement(node, ctx) {
     return { inline: [], blocks: [paragraph(labeled), ...r.blocks] };
   }
 
+  // DOC-1884 lesson blocks (src/components/Lesson).
+  // <InShort>list</InShort> -> "In short" label, then the content.
+  if (name === "InShort")
+    return {
+      inline: [],
+      blocks: [paragraph([strong([text("In short")])]), ...transformChildrenAuto(node.children, ctx)],
+    };
+  // <DoAvoid><Do>..</Do><Avoid>..</Avoid></DoAvoid> -> "Do" and "Avoid" labels over their lists.
+  if (name === "DoAvoid") return { inline: [], blocks: transformChildrenAuto(node.children, ctx) };
+  if (name === "Do" || name === "Avoid")
+    return {
+      inline: [],
+      blocks: [paragraph([strong([text(name)])]), ...transformChildrenAuto(node.children, ctx)],
+    };
+  // <TourStops><TourStop to title>why</TourStop></TourStops> -> a list of links,
+  // each tagged with the page type read from the route's folder.
+  if (name === "TourStops" || name === "ProductDoors") {
+    const want = name === "TourStops" ? "TourStop" : "ProductDoor";
+    const items = descendantsNamed(node, new Set([want]), new Set([name])).map((child) => ({
+      type: "listItem",
+      spread: false,
+      children: [paragraph(renderElement(child, ctx).inline)],
+    }));
+    return { inline: [], blocks: items.length ? [{ type: "list", ordered: false, spread: false, children: items }] : [] };
+  }
+  if (name === "TourStop") {
+    const to = stringAttr(node, "to") ?? "";
+    const title = stringAttr(node, "title") ?? to;
+    const type = /\/concepts(\/|$|#)/.test(to)
+      ? "Concept"
+      : /\/guides(\/|$|#)/.test(to)
+        ? "Guide"
+        : /\/reference(\/|$|#)/.test(to)
+          ? "Resource"
+          : null;
+    const r = transformInline(node.children, ctx);
+    const why = r.nodes.length ? [text(": "), ...r.nodes] : [];
+    return {
+      inline: [link(to, [text(title)]), ...(type ? [text(` (${type})`)] : []), ...why],
+      blocks: [],
+    };
+  }
+  // <ProductDoor to="/accounts">line</ProductDoor> -> the product link, its
+  // line, then its three section hubs.
+  if (name === "ProductDoor") {
+    const to = (stringAttr(node, "to") ?? "").replace(/\/+$/, "");
+    const product = stringAttr(node, "product") ?? to.replace(/^\//, "").replace(/^./, (c) => c.toUpperCase());
+    const r = transformInline(node.children, ctx);
+    return {
+      inline: [
+        link(to, [text(product)]),
+        ...(r.nodes.length ? [text(": "), ...r.nodes] : []),
+        text(" "),
+        link(`${to}/concepts`, [text("Concepts")]),
+        text(", "),
+        link(`${to}/guides`, [text("Guides")]),
+        text(", "),
+        link(`${to}/reference`, [text("Resources")]),
+        text("."),
+      ],
+      blocks: [],
+    };
+  }
+  if (name === "TypeLegend")
+    return {
+      inline: [],
+      blocks: [
+        paragraph([
+          text(
+            "Page types: concepts explain how a feature works; guides walk through one task, step by step; resources list values to look up."
+          ),
+        ]),
+      ],
+    };
+
   // <Term>inner</Term> -> inner text, tooltip dropped.
   if (name === "Term") {
     const r = transformInline(node.children, ctx);

@@ -51,6 +51,53 @@ describe("badge mappings", () => {
     expect(out).not.toContain("<br>");
   });
 
+  it("renders the lesson blocks as labels, lists and typed links", () => {
+    const out = render(
+      [
+        "<InShort>",
+        "",
+        "- One key per request.",
+        "",
+        "</InShort>",
+        "",
+        "<DoAvoid>",
+        "<Do>",
+        "",
+        "- Use a UUID.",
+        "",
+        "</Do>",
+        "<Avoid>",
+        "",
+        "- Reuse a key.",
+        "",
+        "</Avoid>",
+        "</DoAvoid>",
+        "",
+        "<TourStops>",
+        '<TourStop to="/payments/guides/sandbox" title="Sandbox">Ten guides.</TourStop>',
+        '<TourStop to="/users/concepts/user" title="Users" />',
+        "</TourStops>",
+        "",
+        "<TypeLegend />",
+        "",
+        "<ProductDoors>",
+        '<ProductDoor to="/accounts">Open accounts.</ProductDoor>',
+        "</ProductDoors>",
+      ].join("\n")
+    );
+    expect(out).toContain("**In short**");
+    expect(out).toContain("One key per request.");
+    expect(out).toContain("**Do**");
+    expect(out).toContain("**Avoid**");
+    expect(out).toContain("[Sandbox](/payments/guides/sandbox) (Guide): Ten guides.");
+    expect(out).toContain("[Users](/users/concepts/user) (Concept)");
+    expect(out).toContain("Page types:");
+    expect(out).toContain(
+      "[Accounts](/accounts): Open accounts. [Concepts](/accounts/concepts), [Guides](/accounts/guides), [Resources](/accounts/reference)."
+    );
+    expect(out).not.toMatch(/<(InShort|DoAvoid|Do|Avoid|TourStops?|TypeLegend|ProductDoors?)/);
+  });
+
   it("renders the legends as plain prose, not a component", () => {
     const out = render("<FieldRequirementsLegend />\n\n<SupportStatusLegend />");
     expect(out).toContain("Field requirements:");

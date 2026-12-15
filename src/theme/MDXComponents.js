@@ -17,6 +17,17 @@ import {
 import FlowMap from '@site/src/components/FlowMap';
 import Term from '@site/src/components/Term';
 import TableTip from '@site/src/components/TableTip';
+import {
+  InShort,
+  DoAvoid,
+  Do,
+  Avoid,
+  TourStops,
+  TourStop,
+  TypeLegend,
+  ProductDoors,
+  ProductDoor,
+} from '@site/src/components/Lesson';
 
 export default {
   // Re-use the default mapping
@@ -37,4 +48,14 @@ export default {
   FlowMap,
   Term,
   TableTip,
+  // DOC-1884: Developer resources lesson blocks
+  InShort,
+  DoAvoid,
+  Do,
+  Avoid,
+  TourStops,
+  TourStop,
+  TypeLegend,
+  ProductDoors,
+  ProductDoor,
 };

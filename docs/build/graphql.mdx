@@ -1,42 +1,235 @@
 ---
-title: About GraphQL
+title: GraphQL basics
 audience:
   - dev
+related:
+  - /build/endpoints-and-limits
+  - /build/authentication
+  - /build/errors-rejections
+  - /build/tools/api-explorer
 ---
 
-# About GraphQL
+# GraphQL basics
 
-## Overview {#overview}
+<p className="ia-lede">Swan's API is a GraphQL API. This page covers what Swan does its own way. New to GraphQL? Start with [Learn GraphQL](https://graphql.org/learn/), the official learning path.</p>
 
-Swan uses a **GraphQL API**, an API language that emerged in 2015 and quickly became an interesting alternative to `REST` or `x-rpc`.
-From [GraphQL](https://graphql.org/learn/):
+<InShort>
 
-> GraphQL is a query language for your API, and a server-side runtime for executing queries using a type system you define for your data. GraphQL isn't tied to any specific database or storage engine and is instead backed by your existing code and data.
+- The schema defines everything you can read or change. It's always up to date.
+- Queries fetch data. Mutations make changes, and return a success payload or a rejection.
+- Every input and output is typed, so you know what a request returns before you send it.
 
-:::info Learning GraphQL
+</InShort>
 
-This page explains GraphQL concepts required to work with the Swan API.
-If you're new to GraphQL, consider reviewing the [GraphQL documentation](https://graphql.org/learn/), or following this tutorial from [How to GraphQL](https://www.howtographql.com/).
-:::
+## How it works {#overview}
 
-## Advantages {#advantages}
+Swan uses a **GraphQL API**. You send a request to one of Swan's [endpoints](/build/endpoints-and-limits#endpoints), and the response holds the fields you asked for.
 
-1. **Strongly typed**, permitting a robust API contract between Swan and API consumers. It's easy for clients to generate code to consume Swan's API, and easy to test a smooth integration (with [contract testing](https://pactflow.io/blog/what-is-contract-testing/), for example).
-1. **Resilience**. By giving power back to API clients, GraphQL has created a new class of APIs that are especially resilient to evolution.
-1. **Finer command** over the data you wish to fetch or over the way you wish to batch their requests thanks to GraphQL's request capacity. The freedom you have to consume Swan's API will also help you analyze client behavior and better respond to their needs.
-1. **Introspection System**, which allows you to ask Swan's server about which queries the API supports. A new developer can easily refer to it as built-in documentation. Learn more about [introspection](https://graphql.org/learn/introspection/).
-1. **Community**. GraphQL creators helped create a powerful community from the start. Consider [Apollo](https://www.apollographql.com/) and [The Guild](https://the-guild.dev/).
-1. **Future oriented**. GraphQL is forward-thinking. In the Golden Age of APIs, when everything seems to come from APIs, GraphQL creates meta-graphs consolidating multiple different suppliers. With a stable and sustainable model, Swan believes GraphQL is the future of APIs.
+### Building blocks {#graphql-blocks}
 
-## Building blocks {#graphql-blocks}
+The Swan schema is built from a few core pieces:
 
-The Swan schema is built from a few core pieces, each covered on its own page:
+- **[Schema](#schema)**: the overarching structure that defines the entire API.
+- **[Queries](#graphql-queries)**: read-only operations that fetch data (similar to `GET` in a REST API).
+- **[Mutations](#graphql-mutations)**: operations that make changes (similar to `PUT` or `POST`).
+- **[Types](#types)**: the strongly typed building blocks of the schema.
 
-- **[Schema](/build/graphql/schema)**: the overarching structure that defines the entire API.
-- **[Queries](/build/graphql/queries)**: read-only operations that fetch data (similar to `GET`).
-- **[Mutations](/build/graphql/mutations)**: operations that make changes (similar to `PUT`/`POST`).
-- **[Types](/build/graphql/types)**: the strongly-typed building blocks of the schema.
+Each request starts with the keyword `query` or `mutation`, takes inputs, then specifies the field or fields you want to get back in the response.
 
-## Related {#related}
+### Schema {#schema}
 
-- [Build](/build) · [Authentication](/build/using-api/authentication)
+The schema is the overarching structure that defines the entire API.
+It includes the root types (queries and mutations), which are the entry points to get and change information.
+It also describes the relationships between types, and specifies what you can do with the API.
+
+With the schema, you can validate the exact composition of your requests, and know in advance exactly what you'll get back.
+The schema is always up to date, so it's your main point of reference to integrate Swan.
+
+### Explore the schema {#explore}
+
+Swan gives you five ways to browse and test the schema:
+
+- **[API Explorer](https://explorer.swan.io/)**: an interactive playground to build and run queries against the live schema, with autocomplete and inline documentation.
+- **[API Reference](https://api-reference.swan.io)**: the full, browsable reference for every type, query, and mutation.
+- **[Introspection](#advantages)**: query the schema itself to discover the types it supports.
+- **[Postman collection](/build/tools/postman-collection)**: a ready-made collection for exploring the API from Postman.
+- **[MCP servers](/build/tools/mcp-servers)**: connect AI assistants to Swan's schema through the Model Context Protocol.
+
+### Queries {#graphql-queries}
+
+Queries are the entry point to request information from the server.
+They're read-only: they only fetch data from the API.
+A query begins with the keyword `query`, after which you choose the fields for which you want to fetch data.
+
+You have fine control over the data you fetch and over how you batch your requests, so ask only for the fields you need.
+
+Swan often has two query options per object, such as `user` and `users`:
+
+- `user` requires an `id` and returns data about a single user.
+- `users` doesn't require an `id` and returns data about all of your users.
+
+### Mutations {#graphql-mutations}
+
+Mutations make changes.
+A mutation begins with the keyword `mutation`, takes an input, then specifies the fields you want to get back.
+
+A Swan mutation returns a [union](/build/errors-rejections#rejections-union): a success payload, or a <Term id="rejections">rejection</Term> that explains why the change didn't happen.
+Choose what to return from each with `... on`, as in the [mutation example](#graphql-mutations-example).
+
+### Types {#types}
+
+Types are the building blocks of the schema.
+Each type represents a specific kind of data, such as:
+
+- **Objects**: composite types that can contain fields, representing related data.
+- **Scalars**: atomic types like `Int`, `String`, and `Boolean`, representing simple values.
+- **Enums**: a set of possible values for a field.
+
+Queries, mutations, and all of their inputs are strongly typed.
+This makes the schema a robust contract between Swan and your integration: it's easy to generate code to consume Swan's API, and easy to test your integration (with [contract testing](https://pactflow.io/blog/what-is-contract-testing/), for example).
+
+### Introspection {#advantages}
+
+GraphQL's built-in [introspection](https://graphql.org/learn/introspection/) lets you ask Swan's server which queries the API supports.
+A new developer can refer to it as built-in documentation.
+The [introspection example](#introspection-example) queries every type in Swan's schema.
+
+## Try it {#try-it}
+
+Each example opens in the API Explorer, which runs in Sandbox only.
+These are basic examples: the pages listed under [In the product docs](#in-the-product-docs) show longer ones.
+
+### Query example {#graphql-queries-example}
+
+This example queries `user` > `mobilePhoneNumber`.
+The payload returns the user's `mobilePhoneNumber`.
+
+<a href="https://explorer.swan.io?query=cXVlcnkgewogIHVzZXIoaWQ6ICIkU1dBTl9VU0VSX0lEIikgeyAjcXVlcnkgbmFtZQogICAgbW9iaWxlUGhvbmVOdW1iZXIgI2ZpZWxkCiAgfQp9Cg%3D%3D&tab=api" className="explorer-badge">Open in API Explorer</a>
+
+```graphql title="Query" showLineNumbers
+query {
+  user(id: "$SWAN_USER_ID") { #query name
+    mobilePhoneNumber #field
+  }
+}
+```
+
+```json title="Payload" {4} showLineNumbers
+{
+  "data": {
+    "user": {
+      "mobilePhoneNumber": "$USER_PHONE_NUMBER"
+    }
+  }
+}
+```
+
+### Mutation example {#graphql-mutations-example}
+
+This example calls the mutation `updateAccount` to update the account's language.
+Note the `... on UpdateAccountSuccessPayload`, in which you can choose to return the account's language in the payload.
+
+<a href="https://explorer.swan.io?query=bXV0YXRpb24gQ2hhbmdlTGFuZ3VhZ2UgewogIHVwZGF0ZUFjY291bnQoICNtdXRhdGlvbiBuYW1lCiAgICBpbnB1dDogeyBhY2NvdW50SWQ6ICIkWU9VUl9BQ0NPVU5UX0lEIiwgbGFuZ3VhZ2U6IGVuIH0gI2lucHV0IGluZm9ybWF0aW9uCiAgKSB7CiAgICAuLi4gb24gVXBkYXRlQWNjb3VudFN1Y2Nlc3NQYXlsb2FkIHsgI3ZhbGlkYXRpb24KICAgICAgX190eXBlbmFtZQogICAgICBhY2NvdW50IHsKICAgICAgICBsYW5ndWFnZSAjcmV0dXJucyBhY2NvdW50IGxhbmd1YWdlIGluIHBheWxvYWQKICAgICAgfQogICAgfQogIH0KfQo%3D&tab=api" className="explorer-badge">Open in API Explorer</a>
+
+```graphql title="Mutation" {3,5} showLineNumbers
+mutation ChangeLanguage {
+  updateAccount( #mutation name
+    input: { accountId: "$YOUR_ACCOUNT_ID", language: en } #input information
+  ) {
+    ... on UpdateAccountSuccessPayload { #validation
+      __typename
+      account {
+        language #returns account language in payload
+      }
+    }
+  }
+}
+```
+
+```json title="Payload" {4,6} showLineNumbers
+{
+  "data": {
+    "updateAccount": {
+      "__typename": "UpdateAccountSuccessPayload",
+      "account": {
+        "language": "en"
+      }
+    }
+  }
+}
+```
+
+### Introspection example {#introspection-example}
+
+This example queries every type in Swan's schema, with its description.
+
+<a href="https://explorer.swan.io?query=cXVlcnkgewogIF9fc2NoZW1hIHsKICAgIHR5cGVzIHsKICAgICAgbmFtZQogICAgICBkZXNjcmlwdGlvbgogICAgfQogIH0KfQo%3D&tab=api" className="explorer-badge">Open in API Explorer</a>
+
+```graphql title="Schema query" showLineNumbers
+query {
+  __schema {
+    types {
+      name
+      description
+    }
+  }
+}
+```
+
+```json title="Payload" showLineNumbers
+{
+  "data": {
+    "__schema": {
+      "types": [
+        {
+          "name": "Account",
+          "description": "Whether you call it a wallet, monetary account, payment account or bank account, the notion of account is fundamental at Swan. All payment flows necessarily go through an account."
+        },
+        {
+          "name": "ID",
+          "description": "The `ID` scalar type represents a unique identifier, often used to refetch an object or as key for a cache. The ID type appears in a JSON response as a String; however, it is not intended to be human-readable. When expected as an input type, any string (such as `\"4\"`) or integer (such as `4`) input value will be accepted as an ID."
+        },
+        {
+          "name": "String",
+          "description": "The `String` scalar type represents textual data, represented as UTF-8 character sequences. The String type is most often used by GraphQL to represent free-form human-readable text."
+        },
+        {
+          "name": "Boolean",
+          "description": "The `Boolean` scalar type represents `true` or `false`."
+        },
+        {
+          "name": "Int",
+          "description": "The `Int` scalar type represents non-fractional signed whole numeric values. Int can represent values between -(2^31) and 2^31 - 1."
+        },
+
+        {...} //response contains thousands of lines
+
+      ]
+    }
+  }
+}
+```
+
+## Recommendations {#recommendations}
+
+<DoAvoid>
+<Do>
+
+- Use the schema as your main point of reference. It's always up to date.
+- Add validations (`... on` the success payload) and [rejections](/build/errors-rejections#using-rejections) to every mutation.
+- Ask only for the fields you need.
+
+</Do>
+<Avoid>
+
+- Relying on the structure of error responses. [GraphQL errors](/build/errors-rejections#errors-graphql) aren't typed like the rest of the schema.
+
+</Avoid>
+</DoAvoid>
+
+## In the product docs {#in-the-product-docs}
+
+<TourStops>
+  <TourStop to="/accounts/guides/onboarding/manage-onboardings/get-info" title="Get onboarding info">A longer query, with nested fields.</TourStop>
+  <TourStop to="/payments/guides/merchants/online/sdd/request" title="Request SEPA Direct Debit">A longer mutation, with its rejections.</TourStop>
+</TourStops>

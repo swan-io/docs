@@ -70,7 +70,7 @@ You can [check the format of your IBANs](../../../accounts/ibans/guide-validate.
 
 ### Invoice references
 
-You can include an **optional** [invoice reference](./guide-initiate-ct#invoice-reference.mdx) when you initiate a SEPA Credit Transfer using the `labelType` and `label` fields.
+You can include an **optional** [invoice reference](./guide-initiate-ct.mdx#invoice-reference) when you initiate a SEPA Credit Transfer using the `labelType` and `label` fields.
 Use `labelType` to specify the format of the invoice reference, and provide the specific value of the reference in the `label` field.
 
 The `labelType` can be one of the following:
@@ -83,6 +83,33 @@ The `labelType` can be one of the following:
 | `Iso` | [ISO 11649](https://www.iso.org/standard/50649.html), the Structured Creditor Reference standard, widely used in Europe.  | `RF18539007547034` |
 
 You'll find the invoice reference in the `transaction.label` field after retrieving your transaction data.
+
+### Category purpose {#category-purpose}
+
+A category purpose tells the beneficiary's bank what kind of payment a transfer is, such as a salary, a supplier payment, or a tax payment.
+It's an **optional** ISO 20022 field that travels in the payment message.
+
+Add one when the beneficiary's bank uses the payment type.
+For example, some banks:
+
+- Charge their customers lower fees to receive a salary.
+- Only treat a payment as a salary if it carries the salary code, for example to grant an account benefit.
+
+Adding a category purpose doesn't change Swan's fees or how Swan processes the transfer.
+
+Use the `categoryPurpose` field when you [initiate a credit transfer](./guide-initiate-ct.mdx#category-purpose) or [schedule a Standing Order](./guide-schedule-so.mdx#guide-category-purpose).
+It works for SEPA Credit Transfers, Instant SEPA Credit Transfers, and Swan Internal Credit Transfers.
+On a Standing Order, the value applies to every transfer the order sends.
+Choose a value from the [category purpose codes](./category-purpose-codes.mdx).
+
+:::caution The beneficiary's bank decides
+Swan passes the category purpose on as it is.
+Each bank decides what to do with it, so don't rely on a specific result.
+:::
+
+When an incoming transfer carries a category purpose, Swan saves it on the transaction.
+If the code isn't one of the [category purpose codes](./category-purpose-codes.mdx) Swan supports, the field is `null`.
+You'll find the value in the `categoryPurpose` field of the `SEPACreditTransferTransaction`, and of the `StandingOrder` for Standing Orders.
 
 ### Transfer limitations {#limitations}
 
@@ -259,4 +286,5 @@ The `Sepa{Instant}CreditTransferOutRecall` transaction is connected to the same 
     - [Schedule a Standing Order](./guide-schedule-so.mdx)
     - [Cancel a Standing Order](./guide-cancel-so.mdx)
 - [Add a trusted SEPA beneficiary](./guide-add-beneficiary.mdx)
+- [Category purpose codes](./category-purpose-codes.mdx)
 - [Sandbox](./sandbox.mdx)

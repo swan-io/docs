@@ -478,6 +478,7 @@ module.exports = {
                 "topics/payments/credit-transfers/sepa/guide-add-beneficiary",
                 "topics/payments/credit-transfers/sepa/guide-schedule-so",
                 "topics/payments/credit-transfers/sepa/guide-cancel-so",
+                "topics/payments/credit-transfers/sepa/category-purpose-codes",
                 "topics/payments/credit-transfers/sepa/sandbox",
               ],
             },

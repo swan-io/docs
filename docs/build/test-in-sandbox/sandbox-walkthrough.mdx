@@ -1,29 +1,56 @@
 ---
-title: Test tools guide
+title: Sandbox walkthrough
 audience:
   - dev
+related:
+  - /build/test-in-sandbox/sandbox-users
+  - /build/test-in-sandbox/event-simulator
+  - /build/test-in-sandbox/testing-api
 ---
 
-# Test tools guide
+# Sandbox walkthrough
 
-Consider this example that uses several tools to create a new Sandbox user, validate their identity, then receive and return a SEPA Credit Transfer.
+<p className="ia-lede">One scenario that uses Sandbox users, the Event Simulator, and the Testing API together.</p>
 
-## Step 1: Dashboard → Add Sandbox user {#add-sandbox-user}
+<InShort>
 
-This tutorial is for demonstrative purposes; you can also call the `createSandboxUser` mutation in the Testing API to add a Sandbox user.
+- You create a Sandbox user, validate their identity, then receive and return a SEPA Credit Transfer.
+- The four steps use three tools: your Dashboard, the Event Simulator, and the Testing API.
+- Step 2 needs the Sandbox user ID from step 1, and step 4 needs the transaction ID from step 3.
+
+</InShort>
+
+## How it works {#how-it-works}
+
+This example uses several tools to create a new Sandbox user, validate their identity, then receive and return a SEPA Credit Transfer.
+
+| Step | Tool | What you do |
+| --- | --- | --- |
+| 1 | Dashboard | [Add a Sandbox user](#add-sandbox-user) |
+| 2 | [Event Simulator](/build/test-in-sandbox/event-simulator) | [Validate the Sandbox user's identity](#validate-sandbox-user) |
+| 3 | [Testing API](/build/test-in-sandbox/testing-api) | [Simulate receiving a transfer](#receive-transfer) |
+| 4 | Event Simulator | [Simulate returning the transfer](#return-transfer) |
+
+## Try it {#try-it}
+
+Every step runs in Sandbox.
+
+### Step 1: Dashboard → Add Sandbox user {#add-sandbox-user}
+
+This tutorial is for demonstrative purposes; you can also call the `createSandboxUser` mutation in the Testing API to [add a Sandbox user](/build/test-in-sandbox/sandbox-users#examples).
 
 1. Go to **Dashboard** > **Developers** > **Sandbox users**.
 1. Click **+ New** to add a new Sandbox user.
 
-![Image of Event Simulator SEPA Credit Transfers section](../../images/build/tools/test-add-1.png)
+![Screenshot of the Dashboard Sandbox users list with the Developers menu and the New button called out](../../images/build/tools/test-add-1.png)
 
 3. Choose whether to activate auto consent for your new Sandbox user.
 1. Enter your Sandbox user's information.
 1. Click **Save**.
 
-![Image of Event Simulator SEPA Credit Transfers section](../../images/build/tools/test-add-2.png)
+![Screenshot of the New sandbox user form with auto consent, the user's information, and the Save button called out](../../images/build/tools/test-add-2.png)
 
-## Step 2: Event Simulator → Validate Sandbox user's identity {#validate-sandbox-user}
+### Step 2: Event Simulator → Validate Sandbox user's identity {#validate-sandbox-user}
 
 Your new Sandbox user is created with the identification status `Uninitiated`.
 You need to validate their identity before they can perform operations.
@@ -32,7 +59,7 @@ You need to validate their identity before they can perform operations.
 
 ![Image of Sandbox users with user ID called out](../../images/build/tools/test-validate-1.png)
 
-2. Go to **Dashboard** > **Developers** > **Event Simulator**
+2. Go to **Dashboard** > **Developers** > **Event Simulator**.
 1. Open **Sandbox identifications**.
 
 ![Screenshot of the Dashboard Event Simulator with the Sandbox identifications section called out](../../images/build/tools/test-validate-2.png)
@@ -45,14 +72,15 @@ You can now perform operations with this Sandbox user.
 
 ![Screenshot of the Event Simulator Sandbox identifications form with a successful simulation result](../../images/build/tools/test-validate-3.png)
 
+### Step 3: Testing API → Simulate receiving a transfer {#receive-transfer}
 
-## Step 3: Testing API → Simulate receiving a transfer {#receive-transfer}
-
-1. Call the `simulateIncomingSepaCreditTransferReception` mutation to [simulate receiving an incoming SEPA Credit Transfer](https://explorer.swan.io?query=bXV0YXRpb24gU2ltdWxhdGVSZWNlaXZpbmdUcmFuc2ZlciB7CiAgc2ltdWxhdGVJbmNvbWluZ1NlcGFDcmVkaXRUcmFuc2ZlclJlY2VwdGlvbigKICAgIGlucHV0OiB7CiAgICAgIGFtb3VudDogeyB2YWx1ZTogIjEwMCIsIGN1cnJlbmN5OiAiRVVSIiB9CiAgICAgIGNyZWRpdG9ySWJhbjogIiRTV0FOX0FDQ09VTlRfSUJBTiIKICAgICAgY3JlZGl0b3JOYW1lOiAiTWFsaWthIE5nb21hIgogICAgICBkZWJ0b3JJYmFuOiAiRlIyNzMwMDAzMDAwNzA2MzE1NzM0MTc0QjkzIgogICAgICBkZWJ0b3JOYW1lOiAiSnVsZXMgRmxldXJ5IgogICAgICBjcmVkaXRvckFkZHJlc3M6IHsKICAgICAgICBhZGRyZXNzTGluZTE6ICIxMjMgYXZlbnVlIGRlIFBhcmlzIgogICAgICAgIGNpdHk6ICJQYXJpcyIKICAgICAgICBwb3N0YWxDb2RlOiAiNzUwMDAiCiAgICAgICAgY291bnRyeTogIkZSQSIKICAgICAgfQogICAgICBkZWJ0b3JBZGRyZXNzOiB7CiAgICAgICAgYWRkcmVzc0xpbmUxOiAiODc2IGF2ZW51ZSBkZSBUb3Vsb3VzZSIKICAgICAgICBjaXR5OiAiUGFyaXMiCiAgICAgICAgY291bnRyeTogIkZSQSIKICAgICAgICBwb3N0YWxDb2RlOiAiNzUwMDAiCiAgICAgIH0KICAgICAgZW5kVG9FbmRJZDogIkVuZC10by1lbmQgcmVmZXJlbmNlIgogICAgICBsYWJlbDogIkxhYmVsIHRvIGRpc3BsYXkiCiAgICB9CiAgKSB7CiAgICAuLi4gb24gU2ltdWxhdGVJbmNvbWluZ1NlcGFDcmVkaXRUcmFuc2ZlclJlY2VwdGlvblN1Y2Nlc3NQYXlsb2FkIHsKICAgICAgdHJhbnNhY3Rpb25JZAogICAgfQogICAgLi4uIG9uIEZvcmJpZGRlblJlamVjdGlvbiB7CiAgICAgIG1lc3NhZ2UKICAgICAgX190eXBlbmFtZQogICAgfQogIH0KfQo%3D&tab=test-api).
+1. Call the `simulateIncomingSepaCreditTransferReception` mutation to simulate receiving an incoming SEPA Credit Transfer.
 1. Make sure the creditor IBAN belongs to one of your Swan accounts.
-1. Copy the transaction ID provided in the payload.
+1. Copy the transaction ID returned in the payload.
 
-```graphql title="Mutation" {7} showLineNumbers
+<a href="https://explorer.swan.io?query=bXV0YXRpb24gU2ltdWxhdGVSZWNlaXZpbmdUcmFuc2ZlciB7CiAgc2ltdWxhdGVJbmNvbWluZ1NlcGFDcmVkaXRUcmFuc2ZlclJlY2VwdGlvbigKICAgIGlucHV0OiB7CiAgICAgIGFtb3VudDogeyB2YWx1ZTogIjEwMCIsIGN1cnJlbmN5OiAiRVVSIiB9CiAgICAgIGNyZWRpdG9ySWJhbjogIiRTV0FOX0FDQ09VTlRfSUJBTiIKICAgICAgY3JlZGl0b3JOYW1lOiAiTWFsaWthIE5nb21hIgogICAgICBkZWJ0b3JJYmFuOiAiRlIyNzMwMDAzMDAwNzA2MzE1NzM0MTc0QjkzIgogICAgICBkZWJ0b3JOYW1lOiAiSnVsZXMgRmxldXJ5IgogICAgICBjcmVkaXRvckFkZHJlc3M6IHsKICAgICAgICBhZGRyZXNzTGluZTE6ICIxMjMgYXZlbnVlIGRlIFBhcmlzIgogICAgICAgIGNpdHk6ICJQYXJpcyIKICAgICAgICBwb3N0YWxDb2RlOiAiNzUwMDAiCiAgICAgICAgY291bnRyeTogIkZSQSIKICAgICAgfQogICAgICBkZWJ0b3JBZGRyZXNzOiB7CiAgICAgICAgYWRkcmVzc0xpbmUxOiAiODc2IGF2ZW51ZSBkZSBUb3Vsb3VzZSIKICAgICAgICBjaXR5OiAiUGFyaXMiCiAgICAgICAgY291bnRyeTogIkZSQSIKICAgICAgICBwb3N0YWxDb2RlOiAiNzUwMDAiCiAgICAgIH0KICAgICAgZW5kVG9FbmRJZDogIkVuZC10by1lbmQgcmVmZXJlbmNlIgogICAgICBsYWJlbDogIkxhYmVsIHRvIGRpc3BsYXkiCiAgICB9CiAgKSB7CiAgICAuLi4gb24gU2ltdWxhdGVJbmNvbWluZ1NlcGFDcmVkaXRUcmFuc2ZlclJlY2VwdGlvblN1Y2Nlc3NQYXlsb2FkIHsKICAgICAgdHJhbnNhY3Rpb25JZAogICAgfQogICAgLi4uIG9uIEZvcmJpZGRlblJlamVjdGlvbiB7CiAgICAgIG1lc3NhZ2UKICAgICAgX190eXBlbmFtZQogICAgfQogIH0KfQoK&tab=test-api" className="explorer-badge">Open in API Explorer</a>
+
+```graphql title="Mutation" {5} showLineNumbers
 mutation SimulateReceivingTransfer {
   simulateIncomingSepaCreditTransferReception(
     input: {
@@ -99,19 +127,40 @@ mutation SimulateReceivingTransfer {
 }
 ```
 
-## Step 4: Event Simulator → Simulate returning the transfer {#return-transfer}
+### Step 4: Event Simulator → Simulate returning the transfer {#return-transfer}
 
 1. Go to **Developers** > **Event Simulator** > **SEPA Credit Transfers**.
 
-![Image of Dashboard Event Simulator page](../../images/build/tools/test-simulator-return-1.png)
+![Screenshot of the Dashboard Event Simulator with the SEPA Credit Transfers section called out](../../images/build/tools/test-simulator-return-1.png)
 
 2. Open the **Return an Incoming Transfer** tab.
 1. Enter the transaction ID collected in [step 3.3](#receive-transfer).
 1. Click **Simulate**.
 1. The status changes to `Success` and a new transaction ID appears for the return transaction.
 
-![Image of Event Simulator SEPA Credit Transfers section](../../images/build/tools/test-simulator-return-2.png)
+![Screenshot of the Return an Incoming Transfer tab with the transaction ID, the Simulate button, and the Success status called out](../../images/build/tools/test-simulator-return-2.png)
 
-## Related {#related}
+## Recommendations {#recommendations}
 
-- [Sandbox users](/build/tools/sandbox-users) · [Event simulator](/build/tools/event-simulator) · [Testing the API](/build/tools/testing-api)
+<DoAvoid>
+<Do>
+
+- Validate a new Sandbox user's identity before you perform operations with them.
+- Make sure the creditor IBAN of a simulated transfer belongs to one of your Swan accounts.
+- Copy the Sandbox user ID and the transaction ID when you get them. Steps 2 and 4 ask for them.
+
+</Do>
+<Avoid>
+
+- Performing operations with a Sandbox user whose identity isn't validated yet.
+
+</Avoid>
+</DoAvoid>
+
+## In the product docs {#in-the-product-docs}
+
+<TourStops>
+  <TourStop to="/users/guides/sandbox-identifications" title="Sandbox: identifications">Simulate creating and updating an identification.</TourStop>
+  <TourStop to="/payments/guides/sandbox/sepa" title="Sandbox: SEPA Credit Transfers">Simulate receiving a transfer with the Event Simulator.</TourStop>
+  <TourStop to="/accounts/guides/sandbox" title="Sandbox">Guides for account holders, billing, documents, and funding.</TourStop>
+</TourStops>

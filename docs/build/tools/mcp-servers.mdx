@@ -2,6 +2,10 @@
 title: MCP servers
 audience:
   - dev
+related:
+  - /build/tools/api-explorer
+  - /build/graphql
+  - /build/test-in-sandbox
 ---
 
 import Tabs from "@theme/Tabs";
@@ -9,13 +13,30 @@ import TabItem from "@theme/TabItem";
 
 # MCP servers
 
-Swan provides MCP ([Model Context Protocol](https://modelcontextprotocol.io/)) servers that give AI assistants direct access to Swan's GraphQL API schema and documentation. Use them to generate accurate GraphQL queries and get answers about Swan's API.
+<p className="ia-lede">Give your AI assistant direct access to Swan's GraphQL schema and documentation.</p>
+
+<InShort>
+
+- Swan has two MCP servers: one for the GraphQL schema, one for the documentation.
+- Add a server's URL to your AI client: Cursor, Claude, ChatGPT, or any MCP-compatible client.
+- The servers only support the Streamable HTTP transport protocol.
+
+</InShort>
+
+## How it works {#how-it-works}
+
+Swan offers MCP ([Model Context Protocol](https://modelcontextprotocol.io/)) servers that give AI assistants direct access to Swan's GraphQL API schema and documentation. Use them to generate accurate GraphQL queries and get answers about Swan's API.
+
+| Server | URL | Tools |
+| --- | --- | --- |
+| [GraphQL schema](#graphql-server) | `https://mcp.swan.io/graphql/mcp` | [`search-graphql-schema`, `introspect-graphql-type`](#graphql-tools) |
+| [Documentation](#documentation-server) | `https://mcp.swan.io/docs/mcp` | [`search-documentation`](#docs-tools) |
 
 :::note
 Swan's MCP servers only support the Streamable HTTP transport protocol.
 :::
 
-## GraphQL schema server {#graphql-server}
+## Try it: GraphQL schema server {#graphql-server}
 
 **URL**: `https://mcp.swan.io/graphql/mcp`
 
@@ -132,7 +153,7 @@ Refer to your client's documentation and the [Model Context Protocol specificati
 | `search-graphql-schema` | Searches the schema using keywords to find relevant types, fields, and operations. | • "Find all types related to payments"<br/>• "What fields are available for accounts?"<br/>• "Show me SEPA credit transfer mutations"<br/>• "Search for card-related types" |
 | `introspect-graphql-type` | Gets detailed information about specific GraphQL types, including fields and related types. | • "What is the Account type?"<br/>• "Show me all fields on the Transaction type"<br/>• "How do I create a SEPA credit transfer?"<br/>• "Explain the AccountMembership type and its relationships" |
 
-## Documentation server {#documentation-server}
+## Try it: documentation server {#documentation-server}
 
 **URL**: `https://mcp.swan.io/docs/mcp`
 
@@ -244,12 +265,28 @@ Refer to your client's documentation and the [Model Context Protocol specificati
 |------|-------------|-----------------|
 | `search-documentation` | Searches Swan's documentation to find relevant guides and information. | • "How do I onboard a company account holder?"<br/>• "What are the card spending limits?"<br/>• "Explain SEPA Direct Debit mandates"<br/>• "Find information about account memberships" |
 
-## Next steps {#next-steps}
+## Recommendations {#recommendations}
 
-- [Learn about Swan's GraphQL API](/build/graphql)
-- [Explore the API with API Explorer](/build/tools/api-explorer)
-- [Test your integration in Sandbox](/build/tools/sandbox-users)
+<DoAvoid>
+<Do>
 
-## Related {#related}
+- Use the GraphQL schema server to generate accurate queries and mutations.
+- Use the documentation server to find guides, concepts, and integration information.
 
-- [API Explorer](/build/tools/api-explorer) · [Build](/build)
+</Do>
+<Avoid>
+
+- Configuring a transport other than Streamable HTTP. The servers don't support it.
+
+</Avoid>
+</DoAvoid>
+
+## In the product docs {#next-steps}
+
+Three of the example prompts, each with a page on the same topic.
+
+<TourStops>
+  <TourStop to="/accounts/guides/onboarding/company" title="Company onboarding">"How do I onboard a company account holder?"</TourStop>
+  <TourStop to="/cards/concepts/spending-limits" title="Spending limits">"What are the card spending limits?"</TourStop>
+  <TourStop to="/accounts/concepts/memberships" title="Account memberships">"Find information about account memberships"</TourStop>
+</TourStops>

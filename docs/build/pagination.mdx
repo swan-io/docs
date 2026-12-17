@@ -2,29 +2,42 @@
 title: Pagination
 audience:
   - dev
+related:
+  - /build/graphql
+  - /build/errors-rejections
+  - /build/idempotency
 ---
+
+import PaginationDefinition from '../_shared/definitions/_pagination.mdx';
 
 # Pagination
 
-import PaginationDefinition from '../../_shared/definitions/_pagination.mdx';
-
 <PaginationDefinition />
 
-Pagination in Swan's API follows the [GraphQL Cursor Connections Specification](https://relay.dev/graphql/connections.htm) from Relay.
-Consider reading Relay's specifications for a full explanation.
+<InShort>
 
-## Elements {#elements}
+- A list comes back 50 elements at a time by default, and 100 at most.
+- Each element has a cursor. Send a cursor to get the elements after it, or before it.
+- Add `pageInfo` to know if there are more pages.
+
+</InShort>
+
+## How it works {#how-it-works}
+
+Pagination in Swan's API follows the [GraphQL Cursor Connections Specification](https://relay.dev/graphql/connections.htm) from Relay.
+
+### Elements {#elements}
 
 An `element` is a single item in your list.
 You can always add the optional `totalCount` object, or the total number of elements in your list.
-By default, the Swan API returns a **list of 20 elements at a time**.
+By default, the Swan API returns a **list of 50 elements at a time**.
 
-## Connections {#connections}
+### Connections {#connections}
 
 Connections are GraphQL objects that must have `edges` and `pageInfo`.
 They can also have other optional fields.
 
-### Edges {#connections-edges}
+#### Edges {#connections-edges}
 
 Edges are *edge types*, and are GraphQL objects.
 
@@ -33,14 +46,14 @@ The `edges` field returns a list defined by the edge type with the following req
 - `node`: returns a scalar, enum, object, interface, union, or a non-null wrapper around one of those types; can't return a list
 - `cursor`: returns a type that serializes as a string (example: custom scalar that serializes as a string)
 
-### PageInfo {#connections-pageinfo}
+#### PageInfo {#connections-pageinfo}
 
 The `pageInfo` field returns a non-null `pageInfo` object with the following required fields:
 
 - `hasPreviousPage`, `hasNextPage`: non-null Booleans (must be true or false)
 - `startCursor`, `endCursor`: opaque strings, can be null
 
-## Arguments {#arguments}
+### Arguments {#arguments}
 
 When a field returns a connection type, it must also return a forward pagination argument.
 These arguments define the edges required for all connections.
@@ -49,11 +62,13 @@ Note that `after` requires an **index**, which is a unique reference to a specif
 Specifically, the index is a [cursor type](https://relay.dev/graphql/connections.htm#sec-Cursor).
 
 - `first`: takes a non-negative integer `n` and loads only the *first* `n` elements from your list (maximum: 100)
-- `before`: loads all elements occurring *before* the provided index
+- `after`: loads the elements occurring *after* the provided index
+- `before`: loads all elements occurring *before* the provided index; only some connections accept it
 
-## Examples {#examples}
+## Try it {#examples}
 
 Take the `accountMembership` query as an example.
+Each example opens in the API Explorer, which runs in Sandbox.
 
 ### Example 1: Use `first` argument {#example-first}
 
@@ -165,6 +180,26 @@ query PageInfo {
 }
 ```
 
-## Related {#related}
+## Recommendations {#recommendations}
 
-- [Errors and rejections](/build/using-api/errors-rejections) · [Idempotency](/build/using-api/idempotency)
+<DoAvoid>
+<Do>
+
+- Add `pageInfo` to a list query to know if there are more pages.
+- Add `totalCount` when you need the total number of elements in the list.
+- Read Relay's [specification](https://relay.dev/graphql/connections.htm) for a full explanation.
+
+</Do>
+<Avoid>
+
+- Asking for more than 100 elements in one call. `first` takes 100 at most.
+
+</Avoid>
+</DoAvoid>
+
+## In the product docs {#in-the-product-docs}
+
+<TourStops>
+  <TourStop to="/payments/guides/payment-operations/get-transaction-list" title="Get a list of transactions">A paginated list of transactions.</TourStop>
+  <TourStop to="/accounts/guides/billing/get-list/using-the-api" title="Get a list of invoices">A list query that uses `after`.</TourStop>
+</TourStops>

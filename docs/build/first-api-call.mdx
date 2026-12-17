@@ -1,0 +1,99 @@
+---
+title: Make your first API call
+audience:
+  - dev
+related:
+  - /build/graphql
+  - /build/authentication
+  - /build/endpoints-and-limits
+  - /build/tools/api-explorer
+  - /build/tools/postman-collection
+---
+
+# Make your first API call
+
+<p className="ia-lede">Send a query to Swan's API with cURL, and read what comes back.</p>
+
+<InShort>
+
+- You call a query or a mutation, and Swan returns data.
+- A call needs an [endpoint](/build/endpoints-and-limits#endpoints), an [access token](/build/authentication) in the header, and a GraphQL operation in the body.
+- You can use cURL or any other HTTP client.
+
+</InShort>
+
+## How it works {#overview}
+
+Swan uses a **GraphQL API**, explained in more detail on [GraphQL basics](/build/graphql).
+
+With Swan's API, you can request data and perform actions on your accounts, cards, transactions, and more.
+In this communication process, the API consumer asks Swan to execute operations and Swan responds.
+
+This sequence diagram shows the most basic interactions between Swan's API, your users, and you.
+Note that the flow changes when [webhooks](/build/events/webhooks) are involved.
+
+```mermaid
+sequenceDiagram
+participant U as User
+participant P as Partner (You)
+participant S as Swan
+    U ->> P: Asks to execute operation
+    P ->> S: Calls mutation or query
+    S ->> P: Returns data
+    P ->> U: Displays data
+```
+
+## Try it {#curl}
+
+You can test the Swan API using cURL or any other HTTP client.
+
+The following example is a query to get the IDs and IBANs of all the accounts in your project.
+It calls the Sandbox endpoint.
+Replace `$YOUR_ACCESS_TOKEN` with a valid [user or project access token](/build/authentication) before sending your request.
+
+```curl title="Request" showLineNumbers
+curl -X POST https://api.swan.io/sandbox-partner/graphql \
+-H 'Content-Type: application/json' \
+-H 'Authorization: Bearer $YOUR_ACCESS_TOKEN' \
+-d '{"query":"query MyQuery{ accounts { edges { node { id IBAN } } } }"}'
+```
+
+```json title="Response" {4} showLineNumbers
+{
+    "data": {
+        "accounts": {
+            "edges": [
+                {
+                    "node": {
+                        "id": "$YOUR_ID",
+                        "IBAN": "$YOUR_IBAN"
+                    }
+                }
+            ]
+        }
+    }
+}
+```
+
+## Recommendations {#recommendations}
+
+<DoAvoid>
+<Do>
+
+- Make your first calls in Sandbox, with a Sandbox access token.
+- Send calls from your backend.
+
+</Do>
+<Avoid>
+
+- Calling the API from a frontend application. You'll get a [CORS error](/build/endpoints-and-limits#backend).
+
+</Avoid>
+</DoAvoid>
+
+## In the product docs {#in-the-product-docs}
+
+<TourStops>
+  <TourStop to="/payments/guides/payment-operations/get-transaction-list" title="Get a list of transactions">A list query in a product guide.</TourStop>
+  <TourStop to="/payments/guides/credit-transfers/sepa/initiate-ct" title="Initiate a credit transfer">A first mutation, with the user's consent.</TourStop>
+</TourStops>

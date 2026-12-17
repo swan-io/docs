@@ -1,0 +1,28 @@
+---
+title: 17 December 2026
+type: release
+---
+
+## New features
+
+🏷️ You can now add a category purpose to [credit transfers](/topics/payments/credit-transfers/sepa/#category-purpose) and Standing Orders. It tells the beneficiary's bank what a payment is for, such as a salary, a supplier payment, or a tax payment. Set `categoryPurpose` with [`initiateCreditTransfers`](https://api-reference.swan.io/mutations/initiate-credit-transfers/) or [`scheduleStandingOrder`](https://api-reference.swan.io/mutations/schedule-standing-order/), choosing from 45 [standard payment codes](/topics/payments/credit-transfers/sepa/category-purpose-codes). Category purpose works for SEPA Credit Transfers, Instant SEPA Credit Transfers, and Swan Internal Credit Transfers. It doesn't change Swan's fees or how Swan processes the transfer. Read it back from `SEPACreditTransferTransaction.categoryPurpose` and `StandingOrder.categoryPurpose`.
+
+## Security
+
+🔒 As a reminder, our [security guidelines for partners](/partnership/protections/secure-integration/) cover the controls your integration and user interfaces need, from protecting credentials and webhook secrets to multi-factor authentication and session timeouts for sensitive actions. Check your integration against them. If you suspect a compromise, rotate the affected secrets right away and email security@swan.io.
+
+🛡️ Our [fraud protection](/partnership/protections/fraud/) guide now explains how to spot, react to, and report fraud, and what happens after a report. [Common types of fraud](/partnership/protections/fraud/types) adds warning signs and examples for each type, including QR code fraud, investment scams, and romance scams. For your support team, the new guide to [respond to a fraud report](/topics/operations/guide-respond-fraud-report) walks through securing the user's account, collecting the essentials, and reporting the fraud to Swan.
+
+## API updates
+
+### Upcoming breaking changes
+
+💶 From **28 December 2026**, `addDirectDebitFundingSource` will only accept Swan accounts with the status `Opened` and the payment level `Unlimited`. For other accounts, it will return a `ForbiddenRejection`. Funding sources that are already enabled aren't affected. Wait until an account's payment level is `Unlimited` before you add a funding source to it. Follow the guide to [add a SEPA Direct Debit B2B funding source](/topics/accounts/funding/guide-add-source).
+
+🪝 From **7 January 2027**, your Dashboard will show a webhook secret only when you create or rotate it. On **4 February 2027**, Swan will remove the `WebhookSubscription.secret` field and reject any operation that still selects it. The new `maskedSecret` field shows only the last four characters (`****1a2b`), so you can tell which secret is set. Secrets under 32 characters are fully masked (`****`). Keep each secret in a server-side secrets manager, and rotate it if you lose it. Webhook calls and the `x-swan-secret` header don't change. Learn more about [webhook security](/developers/using-api/webhooks#overview-security).
+
+### Reminders
+
+🔐 On **31 December 2026**, Swan's consent and authentication pages will stop working in iframes and popups, as [announced on 19 November](/changelog/19-november-2026#upcoming-breaking-changes). Open them in the user's current browser tab instead, and use the redirect URL to bring the user back to your app. Follow the guide to [integrate Strong Customer Authentication (SCA) in a web app](/topics/users/consent/guide-integrate-sca-web/).
+
+📄 The removal of the deprecated account statement fields, [announced on 19 November](/changelog/19-november-2026#upcoming-breaking-changes) for 14 December, is postponed to **4 January 2027**. If you read or [generate account statements](/topics/accounts/overview/guide-generate-statement) through the API, move to the replacement fields before this date.

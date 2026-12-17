@@ -52,10 +52,9 @@ module.exports = {
         { type: "custom-sectionDropdown", position: "left", label: "Payments", to: "/payments" },
         { type: "custom-sectionDropdown", position: "left", label: "Users", to: "/users" },
         {
-          // DOC-1814 — "Developer resources" dropdown: bundles the developer
-          // resources (Documentation = the Build hierarchy, auto-derived from
-          // sidebars.ia.js; Tools & references = the live tools that used to be
-          // standalone buttons).
+          // "Developer resources" dropdown (DOC-1814, DOC-1884): the chapters
+          // of the Developer resources path, derived from sidebars.ia.js with
+          // their one-line descriptions, plus the live tools listed here.
           type: "custom-developersDropdown",
           position: "right",
           label: "Developer resources",
@@ -63,7 +62,7 @@ module.exports = {
           resources: [
             { label: "API Reference", icon: "apiref", href: "https://api-reference.swan.io", desc: "Full GraphQL schema" },
             { label: "API Explorer", icon: "explorer", href: "https://explorer.swan.io/", desc: "Run queries live" },
-            { label: "Status", icon: "status", href: "https://status.swan.io/", desc: "Platform health & incidents" },
+            { label: "Status", icon: "status", href: "https://status.swan.io/", desc: "Platform health and incidents" },
           ],
         },
         {

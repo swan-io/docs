@@ -12,10 +12,11 @@ const cat = (label, items, opts = {}) => ({
   collapsed: opts.collapsed ?? true,
   ...(opts.link ? { link: { type: "doc", id: opts.link } } : {}),
   ...(opts.className ? { className: opts.className } : {}),
+  ...(opts.desc ? { customProps: { iaDesc: opts.desc } } : {}),
   items,
 });
-const top = (label, items, link, className) =>
-  cat(label, items, { collapsible: true, collapsed: false, link, className });
+const top = (label, items, link, className, desc) =>
+  cat(label, items, { collapsible: true, collapsed: false, link, className, desc });
 const doc = (id, label) => ({ type: "doc", id, label });
 // External sidebar link with an inline icon (html item — Docusaurus link items
 // can't carry icons). Icon paths mirror the cards on the Resources page.
@@ -667,32 +668,44 @@ module.exports = annotateAudience(annotate({
     ], "users/reference/index", "ia-type-ref"),
   ],
 
+  // DOC-1884 — Developer resources is a path of lessons, never a
+  // Concepts/Guides/Resources split. Sidebar order IS the learning path (the
+  // paginator follows it). Only the overview and Test in Sandbox are hubs; the
+  // other chapters are categories without a link, so a click lands on the
+  // overview. Each chapter's one-line description feeds the navbar dropdown.
   buildSidebar: [
-    doc("build/index", "Build overview"),
-    // Natural learning order: the API concept (GraphQL) → how to call it
-    // (Using the API) → the utilities that support development (Tools).
-    top("GraphQL", [
-      doc("build/graphql/schema", "Schema"),
-      doc("build/graphql/queries", "Queries"),
-      doc("build/graphql/mutations", "Mutations"),
-      doc("build/graphql/types", "Types"),
-    ], "build/graphql/index"),
-    top("Using the API", [
-      doc("build/using-api/authentication", "Authentication"),
-      doc("build/using-api/errors-rejections", "Errors and rejections"),
-      doc("build/using-api/idempotency", "Idempotency"),
-      doc("build/using-api/pagination", "Pagination"),
-      doc("build/using-api/payment-control", "Payment control"),
-      doc("build/using-api/webhooks", "Webhooks"),
-    ]),
+    doc("build/index", "Developer resources overview"),
+    top("API basics", [
+      doc("build/graphql", "GraphQL basics"),
+      doc("build/endpoints-and-limits", "Endpoints and limits"),
+    ], undefined, undefined, "GraphQL basics, endpoints, and limits."),
+    top("Authentication", [
+      doc("build/authentication", "Choose your token"),
+      doc("build/authentication/project-access-tokens", "Project access tokens"),
+      doc("build/authentication/user-access-tokens", "User access tokens"),
+    ], undefined, undefined, "Choose a token and get it."),
+    top("Call the API", [
+      doc("build/first-api-call", "Make your first API call"),
+      doc("build/errors-rejections", "Errors and rejections"),
+      doc("build/pagination", "Pagination"),
+      doc("build/idempotency", "Idempotency"),
+    ], undefined, undefined, "Your first call, errors and rejections, pagination, and idempotency."),
+    top("Test in Sandbox", [
+      doc("build/test-in-sandbox/sandbox-users", "Sandbox users"),
+      doc("build/test-in-sandbox/event-simulator", "Event Simulator"),
+      doc("build/test-in-sandbox/testing-api", "Testing API"),
+      doc("build/test-in-sandbox/sandbox-walkthrough", "Sandbox walkthrough"),
+    ], "build/test-in-sandbox/index", undefined, "Sandbox users, the Event Simulator, and the Testing API."),
+    top("Events", [
+      doc("build/events/webhooks", "Webhooks"),
+      doc("build/events/webhook-events", "Webhook events"),
+      doc("build/events/payment-control", "Payment control"),
+    ], undefined, undefined, "Webhooks, webhook events, and payment control."),
     top("Tools", [
       doc("build/tools/api-explorer", "API Explorer"),
-      doc("build/tools/event-simulator", "Event simulator"),
       doc("build/tools/postman-collection", "Postman collection"),
-      doc("build/tools/sandbox-users", "Sandbox users"),
-      doc("build/tools/testing-api", "Testing the API"),
       doc("build/tools/mcp-servers", "MCP servers"),
-      doc("build/tools/test-tools-guide", "Test tools guide"),
-    ]),
+    ], undefined, undefined, "API Explorer, Postman collection, and MCP servers."),
+    doc("build/integration-checklist", "Integration checklist"),
   ],
 }));

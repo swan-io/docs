@@ -31,6 +31,7 @@ function deriveItem(it) {
       label: it.label,
       to: hub ? idToRoute(it.link.id) : firstDocRoute(it),
       hub,
+      ...(it.customProps && it.customProps.iaDesc ? { desc: it.customProps.iaDesc } : {}),
       children: (it.items || []).map(deriveItem).filter(Boolean),
     };
   }
@@ -41,7 +42,7 @@ function deriveSidebar(sb) {
   const overview = sb.find((x) => x.type === "doc");
   const root = overview ? idToRoute(overview.id) : null;
   // Top-level categories are the content-type groups (Concepts/Guides/Resources,
-  // or Tools/Using the API/GraphQL for build).
+  // or the six chapters of Developer resources).
   const groups = sb
     .filter((x) => x.type === "category")
     .map(deriveItem)

@@ -31,7 +31,7 @@ const SECTIONS = [
   ["cardsSidebar", "Cards"],
   ["paymentsSidebar", "Payments"],
   ["usersSidebar", "Users"],
-  ["buildSidebar", "Build"],
+  ["buildSidebar", "Developer resources"],
 ];
 
 const SUMMARY =

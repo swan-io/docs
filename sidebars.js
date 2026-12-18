@@ -377,6 +377,7 @@ module.exports = {
                 "topics/merchants/in-person/cards/guide-accept",
                 "topics/merchants/in-person/cards/guide-initialize",
                 "topics/merchants/in-person/cards/guide-create-payments",
+                "topics/merchants/in-person/cards/guide-get-receipt-details",
                 "topics/merchants/in-person/cards/sandbox",
               ],
             },

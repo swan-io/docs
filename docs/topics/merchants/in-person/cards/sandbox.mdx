@@ -11,6 +11,8 @@ When testing your integration, use the Partner Testing API to simulate in-person
 - Merchant profile status: **Enabled**.
 - In-person card payment method status: **Enabled**.
 - [Simulate updating the statuses](../../sandbox.mdx) for your merchant profile and payment method if needed.
+- A **project access token** for the Testing API. User access tokens aren't accepted.
+- A **user access token** to [create the payment intent](./guide-create-payments.mdx#prerequisites) with the main API.
 
 ## Simulate enabling the payment method {#enable-method}
 
@@ -46,15 +48,19 @@ mutation SimulateInPersonAuthorization {
     input: {
       paymentIntentSecret: "$YOUR_PAYMENT_INTENT_SECRET"
       authorization: {
-        status: authorized
+        status: Authorized
       }
       cardDetails: {
-        InPersonCardDetailsScheme: visa
+        scheme: Visa
       }
     }
   ) {
+    __typename
     ... on SimulateIncomingInPersonCardAuthorizationSuccessPayload {
       paymentIntentId
+    }
+    ... on Rejection {
+      message
     }
   }
 }
@@ -68,16 +74,20 @@ mutation SimulateInPersonRejection {
     input: {
       paymentIntentSecret: "$YOUR_PAYMENT_INTENT_SECRET"
       authorization: {
-        status: rejected
+        status: Rejected
         rejectionReason: SoftDeclineInsufficientFunds
       }
       cardDetails: {
-        InPersonCardDetailsScheme: visa
+        scheme: Visa
       }
     }
   ) {
+    __typename
     ... on SimulateIncomingInPersonCardAuthorizationSuccessPayload {
       paymentIntentId
+    }
+    ... on Rejection {
+      message
     }
   }
 }
@@ -87,16 +97,17 @@ mutation SimulateInPersonRejection {
 
 | Card scheme | Authorized | Rejected |
 | --- | --- | --- |
-| `visa` | <Yes /> | <Yes /> |
-| `mastercard` | <Yes /> | <No /> |
-| `cartesBancaires` | <Yes /> | <No /> |
-| `americanExpress` | <Yes /> | <No /> |
-| `discover` | <Yes /> | <No /> |
+| `Visa` | <Yes /> | <Yes /> |
+| `Mastercard` | <Yes /> | <No /> |
+| `CartesBancaires` | <Yes /> | <No /> |
+| `AmericanExpress` | <Yes /> | <No /> |
+| `Discover` | <Yes /> | <No /> |
 
-Available rejection reasons (Visa only): 
-`RejectedByCardIssuer` 
-`SoftDeclineRejectedByCardIssuer`
-`SoftDeclineInsufficientFunds`.
+Available rejection reasons (Visa only):
+
+- `RejectedByCardIssuer`
+- `SoftDeclineRejectedByCardIssuer`
+- `SoftDeclineInsufficientFunds`
 
 :::info Finding the merchant payment
 The simulation returns a `paymentIntentId`, not a merchant payment ID.
@@ -121,6 +132,7 @@ mutation SimulateInPersonSettlement {
       ]
     }
   ) {
+    __typename
     ... on SimulateIncomingInPersonCardSettlementSuccessPayload {
       merchantPayments {
         id
@@ -128,6 +140,12 @@ mutation SimulateInPersonSettlement {
           status
         }
       }
+    }
+    ... on MerchantPaymentsAlreadySettledRejection {
+      merchantPaymentIds
+    }
+    ... on Rejection {
+      message
     }
   }
 }

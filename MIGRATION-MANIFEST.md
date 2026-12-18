@@ -714,6 +714,17 @@ Uncommitted when written.
 - **Proof:** an inventory diff against `42a9ce887a` (anchors, links, code values, numbers, admonitions, fences, images) and six meaning reviews, one per chapter, every finding checked by hand: no lost fact; the summary lines that had drifted from their source sentence went back to its wording.
 - **Open:** `Uninitiated` as the identification status of a new Sandbox user (`sandbox-walkthrough`, no schema value, same sentence on live); the API Explorer limits 10, 1000, and 3 (`tools/api-explorer#limitations`, no source found, same on live); an old deep link to a split page (`/developers/using-api/webhooks#events-transactions`, `/developers/using-api/authentication#impersonate`) lands at the top of the redirect target, as for every split page of the migration.
 
+### One token prerequisite line across the product pages (14 December 2026, DOC-1884, the seventh "said once" switch)
+
+Uncommitted when written. 43 files edited and one partial moved; `/docs-check --build` at 0 error, build green.
+- **The line:** "You need a [project access token](/build/authentication/project-access-tokens#tokens-project) to call {what}." A list item that named no call keeps none: "You need a [user access token](/build/authentication/user-access-tokens#tokens-user)." Either token: "You need a [project access token](...) or a [user access token](...)." The token name is the link text, never bold.
+- **The partial:** `docs/_shared/partials/_project-token-prereq.mdx` (prop `what`), moved from `users/guides/user-operations/get-info/_prereqs.mdx`. Twelve consumers: the six Users get-info pages, `accounts/guides/account-holders/update`, `cards/guides/digital/get-info`, `payments/guides/payment-operations/get-transaction-info`, `payments/guides/cards/get-enriched-info`, `payments/guides/cards/get-list`, `users/guides/consent/configure-notifications`.
+- **Project token only, on purpose:** the md-mirror resolves only a bare `{props.x}`, so a `token` prop that switches the link would reach the mirrors without its link. No user token line stands as its own paragraph: the three plain ones are list items, two of them already in a partial.
+- **Never inside a list item:** a partial renders a paragraph, and the built CSS gives a paragraph in a list item a 1rem top margin (`.markdown li>p`). The seven plain list items take the wording by hand (`_prereqs-update`, `_update-prereqs`, `_initiate-payments-prereqs`, `memberships/suspend`, `international/initiate`, `sepa/verify-beneficiary`, `consent/cancel`).
+- **Lines that carry a page fact keep their wording:** whose token it is, the membership permission, what a query returns per token, "also", "only". On those, the first token mention of the requirement line gained the lesson link (23 lines), and bold on a token name became the link.
+- **Left alone:** Mermaid labels, step narration ("which fetches an OAuth 2.0 authorization code and a user access token"), `docs/preview`.
+- **Found, not fixed:** the md-mirror drops the three steps of `payments/guides/merchants/partials/_guide-request-steps.mdx` (an `<ol>` whose `<li>` lines sit on one line each) on its four consumer pages; the HTML pages render them.
+
 ### Pending verification — DOC-1879
 Product facts the schema cannot answer, awaiting team confirmation:
 1. Usage-metrics "Additional account fee" row — name contradicts its own explanation.

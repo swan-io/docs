@@ -56,7 +56,7 @@ module.exports = [
   { from: "/developers/tools/testing-api", to: "/build/test-in-sandbox/testing-api" },
   { from: "/developers/using-api/authentication", to: "/build/authentication" },
   { from: "/developers/using-api/authentication/guide-get-token-project", to: "/build/authentication/project-access-tokens#get-token-project" },
-  { from: "/developers/using-api/authentication/guide-get-token-user", to: "/build/authentication/user-access-tokens#get-token-user" },
+  { from: "/developers/using-api/authentication/guide-get-token-user", to: "/build/authentication/user-access-tokens" },
   { from: "/developers/using-api/authentication/guide-impersonate", to: "/build/authentication/project-access-tokens#impersonate" },
   { from: "/developers/using-api/errors-rejections", to: "/build/errors-rejections" },
   { from: "/developers/using-api/idempotency", to: "/build/idempotency" },

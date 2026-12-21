@@ -17,7 +17,7 @@ related:
 
 - A project access token lets you act on your own behalf: read information and execute non-sensitive operations.
 - You get it with your client ID and secret. It's valid for one hour.
-- Add a user's ID in a header and the same token acts as that user. This is impersonation.
+- Send the user's Swan `userId` in the `x-swan-user-id` header, and the same token acts as that user. This is impersonation.
 
 </InShort>
 
@@ -31,7 +31,7 @@ They're **valid for one hour** (3600 seconds), after which you need to get a new
 
 ### Impersonation {#tokens-project-impersonate}
 
-You can also use a project access token to act as a user within your project, sometimes referred to as **impersonation**.
+You can also use a project access token to act as a user within your project, referred to as **impersonation**.
 
 User access tokens are necessary to know who is connected (`userId`) and who is performing <Term id="sensitive-operation">sensitive operations</Term>, but they expire.
 If expiring user access tokens interrupt your automations, consider impersonating the user with a project access token instead: follow the steps to [impersonate a user](#impersonate).
@@ -59,9 +59,9 @@ Keep this page open; you'll need these values for the next step.
 **Send a cURL request** with your **client ID** and **secret** (lines 2-3) to get your project access token.
 
 ```curl title="Request project access token" showLineNumbers
-curl -v -X POST <https://oauth.swan.io/oauth2/token> \\
-     -d "client_id=$YOUR_CLIENT_ID" \\
-     -d "client_secret=$YOUR_CLIENT_SECRET" \\
+curl -v -X POST https://oauth.swan.io/oauth2/token \
+     -d "client_id=$YOUR_CLIENT_ID" \
+     -d "client_secret=$YOUR_CLIENT_SECRET" \
      -d "grant_type=client_credentials"
 ```
 
@@ -103,7 +103,7 @@ But this method doesn't work with the OAuth 2.0 API.
     - Without using the refresh token
 :::
 
-### Guide {#guide}
+### Steps {#guide}
 
 To impersonate a user with a project access token:
 

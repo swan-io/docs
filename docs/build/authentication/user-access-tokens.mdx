@@ -36,7 +36,7 @@ Swan doesn't store your user access tokens.
 
 ### Refresh tokens {#tokens-user-refresh}
 
-To prolong the validity of your user access token, Swan provides refresh tokens with every successful user access token request.
+To prolong the validity of your user access token, Swan gives you a refresh token with every successful user access token request.
 Refresh tokens can be used one time to refresh, or extend, your user access token.
 
 Because refresh tokens are single-use, Swan gives you a new one each time you refresh your user access token.
@@ -47,7 +47,7 @@ Follow [step 6](#refresh-token) to refresh a token, and read the [recommendation
 Before using a user access token, you must add your pre-approved URIs (Uniform Resource Identifiers) to your Dashboard.
 This step is essential for maintaining the integrity and security of the OAuth 2.0 flow.
 
-Adding URIs creates an allowlist to which your users can be redirected, thus ensuring that your users are redirected securely.
+Adding URIs creates an allowlist to which your users can be redirected, so your users are redirected securely.
 This minimizes the security risk of being redirected to a malicious endpoint and compromising sensitive data.
 
 Note that it's **against OAuth 2.0 specifications to use a domain instead of redirect URIs**.
@@ -149,7 +149,7 @@ When clicked, the URL opens an authorization page explaining how to connect with
 
 <ScaOpenRules />
 
-For a full example, open the two guides listed under [In the product docs](#in-the-product-docs).
+For a full example, read [Integrate Strong Customer Authentication in a web app](/users/guides/consent/integrate-sca-web) or [Integrate Strong Customer Authentication in a mobile app](/users/guides/consent/integrate-sca).
 
 #### 2.3 Receive authorization code {#code-receive}
 
@@ -178,11 +178,11 @@ To get your user access token, **send a cURL request** with the following inform
 1. The **URI** you added to your Swan Dashboard in step 1 (line 5).
 
 ```curl title="Request user access token" showLineNumbers
-curl -v -X POST <https://oauth.swan.io/oauth2/token> \\
-     -d "code=$YOUR_AUTHORIZATION_CODE" \\
-     -d "client_id=$YOUR_CLIENT_ID" \\
-     -d "client_secret=$YOUR_CLIENT_SECRET" \\
-     -d "redirect_uri=$YOUR_REGISTERED_URI" \\
+curl -v -X POST https://oauth.swan.io/oauth2/token \
+     -d "code=$YOUR_AUTHORIZATION_CODE" \
+     -d "client_id=$YOUR_CLIENT_ID" \
+     -d "client_secret=$YOUR_CLIENT_SECRET" \
+     -d "redirect_uri=$YOUR_REGISTERED_URI" \
      -d "grant_type=authorization_code"
 ```
 
@@ -250,7 +250,7 @@ query MyQuery {
 
 Before you build a refresh flow, consider [impersonation](/build/authentication/project-access-tokens#impersonate) instead: the reasons are listed under [Recommendations](#recommendations).
 
-When your user access token expires, you can use the refresh token provided in the cURL response to extend the usage of your user access token.
+When your user access token expires, you can use the refresh token from the cURL response to extend the usage of your user access token.
 While they don't expire, **refresh tokens are single-use**.
 
 To refresh your user access token, **send a cURL request** to the same endpoint as step 3 with the following information:
@@ -259,10 +259,10 @@ To refresh your user access token, **send a cURL request** to the same endpoint 
 1. Your **client ID** and **secret** from your Swan Dashboard, retrieved in step 1 (lines 3-4).
 
 ```curl title="Refresh user access token" showLineNumbers
-curl -v -X POST <https://oauth.swan.io/oauth2/token> \\
-     -d "refresh_token=$YOUR_REFRESH_TOKEN" \\
-     -d "client_id=$YOUR_CLIENT_ID" \\
-     -d "client_secret=$YOUR_CLIENT_SECRET" \\
+curl -v -X POST https://oauth.swan.io/oauth2/token \
+     -d "refresh_token=$YOUR_REFRESH_TOKEN" \
+     -d "client_id=$YOUR_CLIENT_ID" \
+     -d "client_secret=$YOUR_CLIENT_SECRET" \
      -d "grant_type=refresh_token"
 ```
 
@@ -284,7 +284,7 @@ The response is the same as in step 4, but with a **new refresh token**.
 If your refresh request returns an error, your single-use **refresh token** might have been used already, or your **client secret** might be invalid.
 
 1. First, generate a new secret on your Dashboard and try your request again.
-1. If your request still returns an error, your refresh token isn't working. Return to step 2 of this guide to get a new user access token.
+1. If your request still returns an error, your refresh token isn't working. Return to [step 2](#auth-code) to get a new user access token.
 :::
 
 ## Recommendations {#recommendations}

@@ -13,6 +13,11 @@
  * are deliberately dual entry points (merchant guides, sandbox hubs), while
  * the badge speaks for the section's contents — the pages opened inside it.
  *
+ * One opt-in exception (DOC-1883): a category with
+ * customProps.iaAudienceFromIndex takes the audience of its linked index,
+ * whatever its children say. Get started > Become a partner uses it: the stop
+ * is for Operations, and two of its pages also serve Developers.
+ *
  * Consumers:
  *  - sidebars.ia.js → annotateAudience() adds the classNames.
  *  - src/css/ia-shell.css → renders the icon-only pill off the className.
@@ -69,9 +74,15 @@ const walk = (item) => {
     return audience && audience.length > 0 ? new Set(audience) : null;
   }
   if (item.type === "category") {
-    // The linked index is intentionally not consulted (see header comment).
+    // The linked index is intentionally not consulted (see header comment),
+    // unless the category opts in with customProps.iaAudienceFromIndex.
     const sets = (item.items || []).map(walk);
     const real = sets.filter((s) => s !== undefined);
+    if (item.customProps && item.customProps.iaAudienceFromIndex && item.link && item.link.id) {
+      const own = readAudience(item.link.id);
+      if (own && own.length === 1 && AUDIENCE_CLASS[own[0]]) addClass(item, AUDIENCE_CLASS[own[0]]);
+      return own && own.length > 0 ? new Set(own) : null;
+    }
     if (real.length === 0 || real.some((s) => s === null)) return null;
     const union = new Set(real.flatMap((s) => [...s]));
     const only = [...union][0];

@@ -98,6 +98,13 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<(InShort|DoAvoid|Do|Avoid|TourStops?|TypeLegend|ProductDoors?)/);
   });
 
+  it("renders the data model diagram as a list of links, and drops an old-id marker", () => {
+    const out = render(['<span id="old-heading-id" className="ia-old-id" />', "", "## Heading", "", "<DataModel />"].join("\n"));
+    expect(out).toContain("[Account Holder](/accounts/concepts/account-holders) (Accounts)");
+    expect(out).toContain("[Card](/cards) (Cards)");
+    expect(out).not.toMatch(/<DataModel|ia-old-id|<span/);
+  });
+
   it("renders the legends as plain prose, not a component", () => {
     const out = render("<FieldRequirementsLegend />\n\n<SupportStatusLegend />");
     expect(out).toContain("Field requirements:");

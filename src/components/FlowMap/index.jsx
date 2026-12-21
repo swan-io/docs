@@ -75,6 +75,8 @@ function Lanes({ lanes = [] }) {
   );
 }
 
+// A pathway item can carry `next`: [{ title, to }], the pages a stop hands the
+// reader to ("Read next"). Used by the Get started landing page (DOC-1883).
 function Pathway({ items = [] }) {
   return (
     <div className="flowmap flowmap--pathway">
@@ -92,6 +94,14 @@ function Pathway({ items = [] }) {
               <AudienceChips audience={it.audience} />
             </span>
             {it.desc ? <div className="flowmap-prow__d">{it.desc}</div> : null}
+            {it.next && it.next.length ? (
+              <div className="flowmap-prow__next">
+                <span className="flowmap-prow__next-k">Read next</span>
+                {it.next.map((n, j) => (
+                  <Link key={j} to={n.to} className="flowmap-prow__next-l">{n.title}</Link>
+                ))}
+              </div>
+            ) : null}
           </div>
         </div>
       ))}

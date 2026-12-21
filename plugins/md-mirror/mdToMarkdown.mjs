@@ -20,6 +20,11 @@ import { mdxjs } from "micromark-extension-mdxjs";
 import { mdxFromMarkdown } from "mdast-util-mdx";
 import { gfm } from "micromark-extension-gfm";
 import { gfmFromMarkdown, gfmToMarkdown } from "mdast-util-gfm";
+
+// Boxes of the <DataModel /> diagram (src/components/DataModel).
+const DATA_MODEL_NODES = JSON.parse(
+  fs.readFileSync(new URL("../../src/components/DataModel/nodes.json", import.meta.url), "utf8")
+);
 import { directive } from "micromark-extension-directive";
 import { directiveFromMarkdown } from "mdast-util-directive";
 import { frontmatter } from "micromark-extension-frontmatter";
@@ -355,6 +360,22 @@ function renderElement(node, ctx) {
         text("."),
       ],
       blocks: [],
+    };
+  }
+  // <DataModel /> (DOC-1883) -> the objects of the diagram as a list of links,
+  // read from the component's own node list so the two cannot drift.
+  if (name === "DataModel") {
+    const items = DATA_MODEL_NODES.map((n) => ({
+      type: "listItem",
+      spread: false,
+      children: [paragraph([link(n.to, [text(n.label)]), text(` (${n.section})`)])],
+    }));
+    return {
+      inline: [],
+      blocks: [
+        paragraph([text("Objects of the Swan data model, each with the page that explains it:")]),
+        { type: "list", ordered: false, spread: false, children: items },
+      ],
     };
   }
   if (name === "TypeLegend")

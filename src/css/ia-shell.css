@@ -113,6 +113,31 @@
 .ia-concept-node:hover .ia-concept-node__label { fill: var(--ia-primary); }
 .ia-concept-node__sub { fill: var(--ia-ink-3); font-family: var(--ifm-font-family-monospace); }
 .ia-concept-line { stroke: var(--ia-line); stroke-width: 1.5; fill: none; }
+/* Swan data model (DOC-1883, src/components/DataModel): type sizes for its
+   1480-unit canvas, dots and cardinalities on the lines. */
+.ia-data-model .ia-concept-node__label { font-size: 28px; }
+.ia-data-model .ia-concept-node__sub { font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase; }
+.ia-data-model .ia-concept-node rect { stroke-width: 2; }
+.ia-data-model .ia-concept-node:hover rect,
+.ia-data-model .ia-concept-node:focus-visible rect { stroke-width: 3; stroke: var(--ia-primary); }
+.ia-data-model .ia-concept-node:focus-visible { outline: none; }
+.ia-data-model .ia-concept-line { stroke: var(--ia-ink-3); stroke-width: 3; }
+.ia-concept-dot { fill: var(--ia-ink-3); }
+.ia-concept-card { fill: var(--ia-ink-2); font-size: 21px; }
+
+/* Old heading ids (DOC-1883, decision 09). A heading keeps its short {#id};
+   the id Docusaurus used to generate from its text on the live site lives on
+   a marker line right above it: <span id="old-id" className="ia-old-id" />.
+   The marker takes the heading's top margin, so it sits exactly where the
+   heading starts and an old deep link lands under the sticky navbar like a
+   native one. Without :has() the link lands a line lower, on the same section. */
+.ia-old-id { display: block; height: 0; scroll-margin-top: calc(var(--ifm-navbar-height) + 0.5rem); }
+.markdown > .ia-old-id:has(+ h2) { margin-top: calc(var(--ifm-h2-vertical-rhythm-top) * var(--ifm-leading)); }
+.markdown > .ia-old-id:has(+ h3) { margin-top: calc(var(--ifm-h3-vertical-rhythm-top) * var(--ifm-leading)); }
+.markdown > .ia-old-id:has(+ h4) { margin-top: calc(var(--ifm-heading-vertical-rhythm-top) * var(--ifm-leading)); }
+.markdown > .ia-old-id:has(+ h2) + h2,
+.markdown > .ia-old-id:has(+ h3) + h3,
+.markdown > .ia-old-id:has(+ h4) + h4 { margin-top: 0; }
 
 /* Section landing — path columns */
 .ia-path-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
@@ -181,6 +206,15 @@ li.ia-aud-ops:hover > .menu__link::before,
 li.ia-aud-ops > .menu__link:focus-visible::before,
 li.ia-aud-ops > .menu__list-item-collapsible:hover > .menu__link::before,
 li.ia-aud-ops > .menu__list-item-collapsible > .menu__link:focus-visible::before {
+  opacity: 1;
+}
+
+/* Get started stops (DOC-1883): a single-audience stop of the path shows its
+   pill at rest, so the reader sees who a stop is for before opening it. Only
+   categories stamped "ia-chapter" in sidebars.ia.js; every other row keeps
+   the hover pill. */
+li.ia-chapter.ia-aud-dev > .menu__list-item-collapsible > .menu__link::before,
+li.ia-chapter.ia-aud-ops > .menu__list-item-collapsible > .menu__link::before {
   opacity: 1;
 }
 
@@ -529,6 +563,11 @@ li.ia-type-ref > .menu__list-item-collapsible:focus-within::after {
 .flowmap-prow__t { font-weight: 600; }
 a.flowmap-prow__t:hover { color: var(--ifm-color-primary); }
 .flowmap-prow__d { font-size: 0.82rem; color: var(--ifm-color-emphasis-700); margin-top: 2px; }
+/* "Read next" line of a pathway stop (DOC-1883): where the stop hands the reader to. */
+.flowmap-prow__next { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.45rem; margin-top: 6px; font-size: 0.82rem; }
+.flowmap-prow__next-k { font-family: var(--ifm-font-family-monospace); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ia-ink-3); margin-right: 0.15rem; }
+.flowmap-prow__next-l { padding: 0.05rem 0.6rem; border: 1px solid var(--ia-line); border-radius: 999px; color: var(--ia-ink-2); background: var(--ia-surface); }
+.flowmap-prow__next-l:hover { border-color: var(--ia-primary); color: var(--ia-primary); text-decoration: none; }
 
 /* --- graph (chain / lifecycle / spokes) --- */
 /* flowmap diagrams sit centered in the content column by design: shrink-to-fit

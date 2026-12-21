@@ -21,7 +21,8 @@ export default function TOCDesktopWrapper(props) {
 
   const sourcePage = metadata.permalink || metadata.unversionedId || metadata.id;
   const hasToc = Array.isArray(toc) && toc.length > 0;
-  const pageTitle = contentTitle || metadata.title || frontMatter.title;
+  // contentTitle keeps a heading's explicit id ("Title {#anchor}"): strip it for display.
+  const pageTitle = (contentTitle || metadata.title || frontMatter.title || "").replace(/\s*\{#[\w-]+\}\s*$/, "");
   const scrollToTop = (e) => {
     e.preventDefault();
     window.scrollTo({ top: 0, behavior: "smooth" });

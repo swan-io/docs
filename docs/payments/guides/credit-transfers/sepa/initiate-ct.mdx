@@ -6,6 +6,7 @@ related:
   - /payments/concepts/credit-transfers/sepa
   - /payments/guides/credit-transfers/sepa/verify-beneficiary
   - /payments/guides/credit-transfers/sepa/add-beneficiary
+  - /payments/reference/category-purpose-codes
 ---
 
 # Initiate a credit transfer
@@ -332,6 +333,102 @@ mutation MultipleTransfers {
             }
           }
         }
+      }
+    }
+  }
+}
+```
+
+## Add a category purpose {#category-purpose}
+
+Add an optional [category purpose](/payments/concepts/credit-transfers/sepa#category-purpose) to tell the beneficiary's bank what kind of payment you're sending.
+The field works the same way for [instant](#guide-instant) and [internal](#guide-internal) transfers.
+Each credit transfer has its own `categoryPurpose`, so when you [send multiple credit transfers](#guide-multiple), you can set a different value on each one, or none.
+
+1. Follow the steps to [send a SEPA Credit Transfer](#guide-sepa).
+1. Add `categoryPurpose` and choose one of the [category purpose codes](/payments/reference/category-purpose-codes) (line 15 of the mutation).
+1. After your user consents, call the `payment` query with the payment `id` the mutation returned (line 2 of the query).
+1. Add `categoryPurpose` on the `SEPACreditTransferTransaction` type to confirm the value Swan recorded (lines 7-8 of the query).
+
+### Mutation {#category-purpose-mutation}
+
+<a href="https://explorer.swan.io?query=bXV0YXRpb24gSW5pdGlhdGVXaXRoQ2F0ZWdvcnlQdXJwb3NlIHsKICBpbml0aWF0ZUNyZWRpdFRyYW5zZmVycygKICAgIGlucHV0OiB7CiAgICAgIGlkZW1wb3RlbmN5S2V5OiAiJFlPVVJfSURFTVBPVEVOQ1lfS0VZIgogICAgICBjb25zZW50UmVkaXJlY3RVcmw6ICIkWU9VUl9SRURJUkVDVF9VUkwiCiAgICAgIGFjY291bnRJZDogIiRZT1VSX0FDQ09VTlRfSUQiCiAgICAgIGNyZWRpdFRyYW5zZmVyczogewogICAgICAgIGFtb3VudDogeyB2YWx1ZTogIjI1MDAiLCBjdXJyZW5jeTogIkVVUiIgfQogICAgICAgIHNlcGFCZW5lZmljaWFyeTogewogICAgICAgICAgaWJhbjogIklUMjNQMDMwMDIwMzI4MDYzMjEyMzU1Mzc0OCIKICAgICAgICAgIG5hbWU6ICJGcmFuY2VzY2EgVmVycmlsbGkiCiAgICAgICAgICBzYXZlOiBmYWxzZQogICAgICAgIH0KICAgICAgICBtb2RlOiBSZWd1bGFyCiAgICAgICAgY2F0ZWdvcnlQdXJwb3NlOiBTYWxhcnlQYXltZW50CiAgICAgIH0KICAgIH0KICApIHsKICAgIC4uLiBvbiBJbml0aWF0ZUNyZWRpdFRyYW5zZmVyc1N1Y2Nlc3NQYXlsb2FkIHsKICAgICAgX190eXBlbmFtZQogICAgICBwYXltZW50IHsKICAgICAgICBpZAogICAgICAgIHN0YXR1c0luZm8gewogICAgICAgICAgLi4uIG9uIFBheW1lbnRDb25zZW50UGVuZGluZyB7CiAgICAgICAgICAgIF9fdHlwZW5hbWUKICAgICAgICAgICAgY29uc2VudCB7CiAgICAgICAgICAgICAgY29uc2VudFVybAogICAgICAgICAgICB9CiAgICAgICAgICB9CiAgICAgICAgfQogICAgICB9CiAgICB9CiAgfQp9Cg%3D%3D&tab=api" className="explorer-badge">Open in API Explorer</a>
+
+```graphql {15} showLineNumbers
+mutation InitiateWithCategoryPurpose {
+  initiateCreditTransfers(
+    input: {
+      idempotencyKey: "$YOUR_IDEMPOTENCY_KEY"
+      consentRedirectUrl: "$YOUR_REDIRECT_URL"
+      accountId: "$YOUR_ACCOUNT_ID"
+      creditTransfers: {
+        amount: { value: "2500", currency: "EUR" }
+        sepaBeneficiary: {
+          iban: "IT23P0300203280632123553748"
+          name: "Francesca Verrilli"
+          save: false
+        }
+        mode: Regular
+        categoryPurpose: SalaryPayment
+      }
+    }
+  ) {
+    ... on InitiateCreditTransfersSuccessPayload {
+      __typename
+      payment {
+        id
+        statusInfo {
+          ... on PaymentConsentPending {
+            __typename
+            consent {
+              consentUrl
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+### Query {#category-purpose-query}
+
+<a href="https://explorer.swan.io?query=cXVlcnkgUGF5bWVudENhdGVnb3J5UHVycG9zZSB7CiAgcGF5bWVudChpZDogIiRZT1VSX1BBWU1FTlRfSUQiKSB7CiAgICB0cmFuc2FjdGlvbnMoZmlyc3Q6IDEwKSB7CiAgICAgIGVkZ2VzIHsKICAgICAgICBub2RlIHsKICAgICAgICAgIGlkCiAgICAgICAgICAuLi4gb24gU0VQQUNyZWRpdFRyYW5zZmVyVHJhbnNhY3Rpb24gewogICAgICAgICAgICBjYXRlZ29yeVB1cnBvc2UKICAgICAgICAgIH0KICAgICAgICB9CiAgICAgIH0KICAgIH0KICB9Cn0K&tab=api" className="explorer-badge">Open in API Explorer</a>
+
+```graphql {2,7-8} showLineNumbers
+query PaymentCategoryPurpose {
+  payment(id: "$YOUR_PAYMENT_ID") {
+    transactions(first: 10) {
+      edges {
+        node {
+          id
+          ... on SEPACreditTransferTransaction {
+            categoryPurpose
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+### Payload {#category-purpose-payload}
+
+The query returns the `categoryPurpose` Swan recorded on the transaction (line 9).
+
+```json {9} showLineNumbers
+{
+  "data": {
+    "payment": {
+      "transactions": {
+        "edges": [
+          {
+            "node": {
+              "id": "$YOUR_TRANSACTION_ID",
+              "categoryPurpose": "SalaryPayment"
+            }
+          }
+        ]
       }
     }
   }

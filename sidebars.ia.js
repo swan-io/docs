@@ -601,6 +601,7 @@ module.exports = annotateAudience(annotate({
       doc("payments/reference/sepa", "SEPA countries and availability"),
       doc("payments/reference/international-transfers", "International transfer countries and rails"),
       doc("payments/reference/card-payment-countries", "Card payment countries"),
+      doc("payments/reference/category-purpose-codes", "Category purpose codes"),
       doc("payments/reference/card-rejection-reasons", "Card rejection reasons"),
       doc("payments/reference/merchant-rejection-reasons", "Merchant rejection and return reasons"),
       doc("payments/reference/schemes", "Scheme tables"),

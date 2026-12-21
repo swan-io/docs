@@ -1064,6 +1064,7 @@ module.exports = [
   { from: "/topics/payments/credit-transfers/sepa/guide-add-beneficiary", to: "/payments/guides/credit-transfers/sepa/add-beneficiary" },
   { from: "/topics/payments/credit-transfers/sepa/guide-schedule-so", to: "/payments/guides/credit-transfers/sepa/schedule-so" },
   { from: "/topics/payments/credit-transfers/sepa/guide-cancel-so", to: "/payments/guides/credit-transfers/sepa/cancel-so" },
+  { from: "/topics/payments/credit-transfers/sepa/category-purpose-codes", to: "/payments/reference/category-purpose-codes" },
   { from: "/topics/payments/credit-transfers/sepa/sandbox", to: "/payments/guides/sandbox/sepa" },
   { from: "/topics/payments/credit-transfers/sepa/vop/verification-of-payee", to: "/payments/concepts/verification-of-payee/" },
   { from: "/topics/payments/credit-transfers/sepa/vop/bulk-credit-transfers", to: "/payments/concepts/verification-of-payee/bulk-transfers" },

@@ -30,14 +30,14 @@ Swan added the `Rejection` type into the API due to how GraphQL chose to handle 
 ### GraphQL errors {#errors-graphql}
 
 In GraphQL, all the errors, or rather non-nominal responses, go through the `errors` field, which contains a list of non-typed objects.
-Because errors aren't [strongly typed](/build/graphql#types) like the rest of the GraphQL schema, there's **no guaranteed format or structure** to error responses.
+Because errors aren't [strongly typed](/build/graphql#types) like the rest of the GraphQL schema, there's no guaranteed format or structure to error responses.
 
 This is by design and part of [GraphQL's specifications](https://github.com/graphql/graphql-spec/blob/main/spec/Section%207%20--%20Response.md).
 
 :::caution Swan's responsibility
-It's Swan's responsibility as a financial institution and a business to make sure responses to API calls that request modifications (mutations) can be thoroughly reviewed and understood by all API consumers.
+As a financial institution and a business, Swan is responsible for making sure all API consumers can thoroughly review and understand the responses to mutations.
 
-As a result, Swan implemented the `Rejection` type in the API instead of relying on GraphQL's default, un-typed `errors` field to give you as much information as possible about failed mutations.
+So Swan added the `Rejection` type to give you as much information as possible about failed mutations, instead of relying on GraphQL's default, untyped `errors` field.
 :::
 
 ### Swan API errors {#errors-swan}
@@ -49,7 +49,7 @@ For unexpected errors, and all query errors, the API returns a classic GraphQL `
 
 ### Rejection object {#rejections}
 
-A `Rejection` is a GraphQL type returned by mutations (and only mutations) from the Swan API when a request is **rejected due to a business rule**.
+A `Rejection` is a GraphQL type returned by mutations (and only mutations) from the Swan API when a request is rejected due to a business rule.
 
 ### Object structure {#rejections-structure}
 
@@ -62,7 +62,7 @@ interface Rejection {
 ```
 
 Each business rule that can provoke a `Rejection` will have a type extending the `Rejection` interface.
-For example, if you try to access a consent that doesn't exist, you receive a `Rejection` in return, described like this, which also includes the `consentId`:
+For example, if you try to access a consent that doesn't exist, you receive this `Rejection`, which also includes the `consentId`:
 
 ```graphql title="Consent not found rejection" {2,3} showLineNumbers
 type ConsentNotFoundRejection implements Rejection {
@@ -73,7 +73,7 @@ type ConsentNotFoundRejection implements Rejection {
 
 ### Union: success or rejection {#rejections-union}
 
-Therefore, all Swan mutations are either **successful** or **return a `Rejection`**.
+All Swan mutations either succeed or return a `Rejection`.
 Swan implemented this concept using a [GraphQL union](https://graphql.org/learn/schema/#union-types).
 
 Consider the `cancelConsent` mutation:
@@ -95,15 +95,15 @@ But if the consent couldn't be found, the API returns the `ConsentNotFoundReject
 
 ### Extract possible rejections {#rejections-extract}
 
-In the Swan Banking Frontend open source project, there is a script to extract every object that implements a `Rejection`.
+The Swan Banking Frontend open source project has a script to extract every object that implements a `Rejection`.
 The script then compiles the list of objects in a `locales` file with all rejection keys (`rejection.{name}`).
 
-You can download the [**`extractRejections` TypeScript file**](https://github.com/swan-io/lake/blob/main/scripts/graphql/extractRejections.ts) from GitHub.
+You can download the [`extractRejections` TypeScript file](https://github.com/swan-io/lake/blob/main/scripts/graphql/extractRejections.ts) from GitHub.
 
 ## Try it {#using-rejections}
 
 You can add rejections to all mutation calls.
-All API mutation examples included in the documentation feature rejections.
+All mutation examples in the documentation include rejections.
 
 :::info Bug
 `Rejections` aren't available for a small subset of fields linked to a specific backend service.
@@ -111,7 +111,6 @@ Swan developers are working on fixing the issue.
 :::
 
 Continuing with the `cancelConsent` example, consider how Swan handles different `Rejection` cases.
-While this example is basic, consider how helpful the additional information is in each rejection payload.
 Each mutation opens in the API Explorer, which runs in Sandbox.
 
 ### No rejection added {#using-rejections-none}

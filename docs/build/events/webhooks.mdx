@@ -28,11 +28,10 @@ import Environments from '../../_shared/partials/_environments.mdx';
 
 You're aware of events you request or that your users request directly from you.
 Consider the [basic API flow](/build/first-api-call#overview) for reference.
-But **not all events are under your control**; some events are triggered by external parties.
+But not all events are under your control: external parties trigger some of them.
 When external events occur, resources are updated in Swan, but you aren't notified by default.
 
-If you **subscribe to webhooks for these external events**, Swan initiates a request on your endpoint and you receive webhook notifications.
-Requests to your endpoint **must be answered** with a 200 OK HTTP response.
+If you subscribe to webhooks for these external events, Swan sends a webhook notification to your endpoint.
 
 The [webhook events](/build/events/webhook-events) page lists every event you can subscribe to, and what triggers it.
 
@@ -52,31 +51,31 @@ participant E as External event
 
 ### Response time {#overview-response}
 
-Webhooks operate with a near-real-time efficiency, typically delivering responses **within seconds** of the event.
+Webhooks are near-real-time: Swan typically sends a notification within seconds of the event.
 
-It's worth clarifying that webhooks don't actively *respond* but autonomously send information to your system, potentially introducing delays of up to 10 minutes after the actual action occurs.
+But webhooks don't respond to a request. Swan sends them on its own, and a notification can arrive up to 10 minutes after the action occurs.
 
 ### Time to reply {#overview-reply}
 
-Your endpoint must respond with a `200 OK` HTTP status code within **10 seconds**.
+Your endpoint must respond with a `200 OK` HTTP status code within 10 seconds.
 To avoid timeouts, respond immediately and handle the event asynchronously.
 A timeout is considered a delivery failure and is [automatically retried](#overview-retry).
 
 ### Automatic retry {#overview-retry}
 
-If Swan encounters an error during a webhook request, the request is retried every **30 seconds** and up to **7 times**.
+If a webhook request fails, Swan retries it every 30 seconds, up to 7 times.
 
 If all retries fail, you can retry it manually by selecting **Retry** from your **Dashboard** > **Developers** > **Webhooks**.
 You can also trigger the webhook manually at any time.
 
 :::warning Webhook retention period
-Webhook events are retained for 90 days. After 90 days, events are no longer available for you to retry manually or review in your **Dashboard** > **Developers** > **Webhooks**.
+Swan keeps webhook events for 90 days. After that, you can't retry them manually or review them in your **Dashboard** > **Developers** > **Webhooks**.
 :::
 
 ### Subscription limits {#subscription-limits}
 
-To avoid overconsumption caused by too many subscriptions to the same webhook event, there's a limit on how many subscriptions you can enable per event.
-Consider following [best practices for webhook consumption](#best-practices) to optimize your subscription strategy.
+To avoid overconsumption, Swan limits how many subscriptions you can enable per event.
+Consider following the [recommendations](#best-practices) to optimize your subscription strategy.
 
 The following limits apply:
 
@@ -85,7 +84,7 @@ The following limits apply:
 
 :::warning Legacy subscriptions
 All webhook subscriptions enabled before these limits were established remain intact.
-But you won't be able to add more subscriptions for the same event.
+But you can't add more subscriptions for the same event.
 
 For example, if you had 12 subscriptions to a Sandbox event:
 
@@ -98,7 +97,7 @@ For example, if you had 12 subscriptions to a Sandbox event:
 Webhooks notify your application that an event has occurred, but they don't contain sensitive information.
 If an event involves sensitive information, use the Swan API or Dashboard, both of which require authentication, to retrieve the full details.
 
-To help verify that webhook requests actually come from Swan and not someone who just knows your endpoint URL, you can use **webhook secrets**. Each request includes a shared secret in the `x-swan-secret` header. This secret acts like a password.
+You can use **webhook secrets** to help verify that a webhook request comes from Swan, not from someone who only knows your endpoint URL. Each request includes a shared secret in the `x-swan-secret` header. This secret acts like a password.
 
 :::caution Webhook secret storage
 From 7 January 2027, your Dashboard will show a webhook secret only once, when you create or rotate it.
@@ -122,10 +121,10 @@ Handling webhooks is important to make sure your integration's business logic wo
 
 ### Delivery method {#event-handling-delivery}
 
-Swan webhooks are designed following the `at-least once` delivery method.
-Taking transactions as an example, the `at-least once` delivery means that for the same `eventId`, you might receive more than one notification.
+Swan webhooks use `at-least once` delivery.
+This means that for the same `eventId`, you might receive more than one notification.
 
-Swan chose `at-least once` delivery deliberately over the `at-most once` delivery; it's better you receive the information multiple times instead of not at all, which can occur with `at-most once` in case of technical error.
+Swan chose `at-least once` over `at-most once` delivery on purpose: it's better to receive the information more than once than not at all, which can happen with `at-most once` in case of a technical error.
 
 ### Notification content {#event-handling-info}
 
@@ -141,26 +140,30 @@ Webhook notifications contain the following information in a `POST` request:
 }
 ```
 
-Note that `eventType` is the action performed on which resource type, `eventId` is a unique ID for this event, and `resourceId` is a unique ID for the resource.
+In this payload:
+
+- `eventType`: the action performed, and on which resource type
+- `eventId`: a unique ID for this event
+- `resourceId`: a unique ID for the resource
 
 :::caution Limited information
-For security reasons, webhook notifications **include limited information**.
-You can always **query the API** for more information about these events.
+For security reasons, webhook notifications include limited information.
+You can always query the API for more information about these events.
 :::
 
 ### Idempotent process {#event-handling-idempotent}
 
 Due to `at-least once` delivery, a webhook endpoint might receive the same event notification multiple times.
-Therefore, Swan strongly suggests **making your event processing idempotent**, essentially making sure your response to webhook notifications can be repeated multiple times without producing different outcomes.
+Swan strongly suggests making your event processing idempotent: your response to webhook notifications can then be repeated multiple times without producing different outcomes.
 
-For example, you might log the events you've processed, and then not process events that are already logged.
+For example, you might log the events you've processed and skip any event that's already logged.
 
 ### Event order {#event-handling-order}
 
 Webhook notifications aren't always delivered in the order the events occur.
-If you want to receive webhooks in a specific order, you'll need to implement logic on your end.
+If you want to receive webhooks in a specific order, implement logic on your end.
 
-For example, consider the regular card payment flow, which is always **Authorization** to **Debit** to **Released**.
+For example, the regular card payment flow is always Authorization, then Debit, then Released.
 The flow generates the following webhook events:
 
 - Authorization: `Transaction.Pending`
@@ -169,7 +172,7 @@ The flow generates the following webhook events:
 
 You'll receive the `Transaction.Pending` as soon as the authorization is created.
 
-But you can receive `Transaction.Booked` and `Transaction.Released` webhooks in any order, even though the flow is always Debit, then Released.
+But you can receive `Transaction.Booked` and `Transaction.Released` webhooks in any order.
 
 ```mermaid
 %%{ init: { 'flowchart': { 'curve': 'linear' } } }%%
@@ -203,16 +206,16 @@ You can create webhook subscriptions from your Dashboard:
 
 You can manage your webhooks with the API.
 
-1. **Add** a new webhook subscription: [`addWebhookSubscription`](https://api-reference.swan.io/mutations/add-webhook-subscription/).
-1. **Update** a webhook subscription: [`updateWebhookSubscription`](https://api-reference.swan.io/mutations/update-webhook-subscription/).
-1. **Remove** a webhook subscription: [`removeWebhookSubscription`](https://api-reference.swan.io/mutations/remove-webhook-subscription/).
-1. **Trigger a retry** of a failed webhook: [`replayWebhookEvent`](https://api-reference.swan.io/mutations/replay-webhook-event/).
-1. Subscriptions:
-    1. Get a **single subscription**: [`webhookSubscription`](https://api-reference.swan.io/queries/webhook-subscription/).
-    1. Get a **list of all subscriptions**: [`webhookSubscriptions`](https://api-reference.swan.io/queries/webhook-subscriptions/).
-1. Event logs:
-    1. Get **one event log**: [`webhookEventLog`](https://api-reference.swan.io/queries/webhook-event-log/).
-    1. Get a **log of all events**: [`webhookEventLogs`](https://api-reference.swan.io/queries/webhook-event-logs/).
+- Add a new webhook subscription: [`addWebhookSubscription`](https://api-reference.swan.io/mutations/add-webhook-subscription/).
+- Update a webhook subscription: [`updateWebhookSubscription`](https://api-reference.swan.io/mutations/update-webhook-subscription/).
+- Remove a webhook subscription: [`removeWebhookSubscription`](https://api-reference.swan.io/mutations/remove-webhook-subscription/).
+- Trigger a retry of a failed webhook: [`replayWebhookEvent`](https://api-reference.swan.io/mutations/replay-webhook-event/).
+- Subscriptions:
+    - Get a single subscription: [`webhookSubscription`](https://api-reference.swan.io/queries/webhook-subscription/).
+    - Get a list of all subscriptions: [`webhookSubscriptions`](https://api-reference.swan.io/queries/webhook-subscriptions/).
+- Event logs:
+    - Get one event log: [`webhookEventLog`](https://api-reference.swan.io/queries/webhook-event-log/).
+    - Get a log of all events: [`webhookEventLogs`](https://api-reference.swan.io/queries/webhook-event-logs/).
 
 ### Example: multiple subscription setup {#best-practices-example}
 
@@ -260,8 +263,6 @@ Send the same mutation for each subscription, changing these values:
 
 ## Recommendations {#best-practices}
 
-Effective webhook management makes sure critical events are processed promptly and improves your integration's reliability.
-
 <DoAvoid>
 <Do>
 
@@ -285,13 +286,13 @@ Effective webhook management makes sure critical events are processed promptly a
 
 Determine exactly which events your integration needs rather than subscribing to all available events.
 
-**Challenges of subscribing to all events:**
+Challenges of subscribing to all events:
 
 - **Processing bottlenecks**: You risk delaying critical events behind a queue of high-volume, low-priority events.
 - **Event volume spikes**: Frequent events like `Transaction.Booked` can bury rarer, high-value events like `Account.Created`.
 - **Blind spots during downtime**: When a single endpoint receives all events, any downtime creates a significant backlog across all event types.
 
-**How to choose your events:**
+How to choose your events:
 
 - **Immediate impact**: Prioritize events affecting user-facing operations (for example, `Consent.Granted`, `AccountMembership.Suspended`).
 - **Business criticality**: Include events that trigger essential workflows or compliance requirements.
@@ -304,13 +305,13 @@ You can create, modify, or remove subscriptions at any time. Start with essentia
 Create separate webhook subscriptions with dedicated endpoints for different priority levels.
 This makes sure critical events are processed immediately, regardless of overall event volume.
 
-**Challenges of using a single endpoint:**
+Challenges of using a single endpoint:
 
 - **Cascading delays**: High-volume routine events block time-sensitive critical events.
 - **Difficult troubleshooting**: Issues affect all event types simultaneously, making it harder to find the source of the problem.
 - **Scaling limitations**: Increasing capacity for critical events requires increasing it for all events.
 
-**How to structure your endpoints:**
+How to structure your endpoints:
 
 - **Isolate by priority**: Route critical events (consent, account status changes) to a dedicated high-priority endpoint.
 - **Scale independently**: Allocate endpoint capacity based on specific event volume and priority.

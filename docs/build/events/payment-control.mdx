@@ -27,10 +27,10 @@ import PaymentControlDefinition from '../../_shared/definitions/_payment-control
 
 Mastercard requires Swan to accept (authorize) or reject all transactions.
 
-To comply, Swan performs certain tests on all card transactions, and also offers a feature called payment control so you can participate, too.
-Using payment control, you can let Swan know whether you **accept or reject most card transactions** within your project.
+To comply, Swan performs certain tests on all card transactions.
+With payment control, you can also tell Swan whether you accept or reject most card transactions in your project.
 
-**Payment control is a time-sensitive operation**.
+Payment control is time-sensitive.
 If Swan doesn't receive your decision quickly enough, the payment operation times out and Swan applies your [default response](#configure).
 
 ![Image of payment control flow with 6 steps](../../images/build/using-api/payment-control-flow.png)
@@ -41,10 +41,10 @@ If Swan doesn't receive your decision quickly enough, the payment operation time
     - Lets you know about the transaction so you can accept or reject it.
         - Certain types of transactions aren't sent to you for approval, such as forced debits and delay charges.
     - Checks that:
-        - The **card and associated account exist**,
-        - The card hasn't reached its **spending limit**,
-        - There are **sufficient funds** to cover the transaction, and
-        - There's no **suspicion of fraud**.
+        - The card and associated account exist,
+        - The card hasn't reached its spending limit,
+        - There are sufficient funds to cover the transaction, and
+        - There's no suspicion of fraud.
 1. You let Swan know if you accept or reject the transaction.
 1. Swan sends the decision to Mastercard.
     - **Both you and Swan say yes**: <Yes /> Transaction accepted.
@@ -53,24 +53,24 @@ If Swan doesn't receive your decision quickly enough, the payment operation time
 1. Based on your and Swan's response, Mastercard either allows or rejects the transaction at the merchant's point of sale.
 
 :::caution Mastercard rejections
-Though rare, it's possible that Mastercard rejects a transaction even if you and Swan both accept it.
+Though rare, Mastercard can reject a transaction even if you and Swan both accept it.
 :::
 
 ### Capture types {#flow-capture}
 
-Capture refers to the process of completing a transaction and moving the funds from the customer's account to the merchant's account after authorization.
-The [**primary capture types**](/payments/concepts/cards/authorization-and-clearing#capture-types) you might encounter at Swan are explained in the card payments section.
+Capture completes a transaction: after authorization, it moves the funds from the customer's account to the merchant's account.
+The card payments section explains the [primary capture types](/payments/concepts/cards/authorization-and-clearing#capture-types) you might encounter at Swan.
 
-Only authorizations go through payment control, so **captures can't be rejected**.
-Therefore, Swan processes the transaction in all capture cases, even if the captured amount is different from the authorized amount.
+Only authorizations go through payment control, so captures can't be rejected.
+Swan processes the transaction in all capture cases, even if the captured amount differs from the authorized amount.
 
 Though 99% of all captures are standard, you can plan for the various capture types in your payment control configuration.
 
 :::note Example: currency exchange
-Consider the **fluctuating nature of currency exchange** in your payment control configuration.
+When you configure payment control, consider that exchange rates fluctuate.
 
-Rather than assuming a static exchange rate of $1 being equivalent to €1, assume $1 to be €1.10.
-This might result in an account's spending limit being reached more quickly, but it can help prevent overcapture and therefore a negative balance.
+Instead of assuming that $1 equals €1, assume that $1 equals €1.10.
+An account might then reach its spending limit sooner, but this can help prevent overcapture and therefore a negative balance.
 
 Alternatively, you can advise account holders to maintain a buffer of around 10% in their accounts, especially if they make frequent payments in currencies other than euros.
 :::
@@ -78,21 +78,20 @@ Alternatively, you can advise account holders to maintain a buffer of around 10%
 ### Idempotent process {#idempotent}
 
 Payment control authorizations are subject to a retry mechanism.
-If somewhere in the authorization chain, the process takes too much time, **Swan might process the authorization twice**.
+If any step in the authorization chain takes too long, Swan might process the authorization twice.
 
-It's guaranteed that the payment control process is idempotent on Swan's side and **matches the first authorization Swan processes**.
-But it's possible that the first authorization Swan processes is the second one that you process.
+On Swan's side, the payment control process is guaranteed to be idempotent and matches the first authorization Swan processes.
+But the first authorization Swan processes might be the second one that you process.
 This is rare and typically due to network latency.
 
 An idempotent payment control process makes sure that your response to authorizations can be repeated multiple times without producing different outcomes.
 Several calls to your payment control with the same transaction ID should always yield the same result.
-Note that repeated calls can happen within a few milliseconds.
+Repeated calls can happen within a few milliseconds.
 
 ## Set it up {#configure}
 
 Add and update payment control on your **Dashboard** > **Developers** > **Payment control**.
-The following settings are available for your payment control configuration.
-Enter your information and click **Save**.
+Enter your information for the following settings, then click **Save**.
 
 - **Enabled**: Only enabled payment control endpoints can be used and updated.
 - **Endpoint URL**: Enter your endpoint (mandatory), using either `http` or `https`.
@@ -121,9 +120,8 @@ Swan adds flags to specify that Swan is making the `POST` request:
 - `x-swan`: HTTP header
 - `x-swan-secret`: HTTP header with your secret
 
-Consider the following payload.
-All fields are optional as they can change.
-Note that times are written in [epoch millis](https://www.unixtimestamp.com/).
+All fields in the following payload are optional, as they can change.
+Times are in [epoch millis](https://www.unixtimestamp.com/).
 
 ```json title="Swan payment control request" showLineNumbers
 {
@@ -158,10 +156,20 @@ Note that times are written in [epoch millis](https://www.unixtimestamp.com/).
 }
 ```
 
-The `operationType` field identifies transaction types: `AtmWithdrawal` (ATM withdrawal), `CashBackPayment` (point-of-sale cash back), `Credit` (refund-related), `OtcWithdrawal` (over-the-counter withdrawal), `Payment` (standard transaction), `Quasicash` (cash-equivalent), and `VtsOrMdes` (digital wallet).
+The `operationType` field identifies the transaction type:
+
+| `operationType` | Transaction type |
+| --- | --- |
+| `AtmWithdrawal` | ATM withdrawal |
+| `CashBackPayment` | Point-of-sale cash back |
+| `Credit` | Refund-related |
+| `OtcWithdrawal` | Over-the-counter withdrawal |
+| `Payment` | Standard transaction |
+| `Quasicash` | Cash-equivalent |
+| `VtsOrMdes` | Digital wallet |
 
 :::caution Digital wallet provider
-Per your and Swan's agreement with Mastercard, you **can't reject transactions** based on the digital wallet provider (line 7).
+Per your and Swan's agreement with Mastercard, you can't reject transactions based on the digital wallet provider (line 7 of the request).
 :::
 
 ### Partner response {#partner-response}
@@ -170,7 +178,7 @@ Send your response in the `accepted` field with a Boolean: `true` or `false`.
 
 If `allowsPartialAuthorization` is `true` in Swan's `POST` request, you can also return `partialAuthorizationAmountValue` in your response.
 
-In case of a timeout, or if your endpoint wasn't reachable, Swan applies your [default response](#configure), which you set when configuring payment control.
+In case of a timeout, or if your endpoint wasn't reachable, Swan applies your [default response](#configure).
 
 ```json title="Partner response" showLineNumbers
 {
@@ -196,16 +204,16 @@ The `partialAuthorizationAmountValue` field is a decimal. Always give the value 
 <DoAvoid>
 <Do>
 
-- **Respond quickly**. In the [Live environment](/build/endpoints-and-limits#environments), authorizations time out fast: check the [timeout](#configure).
-- Make your payment control process [**idempotent**](#idempotent) for each transaction. Swan strongly suggests it.
-- Choose **accept** as your [**default response**](#configure) in case of a timeout for a better user experience.
-- **Consider [capture types](#flow-capture)** as you configure your payment control.
-- Payment control is time-sensitive: test this feature thoroughly [in Sandbox](/build/test-in-sandbox).
+- Respond quickly. In the [Live environment](/build/endpoints-and-limits#environments), authorizations time out fast: check the [timeout](#configure).
+- Make your payment control process [idempotent](#idempotent) for each transaction. Swan strongly suggests it.
+- Choose **accept** as your [default response](#configure) in case of a timeout for a better user experience.
+- Consider [capture types](#flow-capture) as you configure your payment control.
+- Test payment control thoroughly [in Sandbox](/build/test-in-sandbox), because it's time-sensitive.
 
 </Do>
 <Avoid>
 
-- Rejecting transactions based on the digital wallet provider. You **can't**, as per your and Swan's agreement with Mastercard. Swan shares the `digitalCardWalletProvider` in the [`POST` request](#swan-request).
+- Rejecting transactions based on the digital wallet provider. You can't, as per your and Swan's agreement with Mastercard. Swan shares the `digitalCardWalletProvider` in the [`POST` request](#swan-request).
 
 </Avoid>
 </DoAvoid>

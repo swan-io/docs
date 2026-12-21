@@ -23,18 +23,18 @@ related:
 
 ## How it works {#tokens-project}
 
-Project access tokens allow you to **act on your own behalf** rather than on behalf of a user.
+Project access tokens let you act on your own behalf rather than on behalf of a user.
 Use them to read information and execute non-sensitive operations.
 
 Project access tokens must use the **client credentials** OAuth 2.0 flow (also referred to as grant type), intended for server-to-server authentication.
-They're **valid for one hour** (3600 seconds), after which you need to get a new token.
+They're valid for one hour (3600 seconds), after which you need to get a new token.
 
 ### Impersonation {#tokens-project-impersonate}
 
 You can also use a project access token to act as a user within your project, referred to as **impersonation**.
 
 User access tokens are necessary to know who is connected (`userId`) and who is performing <Term id="sensitive-operation">sensitive operations</Term>, but they expire.
-If expiring user access tokens interrupt your automations, consider impersonating the user with a project access token instead: follow the steps to [impersonate a user](#impersonate).
+If expiring user access tokens interrupt your automations, consider [impersonating the user](#impersonate) with a project access token instead.
 
 ## Try it: get a project access token {#get-token-project}
 
@@ -56,7 +56,7 @@ Keep this page open; you'll need these values for the next step.
 
 ### Step 2: Request your access token {#request-token}
 
-**Send a cURL request** with your **client ID** and **secret** (lines 2-3) to get your project access token.
+Send a cURL request with your **client ID** and **secret** (lines 2-3) to get your project access token.
 
 ```curl title="Request project access token" showLineNumbers
 curl -v -X POST https://oauth.swan.io/oauth2/token \
@@ -67,9 +67,9 @@ curl -v -X POST https://oauth.swan.io/oauth2/token \
 
 ### Step 3: Get your access token {#get-token}
 
-Assuming the credentials you sent were correct, you'll receive a response with a project access token.
+If the credentials you sent are correct, you receive a response with a project access token.
 
-The example response explains that you're receiving a [bearer token](/build/authentication#bearer-auth), which is a cryptic string, and that the token gives project-level access for one hour.
+The example response shows a [bearer token](/build/authentication#bearer-auth) that gives project-level access for one hour.
 
 ```json title="Response" showLineNumbers
 {
@@ -81,23 +81,23 @@ The example response explains that you're receiving a [bearer token](/build/auth
 ```
 
 :::danger Troubleshooting
-If your request returns an error, your **client secret might be invalid**.
+If your request returns an error, your **client secret** might be invalid.
 Generate a new secret on your Dashboard, then try again.
 :::
 
 ## Try it: impersonate a user {#impersonate}
 
 Impersonation simplifies authentication and improves the user experience.
-Instead of managing or refreshing user access tokens, you can use a project access token with a `userID` to securely perform user-level actions.
+Instead of managing or refreshing user access tokens, you can use a project access token with a `userId` to securely perform user-level actions.
 
 You can add information in your HTTP header to any GraphQL API request to impersonate the specified user.
 But this method doesn't work with the OAuth 2.0 API.
 
 :::tip Approved use cases
-1. Act as the legal representative to perform [server-to-server consent](/users/concepts/consent/server-to-server) operations.
-1. Get updated or refreshed user data with a [webhook notification](/build/events/webhooks) on the `user` object.
-1. Illustrate a user's problem to Partners and Swan support teams.
-1. Use the Swan API on behalf of a user:
+- Act as the legal representative to perform [server-to-server consent](/users/concepts/consent/server-to-server) operations.
+- Get updated or refreshed user data with a [webhook notification](/build/events/webhooks) on the `user` object.
+- Illustrate a user's problem to Partners and Swan support teams.
+- Use the Swan API on behalf of a user:
     - Without a user access token
     - Without asking the user to reconnect
     - Without using the refresh token
@@ -110,7 +110,7 @@ To impersonate a user with a project access token:
 1. Verify the user has signed into your project at least one time.
 1. Collect the Swan `userId` from the OAuth 2.0 [guide to get a user access token](/build/authentication/user-access-tokens#get-token-user).
 1. Bind it with your own `userId` in your system.
-1. Add the HTTP header `x-swan-user-id` **with the `userId`** (sample HTTP header line 2).
+1. Add the HTTP header `x-swan-user-id` with the `userId` (sample HTTP header line 2).
 
 Then, you'll experience the environment as if you had used a user access token.
 
@@ -120,7 +120,21 @@ If a [Sandbox user](/build/test-in-sandbox/sandbox-users#add) isn't linked to yo
 
 ### HTTP header sample {#http-header}
 
-This sample calls the Live endpoint.
+Each environment has its own endpoint and its own project access token.
+
+<Tabs defaultValue="live" groupId="environment">
+<TabItem value="sandbox" label="Sandbox">
+
+```curl showLineNumbers
+curl --location 'https://api.swan.io/sandbox-partner/graphql' \
+--header 'x-swan-user-id: 4d102f73-cc4a-4f2e-8734-e2885df95abd' \
+--header 'Content-Type: application/json' \
+--header 'Authorization: Bearer $PROJECT_ACCESS_TOKEN' \
+--data '{"query":"query accounts {\n user {\n firstName\n lastName\n mobilePhoneNumber\n id\n }\n \n \n}\n","variables":{}}'
+```
+
+</TabItem>
+<TabItem value="live" label="Live">
 
 ```curl showLineNumbers
 curl --location 'https://api.swan.io/live-partner/graphql' \
@@ -129,6 +143,9 @@ curl --location 'https://api.swan.io/live-partner/graphql' \
 --header 'Authorization: Bearer $PROJECT_ACCESS_TOKEN' \
 --data '{"query":"query accounts {\n user {\n firstName\n lastName\n mobilePhoneNumber\n id\n }\n \n \n}\n","variables":{}}'
 ```
+
+</TabItem>
+</Tabs>
 
 ## Recommendations {#recommendations}
 

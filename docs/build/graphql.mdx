@@ -23,7 +23,7 @@ related:
 
 ## How it works {#overview}
 
-Swan uses a **GraphQL API**. You send a request to one of Swan's [endpoints](/build/endpoints-and-limits#endpoints), and the response holds the fields you asked for.
+You send a request to one of Swan's [endpoints](/build/endpoints-and-limits#endpoints), and the response holds the fields you asked for.
 
 ### Building blocks {#graphql-blocks}
 
@@ -38,8 +38,7 @@ Each request starts with the keyword `query` or `mutation`, takes inputs, then s
 
 ### Schema {#schema}
 
-The schema is the overarching structure that defines the entire API.
-It includes the root types (queries and mutations), which are the entry points to get and change information.
+The schema includes the root types (queries and mutations), which are the entry points to get and change information.
 It also describes the relationships between types, and specifies what you can do with the API.
 
 With the schema, you can validate the exact composition of your requests, and know in advance exactly what you'll get back.
@@ -59,7 +58,6 @@ Swan gives you five ways to browse and test the schema:
 
 Queries are the entry point to request information from the server.
 They're read-only: they only fetch data from the API.
-A query begins with the keyword `query`, after which you choose the fields for which you want to fetch data.
 
 You have fine control over the data you fetch and over how you batch your requests, so ask only for the fields you need.
 
@@ -71,14 +69,12 @@ Swan often has two query options per object, such as `user` and `users`:
 ### Mutations {#graphql-mutations}
 
 Mutations make changes.
-A mutation begins with the keyword `mutation`, takes an input, then specifies the fields you want to get back.
 
 A Swan mutation returns a [union](/build/errors-rejections#rejections-union): a success payload, or a <Term id="rejections">rejection</Term> that explains why the change didn't happen.
 Choose what to return from each with `... on`, as in the [mutation example](#graphql-mutations-example).
 
 ### Types {#types}
 
-Types are the building blocks of the schema.
 Each type represents a specific kind of data, such as:
 
 - **Objects**: composite types that can contain fields, representing related data.
@@ -102,7 +98,6 @@ These are basic examples: the pages listed under [In the product docs](#in-the-p
 ### Query example {#graphql-queries-example}
 
 This example queries `user` > `mobilePhoneNumber`.
-The payload returns the user's `mobilePhoneNumber`.
 
 <a href="https://explorer.swan.io?query=cXVlcnkgewogIHVzZXIoaWQ6ICIkU1dBTl9VU0VSX0lEIikgeyAjcXVlcnkgbmFtZQogICAgbW9iaWxlUGhvbmVOdW1iZXIgI2ZpZWxkCiAgfQp9Cg%3D%3D&tab=api" className="explorer-badge">Open in API Explorer</a>
 
@@ -127,7 +122,7 @@ query {
 ### Mutation example {#graphql-mutations-example}
 
 This example calls the mutation `updateAccount` to update the account's language.
-Note the `... on UpdateAccountSuccessPayload`, in which you can choose to return the account's language in the payload.
+In `... on UpdateAccountSuccessPayload`, you can choose to return the account's language in the payload.
 
 <a href="https://explorer.swan.io?query=bXV0YXRpb24gQ2hhbmdlTGFuZ3VhZ2UgewogIHVwZGF0ZUFjY291bnQoICNtdXRhdGlvbiBuYW1lCiAgICBpbnB1dDogeyBhY2NvdW50SWQ6ICIkWU9VUl9BQ0NPVU5UX0lEIiwgbGFuZ3VhZ2U6IGVuIH0gI2lucHV0IGluZm9ybWF0aW9uCiAgKSB7CiAgICAuLi4gb24gVXBkYXRlQWNjb3VudFN1Y2Nlc3NQYXlsb2FkIHsgI3ZhbGlkYXRpb24KICAgICAgX190eXBlbmFtZQogICAgICBhY2NvdW50IHsKICAgICAgICBsYW5ndWFnZSAjcmV0dXJucyBhY2NvdW50IGxhbmd1YWdlIGluIHBheWxvYWQKICAgICAgfQogICAgfQogIH0KfQo%3D&tab=api" className="explorer-badge">Open in API Explorer</a>
 

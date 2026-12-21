@@ -575,6 +575,7 @@ module.exports = annotateAudience(annotate({
             doc("payments/guides/merchants/in-person/cards/request-method", "Request payment methods"),
             doc("payments/guides/merchants/in-person/cards/initialize", "Initialize the terminal"),
             doc("payments/guides/merchants/in-person/cards/create-payments", "Create payments"),
+            doc("payments/guides/merchants/in-person/cards/get-receipt-details", "Get receipt details"),
             doc("payments/guides/merchants/in-person/cards/stripe-sdk-errors", "Stripe SDK errors"),
           ], { link: "payments/guides/merchants/in-person/cards/index" }),
           cat("French checks", [

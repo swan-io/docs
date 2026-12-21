@@ -9,12 +9,13 @@ related:
   - /payments/concepts/merchants/payments
   - /payments/concepts/merchants/statuses
   - /payments/guides/merchants/in-person/cards
+  - /payments/guides/merchants/in-person/cards/get-receipt-details
   - /payments/concepts/cards
 ---
 
 # In-person cards for merchants
 
-<p className="ia-lede">Turn a smartphone into a card terminal with Tap to Pay: terms of service, transaction types and settlement by <Term id="credit-transfer">credit transfer</Term>, limits, refunds, rejection reasons, and disputes.</p>
+<p className="ia-lede">Turn a smartphone into a card terminal with Tap to Pay: terms of service, transaction types and settlement by <Term id="credit-transfer">credit transfer</Term>, limits, receipts, refunds, rejection reasons, and disputes.</p>
 
 With Swan's API, <Term id="merchants">merchants</Term> turn their smartphone into a card terminal and accept <Term id="payments">payments</Term> through a terminal app built on the [Stripe Terminal SDK](/payments/guides/merchants/in-person/cards/setup#install-sdk).
 It suits businesses that take card payments on the go: retail stores, health professionals, home care providers, taxi drivers, and contractors.
@@ -87,7 +88,7 @@ For in-person card payments, the settlement is a credit transfer.
 
 :::info Delayed settlements
 In rare cases, a settlement can be delayed.
-If it doesn't arrive within **5 business days**, contact Swan through the [Partner Support Request form](https://supportform.swan.io/).
+If it doesn't arrive within **five business days**, contact Swan through the [Partner Support Request form](https://supportform.swan.io/).
 :::
 
 The minimum amount for a settlement credit transfer is **€1**.
@@ -95,6 +96,35 @@ The minimum amount for a settlement credit transfer is **€1**.
 import DayTime from '../../../_shared/partials/_day-time.mdx';
 
 <DayTime />
+
+## Receipts {#receipts}
+
+Merchants can offer their customers a receipt for in-person card payments.
+Card network rules require the receipt to include certain card details.
+You can build this receipt with data from the merchant payment.
+
+In-person merchant card payments include a `receiptDetails` object.
+It contains the card data that Stripe provides for receipts, such as the application identifier (AID).
+Combine it with the payment's other details, such as the amount and date, to build the receipt.
+
+Swan adds the receipt details when it creates the merchant payment.
+To get them, follow the [Get receipt details](/payments/guides/merchants/in-person/cards/get-receipt-details) guide.
+
+The `receiptDetails` object contains the following fields.
+
+| Field | Label on the receipt |
+| --- | --- |
+| `accountType` | Account type |
+| `applicationPreferredName` | Application name |
+| `dedicatedFileName` | AID |
+| `authorizationResponseCode` | ARC |
+| `applicationCryptogram` | Application cryptogram |
+| `terminalVerificationResults` | TVR |
+| `transactionStatusInformation` | TSI |
+
+:::caution Handle `null` values
+`receiptDetails` and each of its fields can be `null` when the card data isn't available.
+:::
 
 ## Refunds {#refunds}
 

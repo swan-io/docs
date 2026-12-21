@@ -1121,6 +1121,7 @@ module.exports = [
   { from: "/topics/merchants/in-person/cards/guide-accept", to: "/payments/guides/merchants/in-person/cards/accept" },
   { from: "/topics/merchants/in-person/cards/guide-initialize", to: "/payments/guides/merchants/in-person/cards/initialize" },
   { from: "/topics/merchants/in-person/cards/guide-create-payments", to: "/payments/guides/merchants/in-person/cards/create-payments" },
+  { from: "/topics/merchants/in-person/cards/guide-get-receipt-details", to: "/payments/guides/merchants/in-person/cards/get-receipt-details" },
   { from: "/topics/merchants/in-person/cards/sandbox", to: "/payments/guides/sandbox/merchant-in-person-cards" },
   { from: "/topics/merchants/in-person/checks", to: "/payments/concepts/merchants/french-checks" },
   { from: "/topics/merchants/in-person/checks/guide-checks", to: "/payments/guides/merchants/in-person/checks/accept" },

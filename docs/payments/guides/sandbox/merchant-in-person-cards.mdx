@@ -17,6 +17,9 @@ import MerchantPrereqs from './partials/_merchant-prereqs.mdx';
 :::tip Prerequisites
 <MerchantPrereqs method="In-person card" />
 
+- A [project access token](/build/authentication/project-access-tokens#tokens-project) for the Testing API. User access tokens aren't accepted.
+- A [user access token](/build/authentication/user-access-tokens#tokens-user) to [create the payment intent](/payments/guides/merchants/in-person/cards/create-payments#prerequisites) with the main API.
+
 Swan's Testing API simulates the authorization outcome directly: you choose the status, rejection reason, and scheme; no card number is involved.
 Stripe's test card numbers only apply when you exercise the Stripe SDK itself with a simulated reader (`SimulatorConfiguration`) or a physical test card.
 :::
@@ -29,7 +32,7 @@ During the simulation, Swan creates the merchant payment and underlying <Term id
 
 ### Simulate a successful payment {#authorize-success}
 
-<a href="https://explorer.swan.io?query=bXV0YXRpb24gU2ltdWxhdGVJblBlcnNvbkF1dGhvcml6YXRpb24gewogIHNpbXVsYXRlSW5jb21pbmdJblBlcnNvbkNhcmRBdXRob3JpemF0aW9uKAogICAgaW5wdXQ6IHsKICAgICAgcGF5bWVudEludGVudFNlY3JldDogIiRZT1VSX1BBWU1FTlRfSU5URU5UX1NFQ1JFVCIKICAgICAgYXV0aG9yaXphdGlvbjogewogICAgICAgIHN0YXR1czogYXV0aG9yaXplZAogICAgICB9CiAgICAgIGNhcmREZXRhaWxzOiB7CiAgICAgICAgSW5QZXJzb25DYXJkRGV0YWlsc1NjaGVtZTogdmlzYQogICAgICB9CiAgICB9CiAgKSB7CiAgICAuLi4gb24gU2ltdWxhdGVJbmNvbWluZ0luUGVyc29uQ2FyZEF1dGhvcml6YXRpb25TdWNjZXNzUGF5bG9hZCB7CiAgICAgIHBheW1lbnRJbnRlbnRJZAogICAgfQogIH0KfQo%3D&tab=test-api" className="explorer-badge">Open in API Explorer</a>
+<a href="https://explorer.swan.io?query=bXV0YXRpb24gU2ltdWxhdGVJblBlcnNvbkF1dGhvcml6YXRpb24gewogIHNpbXVsYXRlSW5jb21pbmdJblBlcnNvbkNhcmRBdXRob3JpemF0aW9uKAogICAgaW5wdXQ6IHsKICAgICAgcGF5bWVudEludGVudFNlY3JldDogIiRZT1VSX1BBWU1FTlRfSU5URU5UX1NFQ1JFVCIKICAgICAgYXV0aG9yaXphdGlvbjogewogICAgICAgIHN0YXR1czogQXV0aG9yaXplZAogICAgICB9CiAgICAgIGNhcmREZXRhaWxzOiB7CiAgICAgICAgc2NoZW1lOiBWaXNhCiAgICAgIH0KICAgIH0KICApIHsKICAgIF9fdHlwZW5hbWUKICAgIC4uLiBvbiBTaW11bGF0ZUluY29taW5nSW5QZXJzb25DYXJkQXV0aG9yaXphdGlvblN1Y2Nlc3NQYXlsb2FkIHsKICAgICAgcGF5bWVudEludGVudElkCiAgICB9CiAgICAuLi4gb24gUmVqZWN0aW9uIHsKICAgICAgbWVzc2FnZQogICAgfQogIH0KfQo%3D&tab=test-api" className="explorer-badge">Open in API Explorer</a>
 
 ```graphql
 mutation SimulateInPersonAuthorization {
@@ -37,15 +40,19 @@ mutation SimulateInPersonAuthorization {
     input: {
       paymentIntentSecret: "$YOUR_PAYMENT_INTENT_SECRET"
       authorization: {
-        status: authorized
+        status: Authorized
       }
       cardDetails: {
-        InPersonCardDetailsScheme: visa
+        scheme: Visa
       }
     }
   ) {
+    __typename
     ... on SimulateIncomingInPersonCardAuthorizationSuccessPayload {
       paymentIntentId
+    }
+    ... on Rejection {
+      message
     }
   }
 }
@@ -53,7 +60,7 @@ mutation SimulateInPersonAuthorization {
 
 ### Simulate a rejected payment {#authorize-reject}
 
-<a href="https://explorer.swan.io?query=bXV0YXRpb24gU2ltdWxhdGVJblBlcnNvblJlamVjdGlvbiB7CiAgc2ltdWxhdGVJbmNvbWluZ0luUGVyc29uQ2FyZEF1dGhvcml6YXRpb24oCiAgICBpbnB1dDogewogICAgICBwYXltZW50SW50ZW50U2VjcmV0OiAiJFlPVVJfUEFZTUVOVF9JTlRFTlRfU0VDUkVUIgogICAgICBhdXRob3JpemF0aW9uOiB7CiAgICAgICAgc3RhdHVzOiByZWplY3RlZAogICAgICAgIHJlamVjdGlvblJlYXNvbjogU29mdERlY2xpbmVJbnN1ZmZpY2llbnRGdW5kcwogICAgICB9CiAgICAgIGNhcmREZXRhaWxzOiB7CiAgICAgICAgSW5QZXJzb25DYXJkRGV0YWlsc1NjaGVtZTogdmlzYQogICAgICB9CiAgICB9CiAgKSB7CiAgICAuLi4gb24gU2ltdWxhdGVJbmNvbWluZ0luUGVyc29uQ2FyZEF1dGhvcml6YXRpb25TdWNjZXNzUGF5bG9hZCB7CiAgICAgIHBheW1lbnRJbnRlbnRJZAogICAgfQogIH0KfQo%3D&tab=test-api" className="explorer-badge">Open in API Explorer</a>
+<a href="https://explorer.swan.io?query=bXV0YXRpb24gU2ltdWxhdGVJblBlcnNvblJlamVjdGlvbiB7CiAgc2ltdWxhdGVJbmNvbWluZ0luUGVyc29uQ2FyZEF1dGhvcml6YXRpb24oCiAgICBpbnB1dDogewogICAgICBwYXltZW50SW50ZW50U2VjcmV0OiAiJFlPVVJfUEFZTUVOVF9JTlRFTlRfU0VDUkVUIgogICAgICBhdXRob3JpemF0aW9uOiB7CiAgICAgICAgc3RhdHVzOiBSZWplY3RlZAogICAgICAgIHJlamVjdGlvblJlYXNvbjogU29mdERlY2xpbmVJbnN1ZmZpY2llbnRGdW5kcwogICAgICB9CiAgICAgIGNhcmREZXRhaWxzOiB7CiAgICAgICAgc2NoZW1lOiBWaXNhCiAgICAgIH0KICAgIH0KICApIHsKICAgIF9fdHlwZW5hbWUKICAgIC4uLiBvbiBTaW11bGF0ZUluY29taW5nSW5QZXJzb25DYXJkQXV0aG9yaXphdGlvblN1Y2Nlc3NQYXlsb2FkIHsKICAgICAgcGF5bWVudEludGVudElkCiAgICB9CiAgICAuLi4gb24gUmVqZWN0aW9uIHsKICAgICAgbWVzc2FnZQogICAgfQogIH0KfQo%3D&tab=test-api" className="explorer-badge">Open in API Explorer</a>
 
 ```graphql
 mutation SimulateInPersonRejection {
@@ -61,16 +68,20 @@ mutation SimulateInPersonRejection {
     input: {
       paymentIntentSecret: "$YOUR_PAYMENT_INTENT_SECRET"
       authorization: {
-        status: rejected
+        status: Rejected
         rejectionReason: SoftDeclineInsufficientFunds
       }
       cardDetails: {
-        InPersonCardDetailsScheme: visa
+        scheme: Visa
       }
     }
   ) {
+    __typename
     ... on SimulateIncomingInPersonCardAuthorizationSuccessPayload {
       paymentIntentId
+    }
+    ... on Rejection {
+      message
     }
   }
 }
@@ -80,11 +91,11 @@ mutation SimulateInPersonRejection {
 
 | Card scheme | Authorized | Rejected |
 | --- | --- | --- |
-| `visa` | <Yes /> | <Yes /> |
-| `mastercard` | <Yes /> | <No /> |
-| `cartesBancaires` | <Yes /> | <No /> |
-| `americanExpress` | <Yes /> | <No /> |
-| `discover` | <Yes /> | <No /> |
+| `Visa` | <Yes /> | <Yes /> |
+| `Mastercard` | <Yes /> | <No /> |
+| `CartesBancaires` | <Yes /> | <No /> |
+| `AmericanExpress` | <Yes /> | <No /> |
+| `Discover` | <Yes /> | <No /> |
 
 Available rejection reasons (Visa only): `RejectedByCardIssuer`, `SoftDeclineRejectedByCardIssuer`, `SoftDeclineInsufficientFunds`.
 
@@ -98,7 +109,7 @@ To find the associated merchant payment, use the `externalReference` or `referen
 Use `simulateIncomingInPersonCardSettlement` to settle the `Upcoming` transactions created by a successful authorization.
 As in the [settlement process](/payments/concepts/merchants/in-person-cards#settlement), the simulation books one <Term id="credit-transfer">credit transfer</Term> for their total amount and moves them to `Settled`.
 
-<a href="https://explorer.swan.io?query=bXV0YXRpb24gU2ltdWxhdGVJblBlcnNvblNldHRsZW1lbnQgewogIHNpbXVsYXRlSW5jb21pbmdJblBlcnNvbkNhcmRTZXR0bGVtZW50KAogICAgaW5wdXQ6IHsKICAgICAgbWVyY2hhbnRQYXltZW50SWRzOiBbCiAgICAgICAgIiRZT1VSX01FUkNIQU5UX1BBWU1FTlRfSURfMSIKICAgICAgICAiJFlPVVJfTUVSQ0hBTlRfUEFZTUVOVF9JRF8yIgogICAgICBdCiAgICB9CiAgKSB7CiAgICAuLi4gb24gU2ltdWxhdGVJbmNvbWluZ0luUGVyc29uQ2FyZFNldHRsZW1lbnRTdWNjZXNzUGF5bG9hZCB7CiAgICAgIG1lcmNoYW50UGF5bWVudHMgewogICAgICAgIGlkCiAgICAgICAgc3RhdHVzSW5mbyB7CiAgICAgICAgICBzdGF0dXMKICAgICAgICB9CiAgICAgIH0KICAgIH0KICB9Cn0K&tab=test-api" className="explorer-badge">Open in API Explorer</a>
+<a href="https://explorer.swan.io?query=bXV0YXRpb24gU2ltdWxhdGVJblBlcnNvblNldHRsZW1lbnQgewogIHNpbXVsYXRlSW5jb21pbmdJblBlcnNvbkNhcmRTZXR0bGVtZW50KAogICAgaW5wdXQ6IHsKICAgICAgbWVyY2hhbnRQYXltZW50SWRzOiBbCiAgICAgICAgIiRZT1VSX01FUkNIQU5UX1BBWU1FTlRfSURfMSIKICAgICAgICAiJFlPVVJfTUVSQ0hBTlRfUEFZTUVOVF9JRF8yIgogICAgICBdCiAgICB9CiAgKSB7CiAgICBfX3R5cGVuYW1lCiAgICAuLi4gb24gU2ltdWxhdGVJbmNvbWluZ0luUGVyc29uQ2FyZFNldHRsZW1lbnRTdWNjZXNzUGF5bG9hZCB7CiAgICAgIG1lcmNoYW50UGF5bWVudHMgewogICAgICAgIGlkCiAgICAgICAgc3RhdHVzSW5mbyB7CiAgICAgICAgICBzdGF0dXMKICAgICAgICB9CiAgICAgIH0KICAgIH0KICAgIC4uLiBvbiBNZXJjaGFudFBheW1lbnRzQWxyZWFkeVNldHRsZWRSZWplY3Rpb24gewogICAgICBtZXJjaGFudFBheW1lbnRJZHMKICAgIH0KICAgIC4uLiBvbiBSZWplY3Rpb24gewogICAgICBtZXNzYWdlCiAgICB9CiAgfQp9Cg%3D%3D&tab=test-api" className="explorer-badge">Open in API Explorer</a>
 
 ```graphql
 mutation SimulateInPersonSettlement {
@@ -110,6 +121,7 @@ mutation SimulateInPersonSettlement {
       ]
     }
   ) {
+    __typename
     ... on SimulateIncomingInPersonCardSettlementSuccessPayload {
       merchantPayments {
         id
@@ -117,6 +129,12 @@ mutation SimulateInPersonSettlement {
           status
         }
       }
+    }
+    ... on MerchantPaymentsAlreadySettledRejection {
+      merchantPaymentIds
+    }
+    ... on Rejection {
+      message
     }
   }
 }

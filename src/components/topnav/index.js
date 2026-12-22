@@ -10,7 +10,7 @@ import { useNavbarMobileSidebar } from "@docusaurus/theme-common/internal";
 // - desktop: one panel open at a time across the bar, a hover that forgives
 //   (a short delay before the first panel, a grace period before it closes),
 //   opening on keyboard focus, Escape to close, and one surface that glides
-//   from panel to panel (NavSurface);
+//   from panel to panel and follows a panel that changes size (NavSurface);
 // - phone: a short main list, then one section that slides in (MobileSection).
 // Styles: src/css/ia-topnav.css.
 
@@ -127,7 +127,10 @@ export function useNavPanel(id) {
       e.preventDefault();
       show(id);
       requestAnimationFrame(() => {
-        const first = root.current && root.current.querySelector(".ia-tn__panel a[href]:not([tabindex='-1'])");
+        // A panel can name where the keyboard lands (`data-tn-start`); if it
+        // names nothing, the first link takes the focus.
+        const panel = root.current && root.current.querySelector(".ia-tn__panel");
+        const first = panel && (panel.querySelector("[data-tn-start]") || panel.querySelector("a[href]:not([tabindex='-1'])"));
         if (first) first.focus();
       });
     },
@@ -137,13 +140,15 @@ export function useNavPanel(id) {
 }
 
 // Keep a panel inside the window: a panel wider than the room on its side
-// shifts back by what sticks out.
+// shifts back by what sticks out. A panel that grows once open gives the
+// width it can reach in `data-tn-full`, so it is placed for that width from
+// the start and never moves under the pointer.
 function fit(item, panel) {
   panel.style.left = "";
   panel.style.right = "";
   const vw = document.documentElement.clientWidth;
   const ir = item.getBoundingClientRect();
-  const w = panel.offsetWidth;
+  const w = Math.min(Math.max(panel.offsetWidth, Number(panel.dataset.tnFull) || 0), vw - 2 * EDGE);
   if (item.classList.contains("dropdown--right")) {
     const out = EDGE - (ir.right - w);
     if (out > 0) panel.style.right = `${-out}px`;
@@ -209,7 +214,25 @@ export function NavSurface({ mobile }) {
     if (!id) return undefined;
     const onResize = () => place(true);
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    // The open panel changed size (a product panel opens its sub-panel):
+    // the surface stretches to fit, at its own pace.
+    const g = gl.current;
+    const bar = g && g.closest(".navbar");
+    const panel = bar && bar.querySelector(`.ia-tn[data-tn="${id}"] .ia-tn__panel`);
+    let ro;
+    if (panel && typeof ResizeObserver !== "undefined") {
+      let first = true;
+      ro = new ResizeObserver(() => {
+        // The first call reports the size the panel opened with: already placed.
+        if (first) first = false;
+        else place(false);
+      });
+      ro.observe(panel);
+    }
+    return () => {
+      window.removeEventListener("resize", onResize);
+      if (ro) ro.disconnect();
+    };
   }, [id]);
 
   if (mobile) return null;

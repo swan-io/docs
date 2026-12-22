@@ -1,10 +1,11 @@
 /* ============================================================
    Top nav (DOC-1834)
    Styles for src/components/topnav, SectionDropdown and
-   DevelopersDropdown: the product panel (each topic once, a chip
-   per content type), the hover that forgives, the one surface that
-   glides between panels, and the phone menu (a short list, then
-   one section). Colours come from the --ifm-* tokens.
+   DevelopersDropdown: the product panel (a plain list, each topic
+   once, and a sub-panel per topic), the hover that forgives, the
+   one surface that glides between panels, and the phone menu (a
+   short list, then one section). Colours come from the --ifm-*
+   tokens.
    ============================================================ */
 
 /* ---------- desktop: the item and its chevron ---------- */
@@ -140,162 +141,247 @@
 }
 
 /* ---------- desktop: the product panel ---------- */
-.ia-tn-pk {
-  width: 660px;
+/* A plain list, each topic once (252px). Pointing at a topic widens the
+   panel with its sub-panel (408px): 660px in all, the width the panel is
+   placed for from the start (data-tn-full). */
+.ia-tn-sp {
+  display: flex;
+  align-items: stretch;
   max-width: calc(100vw - 16px);
-  padding: 10px;
   font-weight: 400;
 }
-.ia-tn-pk a,
-.ia-tn-pk a:hover { text-decoration: none; }
+.ia-tn-sp a,
+.ia-tn-sp a:hover { text-decoration: none; }
 
-/* The three content types: a legend, and the link to each type's overview. */
-.ia-tn-pk__doors {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  margin-bottom: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--ifm-color-emphasis-200);
-}
-.ia-tn-door {
+/* The list: the product and its overview, the topics, the three types. */
+.ia-tn-sl {
   display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  min-width: 0;
-  padding: 7px 10px;
-  border-radius: 8px;
+  flex: none;
+  flex-direction: column;
+  width: 252px;
+  padding: 8px;
+}
+.ia-tn-sl__h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  padding: 5px 6px 10px 10px;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
   font-size: 14px;
-  font-weight: 600;
   line-height: 1.4;
   color: var(--ifm-color-emphasis-900);
+}
+.ia-tn-sl__h b { font-weight: 600; }
+.ia-tn-ov {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ifm-color-primary);
+}
+.ia-tn-ov .ia-tn-arrow,
+.ia-tn-sec__h .ia-tn-arrow { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.14s ease; }
+.ia-tn-ov:hover .ia-tn-arrow { transform: translateX(2px); }
+.ia-tn-sl__rows {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* One tint marks the open topic and glides from row to row, like the line
+   under the bar. */
+.ia-tn-pill {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 33px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--ifm-color-primary) 9%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.14s;
+}
+.ia-tn-pill.is-on { opacity: 1; }
+.ia-tn-pill.no-anim { transition: opacity 0.14s; }
+.ia-tn-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6.5px 8px 6.5px 10px;
+  border-radius: 7px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ifm-color-emphasis-800);
+  transition: color 0.14s ease;
+}
+.ia-tn-row > span:first-child { flex: 1; min-width: 0; }
+.ia-tn-go {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: var(--ifm-color-emphasis-400);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), stroke 0.14s ease;
+}
+.ia-tn-row > .ia-type-icon {
+  width: 14px;
+  height: 14px;
+  vertical-align: 0;
+  color: var(--ifm-color-emphasis-500);
+  transition: color 0.14s ease;
+}
+.ia-tn-row:hover,
+.ia-tn-row.is-on { color: var(--ifm-color-emphasis-900); }
+.ia-tn-row.is-on .ia-tn-go { stroke: var(--ifm-color-primary); transform: translateX(2px); }
+.ia-tn-row.is-on > .ia-type-icon,
+.ia-tn-row:hover > .ia-type-icon { color: var(--ifm-color-primary); }
+/* The three types: the link to each type's overview. */
+.ia-tn-sl__f {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 7px 2px 0;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+.ia-tn-sl__f a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ifm-color-emphasis-700);
+  white-space: nowrap;
   transition: background 0.14s ease, color 0.14s ease;
 }
-.ia-tn-door__text { display: flex; flex-direction: column; min-width: 0; }
-.ia-tn-door__text small {
-  margin-top: 1px;
-  overflow: hidden;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.35;
-  color: var(--ifm-color-emphasis-700);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.ia-tn-sl__f a .ia-type-icon {
+  width: 12px;
+  height: 12px;
+  vertical-align: 0;
+  color: var(--ifm-color-emphasis-600);
+  transition: color 0.14s ease;
 }
-.ia-tn-door:hover {
+.ia-tn-sl__f a:hover {
   background: color-mix(in srgb, var(--ifm-color-primary) 7%, transparent);
   color: var(--ifm-color-primary);
 }
+.ia-tn-sl__f a:hover .ia-type-icon { color: var(--ifm-color-primary); }
 
-/* A chip: the icon of a content type. In a row it is the link to that type
-   of page for the topic; in the legend it is the key. */
+/* The sub-panel: beside the list, on the same surface. It wipes in while
+   the surface stretches, at the same pace. */
+.ia-tn-pane {
+  display: none;
+  flex: none;
+  width: 408px;
+  max-width: calc(100vw - 16px - 252px);
+  padding: 10px 12px 12px;
+  border-left: 1px solid var(--ifm-color-emphasis-200);
+}
+@keyframes ia-tn-wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.ia-tn-sp.has-pane > .ia-tn-pane {
+  display: block;
+  animation: ia-tn-wipe 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.dropdown--show > .ia-tn__panel .ia-tn-pane .ia-tn-st { animation-delay: calc(var(--i, 0) * 9ms); }
+
+/* A content type of the topic: what it is for, then its pages. */
+.ia-tn-sec + .ia-tn-sec { margin-top: 10px; }
+.ia-tn-sec__h {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 2px;
+  padding: 4px 8px 4px 6px;
+  border-radius: 8px;
+  transition: background 0.14s ease;
+}
+.ia-tn-sec__h b {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ifm-color-emphasis-900);
+  transition: color 0.14s ease;
+}
+.ia-tn-sec__h small {
+  margin-left: auto;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ifm-color-emphasis-700);
+}
+.ia-tn-sec__h .ia-tn-arrow {
+  width: 12px;
+  height: 12px;
+  margin-left: -3px;
+  color: var(--ifm-color-emphasis-500);
+}
+a.ia-tn-sec__h:hover { background: color-mix(in srgb, var(--ifm-color-primary) 7%, transparent); }
+a.ia-tn-sec__h:hover b { color: var(--ifm-color-primary); }
+a.ia-tn-sec__h:hover .ia-tn-chip--key { background: var(--ifm-color-primary); color: #fff; }
+a.ia-tn-sec__h:hover .ia-tn-arrow { color: var(--ifm-color-primary); transform: translateX(2px); }
+/* The icon of a content type, on its tile. */
 .ia-tn-chip {
   display: grid;
+  flex: none;
   place-items: center;
   width: 26px;
   height: 24px;
   border-radius: 6px;
   color: #535961;
-  transition: background 0.14s ease, color 0.14s ease, opacity 0.14s ease, transform 0.14s ease;
+  transition: background 0.14s ease, color 0.14s ease;
 }
-a.ia-tn-chip,
-.ia-tn-chip--key { background: #f0f1f3; }
+.ia-tn-chip--key { margin-top: -1px; background: #f0f1f3; }
 .ia-tn-chip .ia-type-icon { width: 14px; height: 14px; vertical-align: 0; }
-.ia-tn-chip--key { flex: none; margin-top: -1px; }
-a.ia-tn-chip:hover,
-a.ia-tn-chip:focus-visible {
-  background: var(--ifm-color-primary);
-  color: #fff;
-  transform: translateY(-1px);
+.ia-tn-links {
+  margin: 0;
+  padding: 0;
+  columns: 2;
+  column-gap: 4px;
+  list-style: none;
 }
-.ia-tn-door:hover .ia-tn-chip--key { background: var(--ifm-color-primary); color: #fff; }
-
-/* The topics: one row each, in two columns, with three chip slots. */
-.ia-tn-pk__list {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 19px;
-  align-items: start;
-}
-.ia-tn-pk__list::before {
-  content: "";
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: 50%;
-  width: 1px;
-  background: var(--ifm-color-emphasis-200);
-}
-.ia-tn-pk__list ul { margin: 0; padding: 0; list-style: none; }
-.ia-tn-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding-right: 3px;
-  border-radius: 6px;
-  transition: background 0.12s ease;
-}
-.ia-tn-row:hover { background: rgba(0, 0, 0, 0.035); }
-.ia-tn-row__l {
-  flex: 1;
-  min-width: 0;
-  padding: 5.5px 8px;
-  font-size: 14px;
+.ia-tn-links--one { columns: 1; }
+.ia-tn-links li { break-inside: avoid; }
+.ia-tn-links a {
+  display: block;
+  padding: 4.5px 8px;
+  border-radius: 5px;
+  font-size: 13.5px;
   line-height: 1.4;
   color: var(--ifm-color-emphasis-800);
-  transition: color 0.14s ease;
+  transition: background 0.12s ease, color 0.12s ease;
 }
-.ia-tn-row:hover > .ia-tn-row__l { color: var(--ifm-color-emphasis-900); }
-.ia-tn-row > .ia-tn-row__l:hover { color: var(--ifm-color-primary); }
-.ia-tn-row__c {
-  display: grid;
-  flex: none;
-  grid-template-columns: repeat(3, 26px);
-  gap: 2px;
-}
-
-/* Where the reader is: the type in the legend, the topic, and its chip. */
-.ia-tn-door.is-here { color: var(--ifm-color-primary); }
-.ia-tn-door.is-here .ia-tn-chip--key {
-  background: color-mix(in srgb, var(--ifm-color-primary) 14%, transparent);
+.ia-tn-links a:hover {
+  background: var(--ifm-hover-overlay);
   color: var(--ifm-color-primary);
 }
-.ia-tn-row > .ia-tn-row__l.is-here { color: var(--ifm-color-primary); font-weight: 500; }
-a.ia-tn-chip.is-here { background: var(--ifm-color-primary); color: #fff; }
+
+/* Where the reader is: the topic, the type, and the page. */
+.ia-tn-row.is-here,
+.ia-tn-sl__f a.is-here,
+.ia-tn-sl__f a.is-here .ia-type-icon,
+.ia-tn-links a.is-here,
+a.ia-tn-sec__h.is-here b { color: var(--ifm-color-primary); }
+.ia-tn-row.is-here,
+.ia-tn-links a.is-here { font-weight: 500; }
 .dev-row.is-here {
   background: color-mix(in srgb, var(--ifm-color-primary) 9%, transparent);
   box-shadow: inset -3px 0 0 var(--ifm-color-primary);
   color: var(--ifm-color-primary);
-}
-
-/* Pointing at a type in the legend lights its chips and fades the rest. */
-.ia-tn-pk[data-lens] a.ia-tn-chip { opacity: 0.28; }
-.ia-tn-pk[data-lens] .ia-tn-row > .ia-tn-row__l { color: #a3a9b1; }
-.ia-tn-pk[data-lens="Concept"] a.ia-tn-chip[data-ty="Concept"],
-.ia-tn-pk[data-lens="Guide"] a.ia-tn-chip[data-ty="Guide"],
-.ia-tn-pk[data-lens="Ref"] a.ia-tn-chip[data-ty="Ref"] {
-  background: color-mix(in srgb, var(--ifm-color-primary) 16%, transparent);
-  color: var(--ifm-color-primary);
-  opacity: 1;
-}
-.ia-tn-pk[data-lens="Concept"] .ia-tn-row[data-t~="Concept"] > .ia-tn-row__l,
-.ia-tn-pk[data-lens="Guide"] .ia-tn-row[data-t~="Guide"] > .ia-tn-row__l,
-.ia-tn-pk[data-lens="Ref"] .ia-tn-row[data-t~="Ref"] > .ia-tn-row__l { color: var(--ifm-color-emphasis-900); }
-
-/* Pointing at a chip lights its type in the legend (the legend then says
-   what the chip opens: the component swaps the caption). */
-.ia-tn-pk[data-at="Concept"] .ia-tn-door[data-ty="Concept"],
-.ia-tn-pk[data-at="Guide"] .ia-tn-door[data-ty="Guide"],
-.ia-tn-pk[data-at="Ref"] .ia-tn-door[data-ty="Ref"] {
-  background: color-mix(in srgb, var(--ifm-color-primary) 7%, transparent);
-  color: var(--ifm-color-primary);
-}
-.ia-tn-pk[data-at="Concept"] .ia-tn-door[data-ty="Concept"] .ia-tn-chip--key,
-.ia-tn-pk[data-at="Guide"] .ia-tn-door[data-ty="Guide"] .ia-tn-chip--key,
-.ia-tn-pk[data-at="Ref"] .ia-tn-door[data-ty="Ref"] .ia-tn-chip--key {
-  background: var(--ifm-color-primary);
-  color: #fff;
 }
 
 /* ---------- phone: a short list, then one section ---------- */
@@ -513,8 +599,12 @@ a.ia-tn-chip.is-here { background: var(--ifm-color-primary); color: #fff; }
   .ia-tn-ink,
   .ia-tn-cv,
   .ia-tn-chip,
+  .ia-tn-pill,
+  .ia-tn-go,
+  .ia-tn-arrow,
   .navbar .ia-tn__panel,
   .ia-mnav__pane,
   .ia-macc__b { transition: none !important; }
-  .ia-tn__panel .ia-tn-st { animation: none !important; }
+  .ia-tn__panel .ia-tn-st,
+  .ia-tn-sp.has-pane > .ia-tn-pane { animation: none !important; }
 }

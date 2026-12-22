@@ -60,7 +60,9 @@ function deriveSidebar(sb) {
 // ---------------------------------------------------------------------------
 // Product panel of the top nav (DOC-1834): each topic once, one cell per
 // content type. The same sidebar tree, keyed by group label first, then by
-// type, so a topic name is read once and its three types sit beside it.
+// type, so a topic name is read once. The panel lists the topics; pointing
+// at one opens a sub-panel with the cell of each type: what the type is for,
+// then the pages of the group (`links`).
 // ---------------------------------------------------------------------------
 
 // A group whose label differs between types but covers the same topic takes
@@ -119,13 +121,38 @@ function deriveTopics(sb, root) {
       if (!rows.has(label)) rows.set(label, { label, cells: types.map(() => null) });
       const row = rows.get(label);
       // Two groups of one type under one name: the first keeps the cell.
-      if (!row.cells[ti]) row.cells[ti] = { to: g.to, ...scopeOf(it, floor) };
+      if (row.cells[ti]) return;
+      // `page`: the entry is one page, not a group. `hub`: the group has a
+      // landing page of its own, and `to` is that page. `links`: the pages
+      // of the group, one level deep (a page stands as its own single link).
+      const page = it.type === "doc";
+      const links = page
+        ? [{ label: g.label, to: g.to }]
+        : (g.children || []).filter((c) => c.to).map((c) => ({ label: c.label, to: c.to }));
+      row.cells[ti] = { to: g.to, ...(page ? { page } : { hub: !!g.hub }), links, ...scopeOf(it, floor) };
     });
   });
   return {
     types: types.map((t) => ({ label: t.label, to: t.to })),
-    rows: Array.from(rows.values()),
+    rows: gatherLoneResources(Array.from(rows.values()), types, root),
   };
+}
+
+// Resource pages that belong to no topic (a lookup table on its own) would
+// each take a row of the list. From two up, they share one row, last in the
+// list, and its sub-panel lists them. One such page keeps its own row.
+const LONE_RESOURCES_LABEL = "Other resources";
+function gatherLoneResources(rows, types, root) {
+  const ri = types.findIndex((t) => t.to === `${root}/reference`);
+  if (ri < 0) return rows;
+  const lone = (r) => !!r.cells[ri] && !!r.cells[ri].page && r.cells.filter(Boolean).length === 1;
+  const pages = rows.filter(lone);
+  if (pages.length < 2) return rows;
+  const links = pages.map((r) => r.cells[ri].links[0]);
+  const cell = { to: types[ri].to, gathered: true, links, ats: links.map((l) => l.to) };
+  return rows
+    .filter((r) => !lone(r))
+    .concat([{ label: LONE_RESOURCES_LABEL, cells: types.map((t, i) => (i === ri ? cell : null)) }]);
 }
 
 module.exports = function iaNav() {

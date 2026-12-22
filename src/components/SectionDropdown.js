@@ -1,16 +1,18 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import Link from "@docusaurus/Link";
 import { useLocation } from "@docusaurus/router";
 import { usePluginData } from "@docusaurus/useGlobalData";
+import useIsomorphicLayoutEffect from "@docusaurus/useIsomorphicLayoutEffect";
 import { typeChip } from "@site/src/components/rail/resolve";
-import { Chevron, MobileFold, MobileLink, MobileSection, norm, under, useNavPanel } from "@site/src/components/topnav";
+import { Arrow, Chevron, MobileFold, MobileLink, MobileSection, norm, under, useNavPanel } from "@site/src/components/topnav";
 
 // One section of the top nav (DOC-1814, reshaped by DOC-1834). Everything is
 // derived from sidebars.ia.js through the ia-nav plugin.
-// - Desktop, a product: a panel that lists each topic once, with one chip per
-//   content type it has (Concepts, Guides, Resources). The three types sit on
-//   top as a legend, and each is the link to its own overview.
+// - Desktop, a product: a panel that opens as a plain list, each topic once.
+//   Pointing at a topic widens the panel with a sub-panel: for each content
+//   type the topic has (Concepts, Guides, Resources), what the type is for,
+//   then its pages by name. The three type overviews sit under the list.
 // - Desktop, `panel: false` (Get started): a plain link.
 // - Phone: one row of the main menu; a tap slides in the section, with its
 //   three types as groups that fold.
@@ -26,103 +28,265 @@ const TYPES = {
 const typeOf = (t) => TYPES[typeChip(t.to)] || TYPES.Concept;
 const TypeIcon = ({ type }) => <span className={`ia-type-icon ia-type-icon--${type.icon}`} aria-hidden="true" />;
 
-// The sentence a chip stands for: the legend shows it while the chip is
-// pointed at or focused, and the chip carries it as its accessible name.
-const inLine = (l) => l.replace(/^The /, "the ");
-const verb = (l) => (/[^s]s$/.test(l.replace(/\s*\(.*\)$/, "")) ? "work" : "works");
-const lineOf = (key, topic) =>
-  key === "Concept" ? `How ${inLine(topic)} ${verb(topic)}` : key === "Guide" ? `Step by step: ${topic}` : `Look up: ${topic}`;
-
 // Is the reader in this cell's group? `at` is the folder the group's pages
 // share; `ats` lists the pages of a group that shares none.
 const inCell = (pathname, c) => !!c && (c.at ? under(pathname, c.at) : (c.ats || []).includes(pathname));
 
-// Split the topics into two columns, in reading order down each column.
-const columns = (rows) => {
-  const half = Math.ceil(rows.length / 2);
-  return [rows.slice(0, half), rows.slice(half)].filter((c) => c.length);
-};
+// The widths of the product panel, in px (same values in ia-topnav.css).
+const LIST_W = 252;
+const PANE_W = 408;
+const PRODUCT_PANEL_FULL = LIST_W + PANE_W;
 
-function ProductPanel({ data, pathname }) {
-  // `lens`: the type pointed at in the legend. `at`: the chip pointed at.
-  const [lens, setLens] = useState(null);
-  const [at, setAt] = useState(null);
-  const types = data.types.map((t) => ({ ...t, key: typeChip(t.to), type: typeOf(t) }));
+const AIM_HOLD = 240; // ms a row waits when the pointer is heading for the sub-panel
+
+const Go = () => (
+  <svg className="ia-tn-go" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M6.2 4 10.2 8 6.2 12" />
+  </svg>
+);
+
+// Is the point `p` inside the triangle `a`, `b`, `c`?
+function inTriangle(p, a, b, c) {
+  const side = (p1, p2, p3) => (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
+  const d1 = side(p, a, b);
+  const d2 = side(p, b, c);
+  const d3 = side(p, c, a);
+  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+}
+
+// The sub-panel of one topic: a block per content type the topic has. The
+// heading says what the type is for and, when the group has a landing page,
+// is the link to it. Its links stay out of the Tab order: the panel moves the
+// focus through them itself (see `onKeyDown` in ProductPanel).
+function SubPanel({ row, types, pathname }) {
   let i = 0; // order of appearance, for the rows that rise in
-  const clear = () => {
-    setLens(null);
-    setAt(null);
-  };
-
-  return (
-    <div className="ia-tn-pk" data-lens={lens || undefined} data-at={at ? at.key : undefined} onMouseLeave={clear}>
-      <div className="ia-tn-pk__doors">
-        {types.map((t) => (
+  return types.map((t, ti) => {
+    const c = row.cells[ti];
+    if (!c) return null;
+    const head = (
+      <>
+        <span className="ia-tn-chip ia-tn-chip--key">
+          <TypeIcon type={t.type} />
+        </span>
+        <b>{t.type.caption}</b>
+        <small>{t.label}</small>
+      </>
+    );
+    return (
+      <div key={t.key} className="ia-tn-sec">
+        {c.hub ? (
           <Link
-            key={t.to}
-            className={clsx("ia-tn-door", "ia-tn-st", under(pathname, t.to) && "is-here")}
+            className={clsx("ia-tn-sec__h", "ia-tn-st", pathname === c.to && "is-here")}
             style={{ "--i": i++ }}
-            to={t.to}
-            data-ty={t.key}
-            // Pointer events: Docusaurus's Link keeps onMouseEnter for its own preloading.
-            onPointerEnter={() => setLens(t.key)}
-            onPointerLeave={() => setLens(null)}
-            onFocus={() => setLens(t.key)}
-            onBlur={() => setLens(null)}
+            to={c.to}
+            tabIndex={-1}
+            aria-label={`${row.label}: ${t.label}. ${t.type.caption}`}
+            aria-current={pathname === c.to ? "page" : undefined}
           >
-            <span className="ia-tn-chip ia-tn-chip--key">
-              <TypeIcon type={t.type} />
-            </span>
-            <span className="ia-tn-door__text">
-              {t.label}
-              <small>{at && at.key === t.key ? at.line : t.type.caption}</small>
-            </span>
+            {head}
+            <Arrow />
           </Link>
-        ))}
-      </div>
-      <div className="ia-tn-pk__list">
-        {columns(data.rows).map((col, ci) => (
-          <ul key={ci}>
-            {col.map((row) => {
-              const first = row.cells.find(Boolean);
-              const here = row.cells.some((c) => inCell(pathname, c));
-              const has = types.filter((t, ti) => row.cells[ti]).map((t) => t.key).join(" ");
+        ) : (
+          <div className="ia-tn-sec__h ia-tn-st" style={{ "--i": i++ }}>
+            {head}
+          </div>
+        )}
+        {c.links.length > 0 && (
+          <ul className={clsx("ia-tn-links", c.links.length < 2 && "ia-tn-links--one")}>
+            {c.links.map((l) => {
+              const here = under(pathname, l.to);
               return (
-                <li key={row.label} className="ia-tn-row ia-tn-st" style={{ "--i": i++ }} data-t={has}>
-                  {/* Same target as the row's first chip, so the keyboard skips it. */}
-                  <Link className={clsx("ia-tn-row__l", here && "is-here")} tabIndex={-1} to={first.to}>
-                    {row.label}
+                <li key={l.to}>
+                  <Link
+                    className={clsx("ia-tn-st", here && "is-here")}
+                    style={{ "--i": i++ }}
+                    to={l.to}
+                    tabIndex={-1}
+                    aria-current={here ? (pathname === l.to ? "page" : "true") : undefined}
+                  >
+                    {l.label}
                   </Link>
-                  <span className="ia-tn-row__c">
-                    {types.map((t, ti) => {
-                      const c = row.cells[ti];
-                      if (!c) return <span key={t.key} className="ia-tn-chip ia-tn-chip--no" aria-hidden="true" />;
-                      const line = lineOf(t.key, row.label);
-                      const cHere = inCell(pathname, c);
-                      const point = () => setAt({ key: t.key, line });
-                      return (
-                        <Link
-                          key={t.key}
-                          className={clsx("ia-tn-chip", cHere && "is-here")}
-                          to={c.to}
-                          data-ty={t.key}
-                          aria-label={`${row.label}: ${t.label}. ${line}`}
-                          aria-current={cHere ? (pathname === c.to ? "page" : "true") : undefined}
-                          onPointerEnter={point}
-                          onPointerLeave={() => setAt(null)}
-                          onFocus={point}
-                          onBlur={() => setAt(null)}
-                        >
-                          <TypeIcon type={t.type} />
-                        </Link>
-                      );
-                    })}
-                  </span>
                 </li>
               );
             })}
           </ul>
-        ))}
+        )}
+      </div>
+    );
+  });
+}
+
+function ProductPanel({ label, to, data, pathname, open }) {
+  // `at`: the index of the topic whose sub-panel shows, or null (the list alone).
+  const [at, setAt] = useState(null);
+  const cur = useRef(null); // `at`, for the handlers
+  const box = useRef(null);
+  const pill = useRef(null);
+  const pane = useRef(null);
+  const pts = useRef([]); // the last places of the pointer
+  const hold = useRef(0);
+  const touch = useRef(false);
+  const types = data.types.map((t) => ({ ...t, key: typeChip(t.to), type: typeOf(t) }));
+  let i = 0; // order of appearance, for the rows that rise in
+  cur.current = at;
+
+  const pick = (ri) => {
+    clearTimeout(hold.current);
+    setAt(ri);
+  };
+
+  // Every opening starts from the list alone.
+  useEffect(() => {
+    if (!open) pick(null);
+    return () => clearTimeout(hold.current);
+  }, [open]);
+
+  // One tint marks the open topic and glides from row to row.
+  useIsomorphicLayoutEffect(() => {
+    const p = pill.current;
+    if (!p) return;
+    const el = at != null && box.current ? box.current.querySelector(`[data-r="${at}"]`) : null;
+    if (!el) {
+      p.dataset.on = "";
+      return;
+    }
+    const fresh = p.dataset.on !== "1";
+    if (fresh) p.classList.add("no-anim"); // the first tint appears in place
+    p.style.transform = `translateY(${el.offsetTop}px)`;
+    p.style.height = `${el.offsetHeight}px`;
+    if (fresh) {
+      void p.offsetWidth; // apply the position before the transition comes back
+      p.classList.remove("no-anim");
+    }
+    p.dataset.on = "1";
+  }, [at]);
+
+  const track = (e) => {
+    const p = pts.current;
+    p.push({ x: e.clientX, y: e.clientY });
+    if (p.length > 4) p.shift();
+  };
+  // A diagonal move toward the sub-panel must not switch topics on the way:
+  // a row the pointer crosses while it heads there waits a moment.
+  const aim = (ri) => {
+    clearTimeout(hold.current);
+    const p = pts.current;
+    const r = cur.current != null && pane.current ? pane.current.getBoundingClientRect() : null;
+    if (r && r.width && p.length > 1) {
+      const p0 = p[0];
+      const p1 = p[p.length - 1];
+      if (p1.x - p0.x > 2 && inTriangle(p1, p0, { x: r.left, y: r.top - 40 }, { x: r.left, y: r.bottom + 40 })) {
+        hold.current = setTimeout(() => setAt(ri), AIM_HOLD);
+        return;
+      }
+    }
+    setAt(ri);
+  };
+
+  // Keyboard: down and up through the topics; right or Tab into the
+  // sub-panel; Tab and the arrows through its links, then on to the next
+  // topic; left or Escape back to the topic. Escape on a topic closes the
+  // panel (useNavPanel).
+  const onKeyDown = (e) => {
+    const root = box.current;
+    const t = e.target;
+    if (!root || !t.closest) return;
+    const rows = Array.from(root.querySelectorAll(".ia-tn-row"));
+    const links = Array.from(root.querySelectorAll(".ia-tn-pane a[href]"));
+    const tab = e.key === "Tab" && !e.shiftKey;
+    const back = e.key === "Tab" && e.shiftKey;
+    const go = (el) => {
+      if (!el) return false;
+      e.preventDefault();
+      el.focus();
+      return true;
+    };
+    const row = t.closest(".ia-tn-row");
+    if (row) {
+      const ri = rows.indexOf(row);
+      if (e.key === "ArrowDown") go(rows[ri + 1]);
+      else if (e.key === "ArrowUp") go(rows[ri - 1] || root.closest(".ia-tn").querySelector(".ia-tn__trigger"));
+      else if (e.key === "ArrowRight" || tab) go(links[0]);
+      return;
+    }
+    if (!t.closest(".ia-tn-pane")) return;
+    const li = links.indexOf(t);
+    const on = rows[cur.current];
+    if (e.key === "Escape" || e.key === "ArrowLeft" || (back && li === 0)) {
+      if (go(on)) e.stopPropagation();
+    } else if (back || e.key === "ArrowUp") go(links[li - 1]);
+    else if (e.key === "ArrowDown") go(links[li + 1]);
+    else if (tab) go(links[li + 1] || rows[cur.current + 1] || root.querySelector(".ia-tn-sl__f a"));
+  };
+
+  const shown = at != null ? data.rows[at] : null;
+  return (
+    <div ref={box} className={clsx("ia-tn-sp", shown && "has-pane")} onKeyDown={onKeyDown} onPointerMove={track}>
+      <div className="ia-tn-sl">
+        <div className="ia-tn-sl__h ia-tn-st" style={{ "--i": i++ }}>
+          <b>{label}</b>
+          <Link className="ia-tn-ov" to={to} aria-label={`${label} overview`}>
+            Overview
+            <Arrow />
+          </Link>
+        </div>
+        <ul className="ia-tn-sl__rows">
+          <li ref={pill} className={clsx("ia-tn-pill", shown && "is-on")} aria-hidden="true" role="presentation" />
+          {data.rows.map((row, ri) => {
+            const cells = row.cells.filter(Boolean);
+            const first = cells[0];
+            // An entry that is one page: the row is the link to it, and says so with the icon of its type.
+            const one = cells.length === 1 && first.page ? types[row.cells.indexOf(first)] : null;
+            const here = row.cells.some((c) => inCell(pathname, c));
+            return (
+              <li key={row.label}>
+                <Link
+                  className={clsx("ia-tn-row", "ia-tn-st", ri === at && "is-on", here && "is-here")}
+                  style={{ "--i": i++ }}
+                  to={first.to}
+                  data-r={ri}
+                  data-tn-start={ri === 0 ? "" : undefined}
+                  aria-current={here ? (pathname === first.to ? "page" : "true") : undefined}
+                  // Pointer events: Docusaurus's Link keeps onMouseEnter for its own preloading.
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== "touch") aim(ri);
+                  }}
+                  onPointerDown={(e) => {
+                    touch.current = e.pointerType === "touch";
+                  }}
+                  onFocus={() => pick(ri)}
+                  // A finger cannot point: the first tap on a topic opens its sub-panel.
+                  onClick={(e) => {
+                    if (!touch.current || one || cur.current === ri) return;
+                    e.preventDefault();
+                    pick(ri);
+                  }}
+                >
+                  <span>{row.label}</span>
+                  {one ? <TypeIcon type={one.type} /> : <Go />}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="ia-tn-sl__f ia-tn-st" style={{ "--i": i++ }}>
+          {types.map((t) => (
+            <Link key={t.to} className={clsx(under(pathname, t.to) && "is-here")} to={t.to} aria-label={`${label}: ${t.label} overview`}>
+              <TypeIcon type={t.type} />
+              {t.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+      <div
+        ref={pane}
+        className="ia-tn-pane"
+        role="group"
+        aria-label={shown ? shown.label : undefined}
+        onPointerEnter={() => clearTimeout(hold.current)}
+      >
+        {/* Keyed by topic, so the rows rise in again on every change. */}
+        {shown && <SubPanel key={at} row={shown} types={types} pathname={pathname} />}
       </div>
     </div>
   );
@@ -221,8 +385,8 @@ export default function SectionDropdown({ to, label, items = [], position, mobil
         <Chevron />
       </Link>
       {data ? (
-        <div className="dropdown__menu ia-tn__panel">
-          <ProductPanel data={data} pathname={pathname} />
+        <div className="dropdown__menu ia-tn__panel" data-tn-full={PRODUCT_PANEL_FULL}>
+          <ProductPanel label={label} to={to} data={data} pathname={pathname} open={open} />
         </div>
       ) : (
         <ul className="dropdown__menu ia-tn__panel ia-tn__panel--list">

@@ -86,15 +86,16 @@ module.exports = [
   { from: "/dev-tools/using-api/payment-control", to: "/build/events/payment-control" },
   { from: "/dev-tools/using-api/webhooks", to: "/build/events/webhooks" },
   // end build rename
-  // DOC-1814 cutover — batch 3A: get-started/set-up-swan
-  { from: "/glossary", to: "/get-started/set-up-swan/glossary" },
-  { from: "/topics/get-started/choose-integration", to: "/get-started/set-up-swan/choose-integration" },
-  { from: "/topics/get-started/quickstart", to: "/get-started/set-up-swan/quickstart" },
-  { from: "/topics/get-started/step-by-step", to: "/get-started/set-up-swan/step-by-step" },
-  { from: "/topics/projects", to: "/get-started/set-up-swan/create-project" },
-  { from: "/topics/projects/guide-activate", to: "/get-started/set-up-swan/create-project" },
+  // DOC-1814 cutover, batch 3A: Get started. Folders follow the stops of the path since DOC-1883
+  // (sandbox/, go-live/, partner-operations/); the glossary sits at the section root.
+  { from: "/glossary", to: "/get-started/glossary" },
+  { from: "/topics/get-started/choose-integration", to: "/get-started/sandbox/choose-integration" },
+  { from: "/topics/get-started/quickstart", to: "/get-started/sandbox/quickstart" },
+  { from: "/topics/get-started/step-by-step", to: "/get-started/sandbox/quickstart" },
+  { from: "/topics/projects", to: "/get-started/go-live/project" },
+  { from: "/topics/projects/guide-activate", to: "/get-started/go-live/activate" },
   // DOC-1913 — SSO page mirrored from live
-  { from: "/topics/projects/sso", to: "/get-started/set-up-swan/sso" },
+  { from: "/topics/projects/sso", to: "/get-started/partner-operations/sso" },
   // DOC-1834: live's Partner operations section (docs/topics/operations),
   // each guide beside its technical counterpart (mirrored 16 November 2026).
   { from: "/topics/operations", to: "/get-started/partner-operations" },
@@ -125,9 +126,9 @@ module.exports = [
   { from: "/partnership/overview/restricted-businesses", to: "/get-started/become-a-partner/restricted-businesses" },
   { from: "/partnership/protections/data", to: "/get-started/become-a-partner/protections/data-protection" },
   { from: "/partnership/protections/financial", to: "/get-started/become-a-partner/protections/financial-protections" },
-  { from: "/partnership/protections/report-vulnerability", to: "/get-started/become-a-partner/protections#vulnerability-disclosure" },
+  { from: "/partnership/protections/report-vulnerability", to: "/get-started/become-a-partner/protections/report-vulnerability" },
   { from: "/partnership/protections/fraud", to: "/get-started/become-a-partner/protections/fraud-obligations" },
-  { from: "/partnership/protections/fraud/types", to: "/get-started/become-a-partner/protections/fraud-obligations#types" },
+  { from: "/partnership/protections/fraud/types", to: "/get-started/become-a-partner/protections/fraud-types" },
   // DOC-1878 — secure integration page mirrored from live
   { from: "/partnership/protections/secure-integration", to: "/get-started/become-a-partner/protections/secure-integration" },
   { from: "/partnership/contact", to: "/get-started/get-help" },
@@ -188,14 +189,14 @@ module.exports = [
   { from: "/concept/card", to: "/cards" },
   { from: "/concept/iban", to: "/accounts/concepts/ibans" },
   { from: "/concept/merchants-accepting-payments", to: "/payments/concepts/merchants/" },
-  { from: "/concept/overview", to: "/get-started/set-up-swan/glossary" },
+  { from: "/concept/overview", to: "/get-started/glossary" },
   { from: "/concept/payment", to: "/payments/" },
-  { from: "/concept/projects", to: "/get-started/set-up-swan/create-project" },
+  { from: "/concept/projects", to: "/get-started/go-live/project" },
   { from: "/concept/user", to: "/users/concepts/user/" },
   { from: "/guide/accept-payments-merchants", to: "/payments/concepts/merchants/" },
   {
     from: "/guide/choose-integration",
-    to: "/get-started/set-up-swan/choose-integration",
+    to: "/get-started/sandbox/choose-integration",
   },
   { from: "/guide/control-card-usage", to: "/payments/guides/sandbox/cards" },
   {
@@ -211,7 +212,7 @@ module.exports = [
   { from: "/guide/issue-cards", to: "/cards/guides/lifecycle#issue" },
   { from: "/guide/make-a-transaction", to: "/payments/" },
   { from: "/guide/manage-accounts-and-ibans", to: "/accounts/concepts/ibans" },
-  { from: "/guide/quickstart", to: "/get-started/set-up-swan/step-by-step" },
+  { from: "/guide/quickstart", to: "/get-started/sandbox/quickstart" },
   { from: "/guide/use-our-api", to: "/build" },
   { from: "/guide/use-our-webhooks", to: "/build/events/webhooks" },
   { from: "/help/changelog", to: "/changelog/" },
@@ -225,7 +226,7 @@ module.exports = [
   { from: "/help/faq", to: "/" },
   {
     from: "/help/vulnerability-disclosure",
-    to: "/get-started/become-a-partner/protections#vulnerability-disclosure",
+    to: "/get-started/become-a-partner/protections/report-vulnerability",
   },
   {
     from: "/regulatory/build-a-compliant-billing-offer",
@@ -233,7 +234,7 @@ module.exports = [
   },
   {
     from: "/regulatory/go-live-process",
-    to: "/get-started/set-up-swan/create-project",
+    to: "/get-started/go-live/activate",
   },
   { from: "/regulatory/partnership-with-swan", to: "/get-started/become-a-partner" },
   {

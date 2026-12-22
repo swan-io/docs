@@ -12,7 +12,14 @@ const cat = (label, items, opts = {}) => ({
   collapsed: opts.collapsed ?? true,
   ...(opts.link ? { link: { type: "doc", id: opts.link } } : {}),
   ...(opts.className ? { className: opts.className } : {}),
-  ...(opts.desc ? { customProps: { iaDesc: opts.desc } } : {}),
+  ...(opts.desc || opts.audienceFromIndex
+    ? {
+        customProps: {
+          ...(opts.desc ? { iaDesc: opts.desc } : {}),
+          ...(opts.audienceFromIndex ? { iaAudienceFromIndex: true } : {}),
+        },
+      }
+    : {}),
   items,
 });
 const top = (label, items, link, className, desc) =>
@@ -34,52 +41,49 @@ const extLink = (label, href, iconInner) => ({
 // annotateAudience() stamps ia-aud-* classNames on single-audience nodes,
 // rendered as icon pills by ia-shell.css (see ia-sidebar-audience.js).
 module.exports = annotateAudience(annotate({
+  // DOC-1883: Get started is a ramp-up path, not a Concepts, Guides, Resources
+  // split. Stops in the order a partner lives them: Sandbox first, then Live.
+  // "ia-chapter" shows the audience chip at rest on a single-audience stop
+  // (ia-shell.css); every other row keeps the hover pill.
   getStartedSidebar: [
     doc("get-started/index", "Get started overview"),
-    top("Become a partner", [
+    doc("get-started/how-swan-works", "How Swan works"),
+    cat("Become a partner", [
       doc("get-started/become-a-partner/country-coverage", "Country coverage"),
       doc("get-started/become-a-partner/restricted-businesses", "Restricted businesses"),
       doc("get-started/become-a-partner/licence-regulatory-status", "Licence and regulatory status"),
       doc("get-started/become-a-partner/orias-registration", "ORIAS registration"),
-      doc("get-started/become-a-partner/rates-billing", "Rates and billing"),
       doc("get-started/become-a-partner/brand-communication", "Brand and communication rules"),
       cat("Protections", [
         doc("get-started/become-a-partner/protections/data-protection", "Data protection (GDPR)"),
         doc("get-started/become-a-partner/protections/financial-protections", "Financial protections"),
         doc("get-started/become-a-partner/protections/fraud-obligations", "Fraud obligations"),
+        doc("get-started/become-a-partner/protections/fraud-types", "Common types of fraud"),
         doc("get-started/become-a-partner/protections/secure-integration", "Secure your integration"),
+        doc("get-started/become-a-partner/protections/report-vulnerability", "Report a vulnerability"),
       ], { link: "get-started/become-a-partner/protections/index" }),
-    ], "get-started/become-a-partner/index"),
-    top("Set up Swan", [
-      doc("get-started/set-up-swan/choose-integration", "Choose your integration"),
-      doc("get-started/set-up-swan/quickstart", "Quickstart"),
-      doc("get-started/set-up-swan/step-by-step", "Step-by-step"),
-      doc("get-started/set-up-swan/connect-mobile", "Connect mobile"),
-      doc("get-started/set-up-swan/create-project", "Create your project"),
-      doc("get-started/set-up-swan/sso", "Single sign-on (SSO)"),
-      doc("get-started/set-up-swan/swan-access", "Swan access"),
-      doc("get-started/set-up-swan/data-model", "Data model"),
-      doc("get-started/set-up-swan/glossary", "Glossary"),
+      // Two of its pages serve both audiences, so the stop takes the audience of
+      // its landing page (audienceFromIndex, read by ia-sidebar-audience.js).
+    ], { collapsed: false, link: "get-started/become-a-partner/index", className: "ia-chapter", audienceFromIndex: true }),
+    top("Discover the Sandbox", [
+      doc("get-started/sandbox/choose-integration", "Choose your integration"),
+      doc("get-started/sandbox/quickstart", "Sandbox quickstart"),
+      { type: "link", label: "Developer resources", href: "/build" },
+    ], undefined, "ia-chapter"),
+    top("Go live", [
+      doc("get-started/go-live/project", "Your project"),
+      doc("get-started/go-live/activate", "Activate your project"),
     ]),
-    top("Integration by segment", [
-      doc("get-started/integration-by-segment/accounting-platforms", "Accounting platforms"),
-      doc("get-started/integration-by-segment/expense-management", "Expense management"),
-      doc("get-started/integration-by-segment/meal-cards", "Meal cards"),
-    ]),
-    top("Partner operations", [
+    top("Run your operations", [
       doc("get-started/partner-operations/navigate-dashboard", "Navigate your Dashboard"),
+      doc("get-started/partner-operations/sso", "Single sign-on (SSO)"),
       doc("get-started/partner-operations/respond-fraud-report", "Respond to a fraud report"),
-    ], "get-started/partner-operations/index"),
-    top("Resources and support", [
-      extLink("Status", "https://status.swan.io/", '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />'),
-      extLink("Trust Center", "https://trust.swan.io/", '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />'),
-      extLink("Roadmap", "https://swanio.notion.site/Swan-Public-Roadmap-385e4b2e91b3409786a6c8e885654a22", '<polygon points="1 6 8 3 16 6 23 3 23 18 16 21 8 18 1 21 1 6" /><line x1="8" y1="3" x2="8" y2="18" /><line x1="16" y1="6" x2="16" y2="21" />'),
-      // The three support channels are folded into one page that triages the
-      // reader. Native doc item (not an html link) so the page keeps the
-      // sidebar and gets in-app routing; the lifebuoy marker matches the
-      // external links above (see .ia-help-link in ia-shell.css).
-      { type: "doc", id: "get-started/get-help", label: "Get help", className: "ia-help-link" },
-    ]),
+    ], "get-started/partner-operations/index", "ia-chapter"),
+    doc("get-started/glossary", "Glossary"),
+    // Closes the path. Native doc item so the page keeps the sidebar; the
+    // lifebuoy marker comes from .ia-help-link in ia-shell.css. Status, Trust
+    // Center, and Roadmap are rows of the page itself since DOC-1883.
+    { type: "doc", id: "get-started/get-help", label: "Get help", className: "ia-help-link" },
   ],
 
   accountsSidebar: [

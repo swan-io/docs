@@ -43,7 +43,9 @@ module.exports = {
         width: 152,
       },
       items: [
-        { type: "doc", docId: "get-started/index", position: "left", label: "Get started" },
+        // Get started: a plain link on desktop (panel: false), a section of
+        // its own in the phone menu, like the products.
+        { type: "custom-sectionDropdown", position: "left", label: "Get started", to: "/get-started", panel: false },
         { type: "html", position: "left", value: "<span class=\"navbar__sep\" aria-hidden=\"true\">•</span>" },
         // Accounts/Cards/Payments/Users dropdowns are auto-derived from
         // sidebars.ia.js by the ia-nav plugin (no hand-maintained items here).
@@ -51,6 +53,9 @@ module.exports = {
         { type: "custom-sectionDropdown", position: "left", label: "Cards", to: "/cards" },
         { type: "custom-sectionDropdown", position: "left", label: "Payments", to: "/payments" },
         { type: "custom-sectionDropdown", position: "left", label: "Users", to: "/users" },
+        // The one surface that glides behind whichever panel is open
+        // (src/components/topnav). Draws nothing until a panel opens.
+        { type: "custom-navSurface", position: "left" },
         {
           // "Developer resources" dropdown (DOC-1814, DOC-1884): the chapters
           // of the Developer resources path, derived from sidebars.ia.js with
@@ -71,9 +76,9 @@ module.exports = {
           type: "html",
           position: "right",
           value: `<div class="swan-unified-nav">
-            <a class="swan-tip swan-icon-btn" href="/changelog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="swan-tip__label" aria-hidden="true">Changelog</span></a>
+            <a class="swan-tip swan-icon-btn" href="/changelog" aria-label="Changelog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span class="swan-tip__label" aria-hidden="true">Changelog</span></a>
             <div class="separator"></div>
-            <a class="swan-tip swan-icon-btn" href="/preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span class="swan-tip__label" aria-hidden="true">Preview</span></a>
+            <a class="swan-tip swan-icon-btn" href="/preview" aria-label="Preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span class="swan-tip__label" aria-hidden="true">Preview</span></a>
           </div>`
         },
         { type: "html", position: "right", value: `<span class="navbar__vr" aria-hidden="true"></span>` },
@@ -150,6 +155,7 @@ module.exports = {
           customCss: [
             require.resolve("./src/css/custom.css"),
             require.resolve("./src/css/ia-shell.css"),
+            require.resolve("./src/css/ia-topnav.css"),
           ],
         },
       },

@@ -1,18 +1,16 @@
 import React from "react";
 import clsx from "clsx";
 import Link from "@docusaurus/Link";
+import { useLocation } from "@docusaurus/router";
 import { usePluginData } from "@docusaurus/useGlobalData";
+import { MobileLink, MobileSection, norm, under, useNavPanel } from "@site/src/components/topnav";
 
 // "Developer resources" right-cluster dropdown (DOC-1814, reshaped by
 // DOC-1884). Two columns: the chapters of the Developer resources path, each
 // with its one-line description (both derived from sidebars.ia.js through the
 // ia-nav plugin), and the live tools set in docusaurus.config.js.
-
-const norm = (s) => {
-  let r = String(s || "").trim();
-  if (!r.startsWith("/")) r = "/" + r;
-  return r.length > 1 ? r.replace(/\/+$/, "") : r;
-};
+// Opening, closing, and the phone section come from the shared top nav code
+// (src/components/topnav, DOC-1834).
 
 const isExternal = (u) => /^https?:\/\//.test(u || "");
 const linkProps = (n) => {
@@ -58,54 +56,60 @@ const groupIcon = (label) => {
 // A dropdown row shows the line without its closing full stop.
 const rowDesc = (s) => String(s || "").replace(/\.$/, "");
 
-export default function DevelopersDropdown({ to = "/build", label = "Developer resources", resources = [], position, mobile }) {
+// Is the reader in this chapter? On its landing page or on one of its lessons.
+const inGroup = (pathname, g) => under(pathname, g.to) || (g.children || []).some((c) => !!c.to && under(pathname, c.to));
+
+export default function DevelopersDropdown({ to = "/build", label = "Developer resources", resources = [], position, mobile, onClick }) {
   const { nav = {} } = usePluginData("ia-nav") || {};
-  const groups = nav[norm(to)] || [];
+  const root = norm(to);
+  const groups = nav[root] || [];
+  const pathname = norm(useLocation().pathname);
+  const { open, rootProps, triggerProps } = useNavPanel(root);
 
   if (mobile) {
     return (
-      <li className="menu__list-item">
-        <Link className="menu__link" to={to}>{label}</Link>
-        <ul className="menu__list">
-          {resources.map((r, i) => (
-            <li className="menu__list-item" key={`r${i}`}>
-              <Link className="menu__link" {...linkProps(r)}>{r.label}</Link>
-            </li>
-          ))}
+      <MobileSection id={root} label={label} to={to} onNavigate={onClick}>
+        <div className="ia-mnav__flat">
           {groups.map((g, i) => (
-            <li className="menu__list-item" key={`g${i}`}>
-              <Link className="menu__link" to={g.to}>{g.label}</Link>
-              {g.children && g.children.length > 0 && (
-                <ul className="menu__list">
-                  {g.children.map((c, j) => (
-                    <li className="menu__list-item" key={j}>
-                      <Link className="menu__link" {...linkProps(c)}>{c.label}</Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
+            <React.Fragment key={`g${i}`}>
+              <MobileLink flat to={g.to} here={pathname === g.to} onNavigate={onClick}>{g.label}</MobileLink>
+              {(g.children || []).map((c, j) => (
+                <MobileLink key={j} flat sub {...linkProps(c)} here={!!c.to && under(pathname, c.to)} onNavigate={onClick}>{c.label}</MobileLink>
+              ))}
+            </React.Fragment>
           ))}
-        </ul>
-      </li>
+          <div className="ia-mnav__label">Live tools</div>
+          {resources.map((r, i) => (
+            <MobileLink key={`r${i}`} flat {...linkProps(r)} onNavigate={onClick}>{r.label}</MobileLink>
+          ))}
+        </div>
+      </MobileSection>
     );
   }
 
   return (
-    <div className={clsx("navbar__item", "dropdown", "dropdown--hoverable", "dropdown--nocaret", position === "right" && "dropdown--right")}>
-      <Link className="navbar__link dev-trigger" to={to}>
+    <div
+      className={clsx("navbar__item", "dropdown", "dropdown--nocaret", "ia-tn", open && "dropdown--show", position === "right" && "dropdown--right")}
+      {...rootProps}
+    >
+      <Link className="navbar__link dev-trigger ia-tn__trigger" to={to} {...triggerProps}>
         <span className="dev-trigger__lead" aria-hidden="true">{ICONS.explorer}</span>
         {label}
         <span className="dev-trigger__caret" aria-hidden="true">▾</span>
       </Link>
-      <div className="dropdown__menu dev-panel">
+      <div className="dropdown__menu dev-panel ia-tn__panel">
         {/* col 1: the chapters of the learning path */}
         <div className="dev-col dev-col--path">
           <div className="dev-col__title">{label}</div>
           <ul className="dev-list">
             {groups.map((g, i) => (
               <li key={i}>
-                <Link className="dev-row" to={g.to}>
+                <Link
+                  className={clsx("dev-row", "ia-tn-st", inGroup(pathname, g) && "is-here")}
+                  style={{ "--i": i }}
+                  aria-current={inGroup(pathname, g) ? "true" : undefined}
+                  to={g.to}
+                >
                   <span className="dev-ic" aria-hidden="true">{ICONS[groupIcon(g.label)]}</span>
                   <span className="dev-row__text">
                     {g.label}
@@ -122,7 +126,7 @@ export default function DevelopersDropdown({ to = "/build", label = "Developer r
           <ul className="dev-list">
             {resources.map((r, i) => (
               <li key={i}>
-                <Link className="dev-row" {...linkProps(r)}>
+                <Link className="dev-row ia-tn-st" style={{ "--i": groups.length + i }} {...linkProps(r)}>
                   <span className="dev-ic" aria-hidden="true">{ICONS[r.icon] || ICONS.doc}</span>
                   <span className="dev-row__text">
                     {r.label}

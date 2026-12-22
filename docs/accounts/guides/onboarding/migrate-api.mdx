@@ -22,6 +22,8 @@ Deprecated queries and mutations stay available until 31 December 2026. Onboardi
 To avoid disruption, migrate to the current API before 31 December 2026.
 :::
 
+<span id="whats-changing" className="ia-old-id" />
+
 ## What's changing {#changes}
 
 The current API introduces changes across naming, input structure, data requirements, response types, and registry data handling.
@@ -33,6 +35,8 @@ Review the full comparison on the [account onboarding enhancements](/preview/new
 - Typed response types (`IndividualAccountHolderOnboarding`, `CompanyAccountHolderOnboarding`) instead of the generic `Onboarding` type.
 - New required fields for enhanced risk assessment and compliance.
 - Explicit registry data retrieval with `companyInfoRegistryData` instead of automatic population.
+
+<span id="field-mapping" className="ia-old-id" />
 
 ### Field mapping {#mapping}
 
@@ -53,10 +57,14 @@ You don't need to migrate all at once.
 - In-progress onboardings created with the previous API can continue to be updated and finalized using the previous mutations.
 - You can create new onboardings with the current API while still managing existing onboardings through the previous API.
 
+<span id="migration-steps" className="ia-old-id" />
+
 ## Migration steps {#steps}
 
 Follow these steps to migrate your integration.
 Test thoroughly in Sandbox before switching in Live.
+
+<span id="step-1-update-mutation-names" className="ia-old-id" />
 
 ### Step 1: Update mutation names {#step-1}
 
@@ -81,6 +89,8 @@ Replace each deprecated mutation and query with its current equivalent.
 The four `Public` mutations and the `publicAccountHolderOnboarding` query are reserved for Swan's no-code onboarding (public links). They aren't meant for partner integrations.
 :::
 
+<span id="step-2-update-input-structure" className="ia-old-id" />
+
 ### Step 2: Update input structure {#step-2}
 
 The current API uses a nested input structure instead of flat inputs.
@@ -98,6 +108,8 @@ For **company** onboardings, group fields into three objects:
 
 Refer to the [individual](/accounts/guides/onboarding/individual/create) and [company](/accounts/guides/onboarding/company/create) creation guides for complete mutation examples.
 
+<span id="step-3-handle-new-required-fields" className="ia-old-id" />
+
 ### Step 3: Handle new required fields {#step-3}
 
 The current API collects additional data for risk assessment and compliance.
@@ -107,6 +119,8 @@ Check the field reference resource pages for the complete list of requirements b
 
 - [Individual onboarding fields](/accounts/reference/onboarding/individual-onboarding-fields)
 - [Company onboarding fields](/accounts/reference/onboarding/company-onboarding-fields)
+
+<span id="step-4-update-response-handling" className="ia-old-id" />
 
 ### Step 4: Update response handling {#step-4}
 
@@ -119,6 +133,8 @@ The current API returns typed responses instead of the generic `Onboarding` type
 
 Update your response parsing to handle the new type names and field structure.
 
+<span id="step-5-update-registry-data-handling-french-company-onboardings" className="ia-old-id" />
+
 ### Step 5: Update registry data handling (French company onboardings) {#step-5}
 
 This step applies only if you onboard French companies. If you don't, skip to Step 6.
@@ -128,14 +144,20 @@ Previously, Swan auto-populated empty company fields with data from the French N
 Instead, call the `companyInfoRegistryData` query with the company's `registrationNumber` and `residencyAddressCountry`, then pass the results to the create or update mutation.
 The query doesn't return UBOs or individual legal representatives. Collect them from your user and send them in `company.relatedIndividuals`.
 
+<span id="step-6-test-in-sandbox" className="ia-old-id" />
+
 ### Step 6: Test in Sandbox {#step-6}
 
 Validate your updated integration in Sandbox before going live.
 Refer to the [testing checklist](#testing-checklist) for key scenarios.
 
+<span id="step-7-switch-in-live" className="ia-old-id" />
+
 ### Step 7: Switch in Live {#step-7}
 
 After successful Sandbox testing, deploy your changes to your Live environment.
+
+<span id="in-progress-onboardings" className="ia-old-id" />
 
 ## In-progress onboardings {#in-progress}
 
@@ -146,6 +168,8 @@ The migration doesn't affect in-progress onboardings created with the previous A
 - Once finalized, any future onboardings should use the current API.
 
 Onboardings started with the previous API can still be finalized until 31 December 2026. After that date, the deprecated mutations are removed and you can't update or finalize them. Make sure your integration is fully migrated by then.
+
+<span id="deprecation-timeline" className="ia-old-id" />
 
 ## Deprecation timeline {#timeline}
 

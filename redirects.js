@@ -884,7 +884,7 @@ module.exports = [
   },
   {
     from: "/topics/accounts/closure/guide-close-api",
-    to: "/accounts/guides/closure/close-link/using-the-api#api",
+    to: "/accounts/guides/closure/close-link/using-the-api",
   },
   {
     from: "/topics/accounts/closure/guide-close-limited",

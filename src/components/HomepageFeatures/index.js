@@ -170,7 +170,7 @@ export default function HomepageFeatures() {
             title="Get started"
             url="/get-started"
             icon={ICONS.getStarted}
-            description="Evaluate the partnership, set up your integration, and follow segment-specific recipes."
+            description="Learn how Swan works, evaluate the partnership, try the Sandbox, and go live."
           />
           <ProductsCard index={1} />
           <Feature

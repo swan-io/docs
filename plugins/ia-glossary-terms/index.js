@@ -10,13 +10,8 @@ const path = require("path");
 // Mirrors plugins/ia-rail-meta: read files in loadContent, setGlobalData in
 // contentLoaded. Zero new dependencies.
 const DOCS_DIR = path.join(__dirname, "..", "..", "docs");
-const GLOSSARY = path.join(
-  DOCS_DIR,
-  "get-started",
-  "set-up-swan",
-  "glossary.mdx"
-);
-const GLOSSARY_ROUTE = "/get-started/set-up-swan/glossary";
+const GLOSSARY = path.join(DOCS_DIR, "get-started", "glossary.mdx");
+const GLOSSARY_ROUTE = "/get-started/glossary";
 
 // Ergonomic singular/short aliases authors are likely to type, mapped to the
 // real glossary anchor. Generated entries are duplicated under each alias so

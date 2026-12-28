@@ -504,7 +504,7 @@ li.ia-type-ref > .menu__list-item-collapsible:focus-within::after {
 
 /* ============================================================
    FlowMap — journey/diagram module (```flowmap fenced block)
-   Modes: lanes · pathway · graph(chain|lifecycle|spokes)
+   Modes: lanes · pathway · tracks · grid · graph(map|outline|lifecycle)
    ============================================================ */
 .flowmap { margin: 1.4rem 0; }
 .flowmap__t { font-weight: 600; display: block; }
@@ -585,81 +585,163 @@ a.flowmap-prow__t:hover { color: var(--ifm-color-primary); }
 .flowmap-prow__pages a { color: var(--ia-ink-2); text-decoration: underline; text-decoration-color: var(--ifm-color-emphasis-300); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color 0.15s, text-decoration-color 0.15s; }
 .flowmap-prow__pages a:hover { color: var(--ia-primary); text-decoration-color: currentColor; }
 
-/* --- graph (chain / lifecycle / spokes) --- */
-/* flowmap diagrams sit centered in the content column by design: shrink-to-fit
-   layouts get auto inline margins (fit-content self-clamps to the column width);
-   fluid grids (grid, lanes, tracks) already span the full column. */
-.flowmap--graph { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
-.flowmap-node {
-  display: block; text-decoration: none; color: inherit;
-  border: 1.5px solid var(--ifm-color-primary); background: var(--ifm-color-primary-lightest);
-  border-radius: 12px; padding: 10px 14px; min-width: 110px;
-}
-a.flowmap-node:hover { background: var(--ifm-background-surface-color); text-decoration: none; }
-.flowmap-arrow { color: var(--ifm-color-primary); font-size: 1.25rem; line-height: 1; }
-.flowmap--spokes { align-items: center; width: fit-content; margin-inline: auto; }
-.flowmap-spokegrid {
-  display: grid; grid-template-columns: repeat(2, minmax(120px, 1fr)); gap: 12px; flex: 1; min-width: 240px;
+/* --- graph (map / outline / lifecycle): concept diagrams (src/components/FlowMap/Graph.jsx) ---
+   One set of parts for the three layouts:
+     .flowmap-card   a concept (main: on the backbone, inset: hangs off one, out: another product, final: a final status)
+     .flowmap-step   the words on a backbone link (verb above the wire, count under it)
+     .flowmap-pill   the words on a shared branch
+     .flowmap-wire   a wire, measured from the cards and drawn in an SVG layer behind them
+   Each figure is a size container: in a narrow column the wires go and the
+   diagram reads as an indented list. */
+.flowmap-model {
+  --fm-bg: var(--ifm-background-surface-color, #fff);
+  --fm-wire: color-mix(in srgb, var(--ia-primary) 44%, var(--fm-bg));
+  --fm-edge: color-mix(in srgb, var(--ia-primary) 52%, var(--fm-bg));
+  --fm-tint: color-mix(in srgb, var(--ia-primary) 7%, var(--fm-bg));
+  --fm-final-bg: #fffdf4;
+  --fm-final-line: #cca922;
+  --fm-final-ink: #7a6410;
+  position: relative; margin: 1.4rem 0; container-type: inline-size;
 }
 
-/* --- spine (vertical backbone + branch clusters) --- */
-.flowmap--spine {
-  display: flex; flex-direction: column; gap: 16px; align-items: stretch; position: relative;
-  /* shrink to content and center in the page; wide spines still clamp to full width */
-  width: fit-content; margin-inline: auto;
+/* the card */
+.flowmap-card {
+  position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  min-width: 0; padding: 9px 13px; border: 1px solid var(--ia-line); border-radius: 12px;
+  background: var(--fm-bg); color: var(--ia-ink); text-decoration: none;
+  transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s, opacity 0.25s, background-color 0.18s;
 }
-/* one continuous backbone, threaded behind the nodes (they sit on top and mask it) */
-.flowmap--spine::before {
-  content: ""; position: absolute; left: 86px; top: 26px; bottom: 26px;
-  width: 2px; background: var(--ifm-color-primary-lighter);
+.flowmap-card__t { font-size: 0.94rem; font-weight: 600; line-height: 1.3; color: var(--ia-ink); transition: color 0.18s; }
+.flowmap-card__d { font-size: 0.78rem; line-height: 1.4; color: var(--ia-ink-2); }
+.flowmap-card__rel { font-size: 0.72rem; font-weight: 600; line-height: 1.3; color: var(--ia-primary); }
+.flowmap-card--main { border: 1.5px solid var(--fm-edge); background: var(--fm-tint); }
+.flowmap-card--out { border-style: dashed; border-color: var(--ifm-color-emphasis-400); background: var(--fm-bg); }
+.flowmap-card--out .flowmap-card__t { color: var(--ia-ink-2); font-weight: 500; }
+.flowmap-card--final { border: 1.5px solid var(--fm-final-line); background: var(--fm-final-bg); }
+.flowmap-card--final .flowmap-card__rel { color: var(--fm-final-ink); }
+a.flowmap-card:hover, a.flowmap-card:focus-visible { border-color: var(--ia-primary); box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--ia-primary) 55%, transparent); text-decoration: none; color: var(--ia-ink); transform: translateY(-1px); }
+a.flowmap-card:hover .flowmap-card__t, a.flowmap-card:focus-visible .flowmap-card__t { color: var(--ia-primary); }
+.flowmap-card:focus-visible { outline: 2px solid var(--ia-primary); outline-offset: 2px; }
+
+/* the map */
+.flowmap-map__grid { position: relative; display: grid; }
+.flowmap-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+.flowmap-card--inset { margin-left: 28px; align-self: start; }
+/* What hangs off one card is one stack: rows shared across columns would space
+   the cards unevenly. A card in a stack takes the stack's width. */
+.flowmap-stack { display: flex; flex-direction: column; gap: 10px; align-self: start; min-width: 0; }
+.flowmap-stack > .flowmap-card { align-self: stretch; }
+.flowmap-card--mid { justify-self: center; align-self: start; width: min(100%, 17rem); }
+.flowmap-map--tight .flowmap-card { padding-inline: 10px; }
+.flowmap-map--tight .flowmap-card__t { font-size: 0.9rem; }
+.flowmap-map--tight .flowmap-step { padding: 0 3px; }
+
+/* words on a backbone link: verb above the wire, count under it */
+.flowmap-step { position: relative; z-index: 1; display: grid; grid-template-rows: 1fr 1fr; row-gap: 9px; align-self: center; justify-items: center; padding: 0 7px; text-align: center; text-wrap: balance; transition: opacity 0.25s; }
+.flowmap-step b { align-self: end; font-size: 0.74rem; font-weight: 600; line-height: 1.25; color: var(--ia-primary); }
+.flowmap-step i { align-self: start; font-size: 0.69rem; font-style: normal; line-height: 1.25; color: var(--ia-ink-3); }
+.flowmap-step .flowmap-step__arrow { display: none; }
+
+/* words on a shared branch */
+.flowmap-pill { position: relative; z-index: 1; align-self: start; justify-self: center; margin-top: 9px; padding: 2px 11px; border: 1px solid color-mix(in srgb, var(--ia-primary) 26%, transparent); border-radius: 999px; background: var(--fm-bg); font-size: 0.74rem; font-weight: 600; line-height: 1.5; color: var(--ia-primary); white-space: nowrap; transition: opacity 0.25s, background-color 0.18s, color 0.18s; }
+.flowmap-pill a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ia-primary) 40%, transparent); text-underline-offset: 3px; }
+.flowmap-pill a:hover { text-decoration-color: currentColor; }
+
+/* wires */
+.flowmap-wire path { fill: none; stroke: var(--fm-wire); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.2s, opacity 0.25s; }
+.flowmap-wire .flowmap-wire__hi { stroke: var(--ia-primary); stroke-width: 2; opacity: 0; }
+.flowmap-wire.is-on .flowmap-wire__base, .flowmap-wire.is-on .flowmap-wire__head { stroke: var(--ia-primary); stroke-width: 2; }
+.flowmap-wire__dot { fill: var(--fm-edge); transition: opacity 0.25s; }
+
+/* motion: the diagram draws itself in once (cards, then words, then wires),
+   and a lit link shows its direction. A page the server wrote keeps its cards
+   still and draws the wires only (.is-drawing--wires). */
+@media (prefers-reduced-motion: no-preference) {
+  .flowmap-model.is-drawing:not(.is-drawing--wires) .flowmap-card { animation: flowmap-pop 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--o, 0) * 55ms); }
+  .flowmap-model.is-drawing:not(.is-drawing--wires) :is(.flowmap-step, .flowmap-pill, .flowmap-outline__pages, .flowmap-outline__flow, .flowmap-life__when, .flowmap-life__arc, .flowmap-life__start) { animation: flowmap-fade 0.4s ease-out both; animation-delay: calc(var(--o, 0) * 55ms + 180ms); }
+  .flowmap-model.is-drawing .flowmap-wire__base { stroke-dasharray: 1; stroke-dashoffset: 1; animation: flowmap-draw 0.55s ease-out forwards; animation-delay: calc(var(--i, 0) * 110ms + 260ms); }
+  .flowmap-model.is-drawing .flowmap-wire__head, .flowmap-model.is-drawing .flowmap-wire__dot { opacity: 0; animation: flowmap-show 0.2s ease-out forwards; animation-delay: calc(var(--i, 0) * 110ms + 760ms); }
+  .flowmap-wire.is-on .flowmap-wire__flow { stroke-dasharray: 5 7; animation: flowmap-flow 0.9s linear infinite; opacity: 1; }
 }
-.flowmap-spine__row { display: grid; grid-template-columns: 172px 1fr; align-items: center; }
-.flowmap-spine-node {
-  position: relative; z-index: 1; width: 172px;
-  display: block; text-decoration: none; color: inherit;
-  border: 1.5px solid var(--ifm-color-primary);
-  /* opaque fill (tint over surface) so the backbone line can't bleed through the node */
-  background-color: var(--ifm-background-surface-color);
-  background-image: linear-gradient(var(--ia-primary-soft), var(--ia-primary-soft));
-  border-radius: 12px; padding: 10px 14px;
+@keyframes flowmap-pop { from { opacity: 0; transform: translateY(7px) scale(0.985); } }
+@keyframes flowmap-fade { from { opacity: 0; } }
+@keyframes flowmap-show { to { opacity: 1; } }
+@keyframes flowmap-draw { to { stroke-dashoffset: 0; } }
+@keyframes flowmap-flow { to { stroke-dashoffset: -24; } }
+@media (prefers-reduced-motion: reduce) {
+  .flowmap-card, .flowmap-card__t, .flowmap-step, .flowmap-pill, .flowmap-wire path, .flowmap-outline__pages, .flowmap-outline__flow, .flowmap-life__when, .flowmap-life__arc { transition: none; }
+  a.flowmap-card:hover, a.flowmap-card:focus-visible { transform: none; }
 }
-a.flowmap-spine-node:hover { background: var(--ifm-background-surface-color); text-decoration: none; }
-.flowmap-spine-node--endpoint { background: var(--ifm-background-surface-color); border-style: dashed; }
-.flowmap-spine-node .flowmap__d { font-size: 0.74rem; }
-.flowmap-spine__branches {
-  position: relative; display: flex; flex-wrap: wrap; align-content: center; gap: 8px; padding-left: 28px;
+
+/* trace: the card under the pointer or the focus lights its links, the rest steps back */
+.is-tracing .flowmap-card:not(.is-on), .is-tracing .flowmap-step:not(.is-on), .is-tracing .flowmap-pill:not(.is-on), .is-tracing .flowmap-outline__pages:not(.is-on), .is-tracing .flowmap-outline__flow:not(.is-on), .is-tracing .flowmap-life__when:not(.is-on), .is-tracing .flowmap-life__arc:not(.is-on) { opacity: 0.32; }
+.is-tracing .flowmap-wire:not(.is-on) path, .is-tracing .flowmap-wire:not(.is-on) .flowmap-wire__dot { opacity: 0.22; }
+.is-tracing .flowmap-card.is-on { border-color: var(--ia-primary); }
+.is-tracing .flowmap-card.is-at { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ia-primary) 18%, transparent); }
+.is-tracing .flowmap-pill.is-on { background: var(--ia-primary); border-color: var(--ia-primary); color: #fff; }
+.is-tracing .flowmap-step.is-on b { color: var(--ifm-color-primary-dark); }
+
+/* a narrow column or a phone: the map becomes an indented list, wires off */
+@container (max-width: 34rem) {
+  .flowmap-map__grid { display: flex; flex-direction: column; gap: 8px; }
+  .flowmap-wires { display: none; }
+  .flowmap-map__grid .flowmap-card { margin-left: calc(var(--d, 0) * 18px); }
+  .flowmap-stack { gap: 8px; align-self: stretch; }
+  .flowmap-map__grid > .flowmap-card--mid { width: auto; justify-self: stretch; }
+  .flowmap-map__grid > .flowmap-step { display: flex; align-self: flex-start; align-items: baseline; justify-content: flex-start; gap: 6px; padding: 2px 0 2px calc(var(--d, 0) * 18px + 4px); }
+  .flowmap-step .flowmap-step__arrow { display: inline; color: var(--ia-primary); font-style: normal; font-size: 0.8rem; }
+  .flowmap-map__grid > .flowmap-pill { align-self: flex-start; margin: 2px 0 0 calc(var(--d, 0) * 18px); white-space: normal; }
 }
-/* connector from the node's edge into the branch cluster */
-.flowmap-spine__branches::before {
-  content: ""; position: absolute; left: 0; top: 50%; width: 28px; height: 2px;
-  background: var(--ifm-color-primary-lighter); transform: translateY(-50%);
+
+/* the outline of a concepts hub: the same model top to bottom, with every page */
+.flowmap-outline__grid { position: relative; display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); column-gap: 18px; align-items: center; }
+.flowmap-outline__grid > .flowmap-card { grid-column: 1; }
+.flowmap-outline__flow { grid-column: 1 / -1; position: relative; z-index: 1; display: flex; align-items: baseline; gap: 6px; padding: 9px 0 9px 31px; transition: opacity 0.25s; }
+.flowmap-outline__flow b { font-size: 0.74rem; font-weight: 600; color: var(--ia-primary); }
+.flowmap-outline__flow i { font-size: 0.69rem; font-style: normal; color: var(--ia-ink-3); }
+.flowmap-outline__gap { grid-column: 1 / -1; height: 9px; }
+.flowmap-outline__gap--tall { height: 22px; }
+.flowmap-outline__pages { grid-column: 2; min-width: 0; font-size: 0.86rem; line-height: 1.55; transition: opacity 0.25s; }
+.markdown .flowmap-outline__pages ul { display: flex; flex-wrap: wrap; margin: 0 0 0 -1.1rem; padding: 0; list-style: none; overflow: hidden; }
+.markdown .flowmap-outline__pages li { margin: 0; white-space: nowrap; }
+.flowmap-outline__pages li::before { content: "\00b7"; content: "\00b7" / ""; display: inline-block; width: 1.1rem; color: var(--ifm-color-emphasis-400); text-align: center; }
+.flowmap-outline__pages a { color: var(--ia-ink-2); text-decoration: underline; text-decoration-color: var(--ifm-color-emphasis-300); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color 0.15s, text-decoration-color 0.15s; }
+.flowmap-outline__pages a:hover { color: var(--ia-primary); text-decoration-color: currentColor; }
+/* a hub that gives each page a line lists the pages one per row */
+.markdown .flowmap-outline__pages--said ul { display: grid; gap: 3px; margin: 0; overflow: visible; }
+.markdown .flowmap-outline__pages--said li { white-space: normal; line-height: 1.4; }
+.flowmap-outline__pages--said li::before { content: none; }
+.flowmap-outline__pages--said li span { color: var(--ia-ink-3); font-size: 0.78rem; }
+.flowmap-outline__pages--said li a { font-weight: 500; color: var(--ia-ink); }
+@container (max-width: 34rem) {
+  .flowmap-outline__grid { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .flowmap-outline__pages { grid-column: 1; padding-left: 31px; }
+  .flowmap-outline__pages--inset { padding-left: 59px; }
+  .flowmap-outline__pages:empty { display: none; }
+  .markdown .flowmap-outline__pages li { white-space: normal; }
 }
-/* terminal dot — tucked behind a card when one sits there, a clean bullet when the line ends in a wrap gap */
-.flowmap-spine__branches::after {
-  content: ""; position: absolute; left: 28px; top: 50%; width: 7px; height: 7px;
-  border-radius: 50%; background: var(--ifm-color-primary-lighter); transform: translate(-50%, -50%);
+
+/* the status strip: every transition, with what triggers it */
+.flowmap-life__grid { position: relative; display: grid; }
+.flowmap-life__when { position: relative; z-index: 1; display: grid; grid-template-rows: 1fr 1fr; row-gap: 17px; align-self: center; padding: 0 6px; text-align: center; text-wrap: balance; font-size: 0.69rem; line-height: 1.25; color: var(--ia-ink-2); transition: opacity 0.25s; }
+.flowmap-life__when span:first-child { align-self: end; }
+.flowmap-life__when span:last-child { align-self: start; }
+.flowmap-life__when--one { row-gap: 9px; }
+.flowmap-life__arc { position: relative; z-index: 1; justify-self: center; align-self: start; padding: 1px 9px; border-radius: 999px; background: var(--fm-bg); font-size: 0.69rem; line-height: 1.5; color: var(--ia-ink-2); white-space: nowrap; transition: opacity 0.25s; }
+.flowmap-life__start { position: relative; z-index: 1; align-self: end; justify-self: center; max-width: 11rem; padding: 0 4px 16px; text-align: center; text-wrap: balance; font-size: 0.69rem; line-height: 1.3; color: var(--ia-ink-2); }
+.flowmap-life .flowmap-card__t { font-family: var(--ifm-font-family-monospace); font-size: 0.86rem; }
+/* Kept before the container query: a base rule written after its override wins. */
+.markdown .flowmap-life__list { display: none; margin: 10px 0 0; padding: 0 0 0 1.1rem; font-size: 0.82rem; color: var(--ia-ink-2); }
+@container (max-width: 34rem) {
+  .flowmap-life__grid { display: flex; flex-direction: column; gap: 8px; }
+  .flowmap-life__when, .flowmap-life__arc, .flowmap-life__start { display: none; }
+  .markdown .flowmap-life__list { display: block; }
 }
-.flowmap-spine-branch {
-  display: block; text-decoration: none; color: inherit;
-  border: 1px solid var(--ifm-color-emphasis-200); background: var(--ifm-background-surface-color);
-  border-radius: 8px; padding: 7px 11px;
-}
-.flowmap-spine-branch:hover { border-color: var(--ifm-color-primary); background: var(--ia-primary-soft); text-decoration: none; }
-.flowmap-spine-branch .flowmap__t { font-weight: 500; font-size: 0.85rem; }
-.flowmap-spine-branch .flowmap__d { font-size: 0.72rem; }
 
 @media (max-width: 760px) {
   .flowmap--lanes { grid-template-columns: 1fr; }
   /* stacked layouts go back to full width so cards don't shrink-wrap */
-  .flowmap--spine, .flowmap--spokes, .flowmap--pathway { width: auto; }
-  .flowmap--graph { flex-direction: column; align-items: stretch; }
-  .flowmap-arrow { transform: rotate(90deg); align-self: center; }
-  .flowmap-spokegrid { grid-template-columns: 1fr; }
-  .flowmap--spine::before { display: none; }
-  .flowmap-spine__row { grid-template-columns: 1fr; gap: 8px; }
-  .flowmap-spine-node { width: 100%; }
-  .flowmap-spine__branches { padding-left: 0; }
-  .flowmap-spine__branches::before, .flowmap-spine__branches::after { display: none; }
+  .flowmap--pathway { width: auto; }
 }
 
 /* --- grid (flat lookup set, e.g. resources) --- */

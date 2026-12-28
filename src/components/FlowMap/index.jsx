@@ -1,11 +1,12 @@
 import React from 'react';
 import Link from '@docusaurus/Link';
 import ContentTypeIcon from '../ContentTypeIcon';
+import Graph from './Graph';
 
 /**
  * FlowMap — a single data-driven module for navigation hubs AND concept diagrams.
  * Authored inline as a ```flowmap fenced block (JSON spec), like ```mermaid.
- * Modes: lanes (lifecycle phases) · pathway (ordered sequence) · graph (chain/lifecycle/spokes/spine)
+ * Modes: lanes (lifecycle phases) · pathway (ordered sequence) · graph (map/outline/lifecycle, in ./Graph.jsx)
  *        · tracks (side-by-side audience reading paths) · grid.
  */
 
@@ -141,74 +142,6 @@ function Tracks({ tracks = [] }) {
           </div>
           <Pathway items={track.items} />
         </div>
-      ))}
-    </div>
-  );
-}
-
-// spine — a vertical backbone (lifecycle / hierarchy) whose nodes each carry an
-// optional cluster of "branch" concepts that attach to them. Replaces spokes where
-// the leaves aren't true peers: a parent, an endpoint, or hidden sub-groups.
-function Spine({ nodes = [] }) {
-  return (
-    <div className="flowmap flowmap--spine">
-      {nodes.map((n, i) => {
-        const branches = n.branches || [];
-        const nodeClass = `flowmap-spine-node${n.endpoint ? ' flowmap-spine-node--endpoint' : ''}`;
-        return (
-          <div className="flowmap-spine__row" key={n.id || i}>
-            <Card item={n} className={nodeClass} />
-            {branches.length ? (
-              <div className="flowmap-spine__branches">
-                {branches.map((b, j) => (
-                  <Card key={j} item={b} className="flowmap-spine-branch" />
-                ))}
-              </div>
-            ) : null}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function arrowBetween(a, b, edges) {
-  const e = edges.find(
-    (x) => (x.from === a.id && x.to === b.id) || (x.from === b.id && x.to === a.id),
-  );
-  return e && e.dir === 'both' ? '⇄' : '→';
-}
-
-function Graph({ layout = 'chain', nodes = [], edges = [] }) {
-  if (layout === 'spine') {
-    return <Spine nodes={nodes} />;
-  }
-  if (layout === 'spokes') {
-    const [root, ...rest] = nodes;
-    return (
-      <div className="flowmap flowmap--graph flowmap--spokes">
-        {root ? <Card item={root} className="flowmap-node flowmap-node--root" /> : null}
-        <span className="flowmap-arrow" aria-hidden="true">→</span>
-        <div className="flowmap-spokegrid">
-          {rest.map((n, i) => (
-            <Card key={n.id || i} item={n} className="flowmap-node" />
-          ))}
-        </div>
-      </div>
-    );
-  }
-  // chain / lifecycle: nodes in order with connectors
-  return (
-    <div className="flowmap flowmap--graph flowmap--chain">
-      {nodes.map((n, i) => (
-        <React.Fragment key={n.id || i}>
-          <Card item={n} className="flowmap-node" />
-          {i < nodes.length - 1 ? (
-            <span className="flowmap-arrow" aria-hidden="true">
-              {arrowBetween(n, nodes[i + 1], edges)}
-            </span>
-          ) : null}
-        </React.Fragment>
       ))}
     </div>
   );

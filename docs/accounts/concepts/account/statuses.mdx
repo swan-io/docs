@@ -22,13 +22,14 @@ Every Swan account moves through the following statuses over its lifetime.
     { "id": "opened", "title": "Opened", "desc": "Open and usable." },
     { "id": "suspended", "title": "Suspended", "desc": "Temporarily unusable." },
     { "id": "closing", "title": "Closing", "desc": "Irreversible wind-down." },
-    { "id": "closed", "title": "Closed", "desc": "Final; read-only for 1 year." }
+    { "id": "closed", "title": "Closed", "desc": "Final; read-only for 1 year.", "end": true }
   ],
   "edges": [
-    { "from": "opened", "to": "suspended", "dir": "both" },
-    { "from": "opened", "to": "closing" },
-    { "from": "suspended", "to": "closing" },
-    { "from": "closing", "to": "closed" }
+    { "from": "opened", "to": "suspended", "when": "Swan suspends it for a review", "say": "Opened to Suspended: Swan suspends the account for a review." },
+    { "from": "suspended", "to": "opened", "when": "every reason is resolved", "say": "Suspended to Opened: every suspension reason is resolved." },
+    { "from": "suspended", "to": "closing", "when": "closure begins", "say": "Suspended to Closing: account closure begins." },
+    { "from": "opened", "to": "closing", "when": "closure begins", "say": "Opened to Closing: account closure begins." },
+    { "from": "closing", "to": "closed", "when": "all four conditions are met", "say": "Closing to Closed: all four conditions are met." }
   ]
 }
 ```

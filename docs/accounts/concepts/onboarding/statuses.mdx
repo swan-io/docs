@@ -22,11 +22,16 @@ The lifecycle of an [onboarding](/accounts/concepts/onboarding), from creation t
   "nodes": [
     { "id": "invalid", "title": "Invalid", "desc": "Ongoing: missing or incorrect required info." },
     { "id": "valid", "title": "Valid", "desc": "Ongoing: all required info present." },
-    { "id": "finalized", "title": "Finalized", "desc": "Onboarding complete." }
+    { "id": "finalized", "title": "Finalized", "desc": "Onboarding complete.", "end": true }
+  ],
+  "starts": [
+    { "to": "invalid", "when": "created from the form, or with required information missing" },
+    { "to": "valid", "when": "created with the API, complete" }
   ],
   "edges": [
-    { "from": "invalid", "to": "valid", "dir": "both" },
-    { "from": "valid", "to": "finalized" }
+    { "from": "invalid", "to": "valid", "when": "information is completed or corrected", "say": "Invalid to Valid: missing required information is submitted, or incorrect information is updated." },
+    { "from": "valid", "to": "invalid", "when": "required information is removed, or some is incorrect", "say": "Valid to Invalid: required information is removed, or some information is incorrect." },
+    { "from": "valid", "to": "finalized", "when": "the user finalizes and consents", "say": "Valid to Finalized: the user finalizes the form and gives consent." }
   ]
 }
 ```

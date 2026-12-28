@@ -824,6 +824,17 @@ Uncommitted when written; production build green with no warning, browser-checke
 - **Removed:** the three-type legend on top of the panel, the chip links, their captions (`lineOf`), and the two-column topic list, with their styles.
 - **Pick page and its sources:** `.claude/handoffs/assets/2026-12-22-nav-subpanel/` (not in the repo); the `shots/a1.json` to `a3.json` step files are the browser checks of the built bar.
 
+### Ledes that restate the page rewritten (28 December 2026, DOC-1834, user's pick 1a)
+
+Uncommitted when written; docs-check 0 error and 0 warn, production build green. 52 pages, no anchor, URL, sidebar, or frontmatter change.
+- **Need (user, 28 December):** on `/build`, the lede "repeats obvious information"; brevity is key in v3. Pick 1a over dropping hub ledes (1b) or keeping them (1c): the lede slot stays because it is also each page's `description` and `og:description` (the manifest bans a frontmatter `description`, §3).
+- **Rule from now on:** a lede never walks the nav cards or the headings under it, and never says what the next paragraph says. It carries one thing the title cannot: a definition, a scope, an order, a prerequisite, or the medium (Dashboard or API). Test: delete the lede; if a reader landing from search loses nothing, rewrite it.
+- **Three moves, all 194 ledes read:** promote (the paragraph under the lede becomes the lede and leaves the body: 15 pages, for example `accounts/concepts/index`, `billing`, `closure`, `documents`, `funding`, `onboarding`, `cards/concepts/physical/pin`, `design`, `name-printing`, `users/concepts/index`, `get-started/how-swan-works`, `build/index`, the two onboarding fields resources); trim (the list goes, the fact clause stays: for example the five merchant method concepts, `3ds`, `authorization-and-clearing`, the four resources hubs); fact (the list gives way to a prerequisite or an order taken from the backing concept: for example `cards/guides/physical`, `accounts/guides/funding`, `accounts/guides/documents`, `payments/guides/merchants`). The four guides hubs now say "from the Dashboard or with the API".
+- **Left on purpose:** the chooser ledes (the lede is the page's only sentence and names both paths); statuses ledes (one line by shape, §4); short verb-first sub-hub ledes with no truer fact to give (`ibans`, `billing`, `memberships`, `virtual`, `products`, `design`, `lifecycle` guides hubs); resource leaf pages whose lede names their tables.
+- **Term moves:** a `<Term>` that left a lede moved to the first body mention on `3ds` (consent) and `authorization-and-clearing` (merchants); on `accounts/concepts/onboarding` the lede's first mention is now the cross-link, so it carries no Term (§5).
+- **Also:** `get-started/get-help` lede lost "below" (house style). One filler line removed with its lede on `accounts/concepts/closure` ("A Swan account might need to be closed for several reasons.").
+- **Map and old ledes:** the session scratchpad only (`ledes/apply.py`, `ledes/log.json`); `git diff` is the durable record.
+
 ### Pending verification — DOC-1879
 Product facts the schema cannot answer, awaiting team confirmation:
 1. Usage-metrics "Additional account fee" row — name contradicts its own explanation.

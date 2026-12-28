@@ -362,6 +362,37 @@ function renderElement(node, ctx) {
       blocks: [],
     };
   }
+  // <LearningPath>heading, path</LearningPath> (DOC-1884) -> its children as they are.
+  // <Shortcuts>heading <Shortcut to title>line</Shortcut></Shortcuts> -> the heading, then the rows as a list of links.
+  if (name === "LearningPath") return { inline: [], blocks: transformChildrenAuto(node.children, ctx) };
+  if (name === "Shortcuts") {
+    // Rows on consecutive lines parse as one paragraph of inline elements, so a
+    // child is kept only when it neither is a row nor holds one.
+    const wanted = new Set(["Shortcut"]);
+    const rows = descendantsNamed(node, wanted, new Set(["Shortcuts"]));
+    const rest = (node.children ?? []).filter((c) => !rows.includes(c) && !descendantsNamed(c, wanted).length);
+    const items = rows.map((child) => ({
+      type: "listItem",
+      spread: false,
+      children: [paragraph(renderElement(child, ctx).inline)],
+    }));
+    return {
+      inline: [],
+      blocks: [
+        ...transformChildrenAuto(rest, ctx),
+        ...(items.length ? [{ type: "list", ordered: false, spread: false, children: items }] : []),
+      ],
+    };
+  }
+  if (name === "Shortcut") {
+    const to = stringAttr(node, "to") ?? "";
+    const title = stringAttr(node, "title") ?? to;
+    const r = transformInline(node.children, ctx);
+    return {
+      inline: [link(to, [text(title)]), ...(r.nodes.length ? [text(": "), ...r.nodes] : [])],
+      blocks: [],
+    };
+  }
   // <DataModel /> (DOC-1883) -> the objects of the diagram as a list of links,
   // read from the component's own node list so the two cannot drift.
   if (name === "DataModel") {

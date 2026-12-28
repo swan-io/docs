@@ -98,6 +98,37 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<(InShort|DoAvoid|Do|Avoid|TourStops?|TypeLegend|ProductDoors?)/);
   });
 
+  it("renders the shortcuts band as its heading and a list of links, and the learning path card as its content", () => {
+    const out = render(
+      [
+        "<Shortcuts>",
+        "",
+        "## Tools and lookups {#shortcuts}",
+        "",
+        '<Shortcut to="/build/tools/api-explorer" icon="explorer" title="API Explorer">Run queries in Sandbox</Shortcut>',
+        '<Shortcut to="/build/integration-checklist" icon="checklist" title="Integration checklist" />',
+        "",
+        "</Shortcuts>",
+        "",
+        "<LearningPath>",
+        "",
+        "## Learning path {#in-this-section}",
+        "",
+        "Six chapters.",
+        "",
+        "</LearningPath>",
+      ].join("\n")
+    );
+    expect(out).toContain("## Learning path");
+    expect(out).toContain("## Tools and lookups");
+    expect(out.indexOf("## Tools and lookups")).toBeLessThan(out.indexOf("## Learning path"));
+    expect(out).toContain("Six chapters.");
+    expect(out).toContain("- [API Explorer](/build/tools/api-explorer): Run queries in Sandbox");
+    expect(out.split("[API Explorer](/build/tools/api-explorer)").length).toBe(2);
+    expect(out).toContain("[Integration checklist](/build/integration-checklist)");
+    expect(out).not.toMatch(/<(LearningPath|Shortcuts?)/);
+  });
+
   it("renders the data model diagram as a list of links, and drops an old-id marker", () => {
     const out = render(['<span id="old-heading-id" className="ia-old-id" />', "", "## Heading", "", "<DataModel />"].join("\n"));
     expect(out).toContain("[Account Holder](/accounts/concepts/account-holders) (Accounts)");

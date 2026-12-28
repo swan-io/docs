@@ -38,7 +38,7 @@ Every domain gets the same four-level skeleton. Users is the shape to copy:
 docs/<domain>/
   index.mdx                          # Domain overview (dual-audience entry)
   concepts/
-    index.mdx                        # Concepts hub (spine flowmap of the domain model)
+    index.mdx                        # Concepts hub (outline flowmap of the domain model)
     <concept>/index.mdx              # Concept sub-hub (one per major model)
     <concept>/<facet>.mdx            # Leaf concepts (sign-up, deactivation, ...)
     <concept>/statuses.mdx           # One statuses page per status machine
@@ -167,14 +167,14 @@ Any page with rail metadata needs at least one real h2/h3 (production build thro
 ### Domain overview (`<domain>/index.mdx`) — model: `docs/users/index.mdx`
 1. Frontmatter title = domain name; no H1 in body (or H1 == title).
 2. `<p className="ia-lede">` one-sentence identity of the domain, with `<Term>` on first jargon.
-3. `## Concepts` + a `graph`/`spokes` flowmap of the domain's main concepts — only when every non-root node truly hangs off the root (§9's true-feeder condition; Users qualifies). When some concepts precede or own the root instead, split into two fences under the same heading, each introduced by a line of prose: a `chain` for the lifecycle (creation → root → end-of-life) and a `spokes` of the root's real satellites (precedent: Accounts overview, 12 August 2026). Every concept sub-hub must appear in exactly one of the fences.
+3. `## Concepts` + one `graph`/`map` flowmap of the domain's concepts, introduced by one line of prose (user's pick, 28 December 2026: "a diagram must teach the relationships"; it replaces the `spokes` fence and the `chain` + `spokes` pair of 12 August 2026). The backbone runs across: the concepts that create, own, or end the root, each link with its verb and, where it matters, its count. Every other concept sits under the card it belongs to, with the relation written on it (§9). Every concept sub-hub appears exactly once on the map.
    Between the lede and `## Concepts` sits the shortcuts band (28 December 2026, user's pick): `<Shortcuts>` with `## Statuses and lookups {#lookups}`, one `<Shortcut icon="status">` row per status page of the product, then one `icon="table"` row "Lookup tables" to the Resources hub (§4, "Rendering behaviors"). Why: 18 of the 19 status pages are labelled "Statuses" in the sidebar, nested in their concept, and no overview linked them.
 4. `## Find your path` + a `tracks` flowmap: one track per audience (`Developers`/`dev`, `Operations`/`ops`; label settled 8 December 2026), each item typed `Concept`/`Guide`/`Ref` with a one-line desc.
 
    Tracks are CURATED (settled and enforced 6 August 2026): aim for 5–7 items per track, hard ceiling 7; order as a first-session journey (ALL concepts, then guides, then AT MOST one resource, last — no interleaving; a track with no first-session lookup table has no Ref item, like the Users operators track); select by "needed in the first session" and "highest-traffic tasks"; every item must also be reachable through the section hubs (tracks are a shortcut, never coverage). All four existing domain overviews comply.
 
 ### Concepts hub (`concepts/index.mdx`) — model: `docs/users/concepts/index.mdx`
-H1 "<Domain> concepts" → ia-lede → one section per model cluster, each with its own heading and a flowmap that fits the content (Users: `spine` layout, one node per concept sub-hub with its leaves as `branches`). Never leave a flowmap headingless.
+H1 "<Domain> concepts" → ia-lede → one section per model cluster, each with its own heading and a flowmap that fits the content. A hub that draws the whole model (Accounts, Cards, Users) uses the `graph`/`outline` layout (user's pick, 28 December 2026): one node per backbone concept with the verb to the next one, the concepts it holds as `subs` with their relation, and every page of a concept as a text link in `pages`, with the page's one-line description where the hub had one. Payments, where each method has its own model, uses one `map` per section. Never leave a flowmap headingless.
 
 ### Guides hub and Resources hub — models: `docs/users/guides/index.mdx`, `docs/users/reference/index.mdx`
 H1 → ia-lede → `## In this section` → a `lanes` flowmap, one lane per task/lookup group. These are honest nav cards; don't dress them as a flow. Coverage is CURATED, not mechanical: list what a reader would look up directly; leaves under a sub-hub may be represented by the sub-hub entry (the Users resources hub lists Identity methods + Recommendations, not Expert/PVID/QES individually). Curation still needs a completeness check: every sidebar leaf must be reachable from a hub entry either directly or through its listed sub-hub.
@@ -189,7 +189,7 @@ H1 == title → ia-lede → the concept's own model in prose (this page OWNS the
 A hub that sheds a section to a leaf keeps the h2 and its anchor as a one-paragraph preview that links the leaf (§6). Every Payments hub keeps its "Refer to ..." line under each child H2 (8 October 2026).
 
 ### Statuses page — model: `docs/users/concepts/user/statuses.mdx`
-One Mermaid `flowchart` + one definitions table per status machine; diagram nodes and table rows must agree. Backticked statuses are real GraphQL enum values (verify per §10 schema checks, never against diagrams/prose). Node styling: start grey `#D4D3D5`, final-status subgraph amber `#fffdf4`, canceled red. Access/side-effect caveats go in an admonition after the table. **Deprecated enum values** get one prose line under the table ("The `ConsentStatus` enum also includes `CredentialRefused`, which is deprecated…") — never a table row, never a diagram node.
+One Mermaid `flowchart` + one definitions table per status machine; diagram nodes and table rows must agree. Backticked statuses are real GraphQL enum values (verify per §10 schema checks, never against diagrams/prose). Node styling: start grey `#D4D3D5`, final-status subgraph amber `#fffdf4`, canceled red. A machine drawn as a flowmap strip instead (`graph`/`lifecycle`, §9; `account/statuses` and `onboarding/statuses`) draws every transition its table states, each with its trigger (user's pick, 28 December 2026): a status the object can start in gets a `starts` marker, and the final status carries `end: true`. Access/side-effect caveats go in an admonition after the table. **Deprecated enum values** get one prose line under the table ("The `ConsentStatus` enum also includes `CredentialRefused`, which is deprecated…") — never a table row, never a diagram node.
 
 Page shape (settled 7 August 2026; Accounts complies): H1 → one-line lede → a single `## Statuses {#anchor}` section holding the diagram and table. EXCEPTION (codified 13 August 2026): an auxiliary table or reason-code list tightly coupled to ONE status may be a second h2 on the same page (precedents: `account-holders/verification-statuses.mdx` requirements table, `identifications/statuses.mdx` invalid reason codes). Pages tracking several machines use one named h2 per machine, and any page-level overview flowmap gets its own h2 — never left headingless under the H1. No API sequence diagrams on statuses pages: a flow diagram lives on the page that owns the flow (the concept sub-hub or the flow's leaf concept, e.g. `accounts/concepts/onboarding/index.mdx`, `accounts/concepts/memberships/inviting.mdx`), with a one-line cross-link from the statuses page. Cards' legacy "Status flow"/"Status definitions" split predates this rule and is retrofitted during the Cards pass (DOC-1880).
 
@@ -260,7 +260,7 @@ Do not carry external iframes (Figma and similar) into migrated pages; replace w
 
 ### Floor (per type)
 - **Every page:** `audience`, (almost always) `related`, ≥1 `<Term>` at the first UNLINKED jargon mention (register new ids in the glossary FIRST; if the first mention is already a cross-link, keep the link, no Term). If a page's jargon has no glossary entry, either register the id or make the first mention a cross-link to its owning concept page (`accounts/concepts/closure/communications.mdx` is the precedent, 7 August 2026). Thin operational leaves (export, get-list, Dashboard variants) with no unwrapped jargon legitimately carry zero Terms.
-- **Domain overview:** concepts spokes flowmap + audience tracks flowmap.
+- **Domain overview:** concepts map flowmap + audience tracks flowmap.
 - **Concepts hub:** relationship flowmap of the domain model.
 - **Guide showing a mutation/query:** explorer-badge link above the fence (no API call → no link). The badge's base64 must encode the REAL query shown — the md-mirror decodes it into an example (§11).
 - **Superset badges are kept, never re-encoded** (21 August and 10 December 2026): a badge that encodes the fence plus fragments the fence leaves out (rejections, status-info types) stays, on a page that says "rejections (not shown)". The checker has no superset exemption, so such a badge shows as an `explorer-badge` warn: expected. Re-encode only a badge that is stale: standard Base64 of the fence plus a final newline, percent-encoded, then decode-check it against the fence.
@@ -380,20 +380,27 @@ Pick the layout from the content; never dress a list of sub-page cards as a fake
 
 | Content | Layout |
 |---|---|
-| Sequence of events | `graph` / `chain` (or `lifecycle` for statuses) |
-| Hub + true feeders | `graph` / `spokes` (first node = root) |
-| Domain model with facets | `graph` / `spine` (nodes with `branches`) |
+| How a domain's concepts relate (overview, or a short chain on a hub) | `graph` / `map` |
+| The whole domain model with every page (concepts hub) | `graph` / `outline` |
+| A status machine as a strip | `graph` / `lifecycle` |
 | Flat ordered nav list | `pathway` |
 | Guides/resources nav by group | `lanes` (or `grid`) |
 | Audience-split entry | `tracks` |
 
-Spokes' "true feeders" condition is strict: a node that precedes, creates, or owns the root is not a feeder. When a domain's concepts split between lifecycle and satellites, use a `chain` + `spokes` fence pair under one heading (§4, Accounts overview precedent).
+**The `graph` mode teaches relationships (user, 28 December 2026: the card rows were "not helpful at all"; "visual learning is a big focus for v3").** It lives in `src/components/FlowMap/Graph.jsx` and has three layouts; `chain`, `spokes`, and `spine` no longer exist (an unknown layout renders the error box, and docs-check reports it).
+
+- **`map`:** `cols`, `gap` (px between columns, wide enough for the longest verb), `nodes` (`id`, `title`, `to`, `desc`, `row`, `col`, optional `span`, `rel`, `kind`), and `links`. A link is `flow` (an arrow on the backbone, with `verb` and optional `count`), `rail` (a card hanging under its owner; the relation is the `rel` of the hanging card), or `bus` (one or several cards joined to the cards under them, with an optional `verb` pill and an optional `link` in it). `kind: "main"` marks a backbone card; `kind: "outside"` marks a concept of another product: dashed, no `to`, never linked (the `related` rail is the cross-domain link).
+- **`outline`:** `nodes` top to bottom, each with `title`, `to`, `desc`, optional `next` (`verb`, optional `count`, `say`), `pages` (`title`, `to`, optional `desc`), and `subs` (`rel`, `title`, `to`, `desc`, `pages`).
+- **`lifecycle`:** `nodes` (`id`, `title`, `desc`, optional `end: true`), optional `starts` (`to`, `when`), and `edges` (`from`, `to`, `when`, `say`). A pair of opposite edges draws as two arrows; an edge that skips a status draws as an arc.
+- **Every link, `next`, and edge carries `say`:** one full sentence that states the relation. It is what the `.md` mirror prints and what a narrow column lists under a status strip, so write it as a fact with a source on the page it links (Base rules), never as a label.
+- **Copy on a diagram is docs copy:** a verb, a count, a `rel`, or a `when` states only what the linked page states. A relation the schema alone shows (a field, its plurality) is introspected first (§10).
+- **Behavior:** the cards are server-rendered; the wires are measured and drawn in the browser. A diagram draws itself in once when it enters the screen; pointing at a card, or focusing it with the keyboard, lights its links and dims the rest. `prefers-reduced-motion` turns the motion off. In a column narrower than 34rem the diagram becomes a list with the relations written out, and no wire.
 
 **The path of a landing hub is headed `## Learning path` (user, 28 December 2026), on `/build` and `/get-started`, with the anchor it already had: "Your path" told every reader to take it, and a reader who knows banking APIs or the product does not need to. `## Find your path` on the product overviews stays: there the reader picks a track by audience (§4).** Its fence carries `"variant": "learning"`, which draws a stepper (filled dots, tinted rail): a sequence to follow. `<LearningPath>` wraps the heading and the fence in a quiet card (white, a grey line; user's round 2 pick, 28 December 2026), so the path reads as one block next to the tinted shortcuts band; the lede that introduces the path sits right above the card. The plain pathway (outlined dots, grey rail) stays the look of an `## In this section` list.
 
 **A pathway row that stands for several pages names them (28 December 2026, user's pick 2B, "applies to every docs page using the same module").** A row whose target is a chapter or a sub-hub (a sidebar category with pages under it) carries `pages: [{ title, to }]`: every page under it, with its sidebar label, in sidebar order; a nested sub-hub counts as one entry. `pages` takes the place of `desc`, so the row keeps its height, and the sentence goes only when the page body or the linked hub still states its facts (Base rules). A row that is one page keeps its sentence. Left as one row on purpose: a dual-path chooser (the chooser page names both paths, §4) and a step of a process list (`capital-deposits/process#actions`, `memberships/language#language-cards`). A `tracks` item keeps its one-line `desc` even when it targets a hub: a track is a curated shortcut, never coverage (§4). Check a new or edited pathway with `census.mjs` (`.claude/handoffs/assets/2026-12-28-build-hub-shortcuts/apply/`), which matches every row against the sidebar.
 
-Leaf concept pages need no flowmap; only hubs and the domain overview do. A malformed flowmap spec renders as a page-level error box, not a build failure (§8 checklist). No hub flowmap item points outside its own domain: the `related` rail is the cross-domain link (11 September 2026). Flowmap fences reach the `.md` mirrors as raw JSON; they become a text list after v3 ships (Racene, 8 December 2026; follow-up ticket to open).
+Leaf concept pages need no flowmap; only hubs and the domain overview do. A malformed flowmap spec renders as a page-level error box, not a build failure (§8 checklist). No hub flowmap item points outside its own domain: the `related` rail is the cross-domain link (11 September 2026). A `graph` fence reaches the `.md` mirrors as text since 28 December 2026 (its `say` sentences, then the linked concepts, pages, or statuses; `renderConceptDiagram` in `plugins/md-mirror/mdToMarkdown.mjs`). The other flowmap modes still reach them as raw JSON; they become a text list after v3 ships (Racene, 8 December 2026; follow-up ticket to open).
 
 ## 10. Content Pass surgery catalog (settled 11–12 August 2026)
 
@@ -506,15 +513,16 @@ Linear renumbers a pasted list: match a reply to its question by content, not by
 
 **Site**
 34. The page scrolls sideways at narrow desktop widths because of the right rail (`.ia-rail`; 106px at 1,024px), as before the nav change. Focusing a product item opens its panel, so a keyboard user walks every panel link unless they press Escape (the picked option).
-35. Browser checks: the nine sandboxed Figma embeds still render; the density of the Accounts concepts spine (11 nodes, 41 branches) and of the Accounts overview chain and spokes pair (fallback: trim branches to sub-hub nodes, recorded as a deviation).
+35. Browser checks: the nine sandboxed Figma embeds still render.
 36. The local `~/Documents/api-reference` clone: refresh or retire it (§10).
 37. Leads from the reader pass, part 1 (28 December 2026), each needing a source first: `guides/account-operations/generate-statement/index` says transaction confirmations cover SEPA Credit Transfers only, while `payments/concepts/transactions/statements` also lists International Credit Transfers; `cards/concepts/virtual/single-use-cards` says single-use cards skip 3DS "because of its limited scope", while `payments/concepts/cards/3ds` says because consent is given at creation; `guides/capital-deposits/deposit-capital` says Swan verifies every account holder "before the account is opened", while `concepts/account-holders/verification` says account holders can access their account right after creation.
+38. Ten files hold a raw HTML `<table>` with no `<tbody>` (found 28 December 2026): the browser adds the `<tbody>` itself, so React logs a hydration mismatch (errors 418 and 423) and renders the page again on the client. Seen in headless Chrome on `accounts/concepts/onboarding`, `payments/concepts/merchants/fnci`, and `users/reference/identity-methods/pvid`; not on `membership-permissions`, the one raw table with a `<tbody>`. Fix: wrap the header row in `<thead>` and the others in `<tbody>`, then load each page and read the console. List: `grep -rl '<table' docs --include='*.mdx'`.
 
 ### After v3 ships (Racene, 8 December 2026)
 - Vale stays advisory until then.
 - The nine Figma embeds get replaced (all are sandboxed since 13 August 2026).
 - The Dashboard-operations pass: the six seeded placeholders and the Dashboard equivalents of the read guides. Its inputs (FRONT tickets, Johanna Maria Thies's "P9: Navigate your Dashboard" Notion article, the caveats per page) are in the log, under "Open platform decisions", item 6.
-- Flowmaps become a text list in the `.md` mirrors.
+- The `grid`, `lanes`, `pathway`, and `tracks` flowmaps become a text list in the `.md` mirrors (the `graph` mode is text since 28 December 2026, §9).
 
 ### Previous onboarding API retirement
 No-code creation stopped on 30 September 2026; API creation, updates, and finalization run until 31 December 2026 (DOC-1858). The branch says "previous API" where live says "v1". Confirm the removal shipped before deleting anything (§10). These retire together:

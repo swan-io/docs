@@ -133,6 +133,40 @@ module.exports = {
           },
         };
       }
+      // A page that opens on something else than its lede (DOC-1884: the
+      // shortcuts band of the Developer resources hub sits between the title
+      // and the lede) still takes its lede as its description. Docusaurus
+      // takes the first line of text, which there is the heading of the band.
+      if (
+        result != null &&
+        result.frontMatter != null &&
+        result.frontMatter.description == null
+      ) {
+        const lede = /<p className="ia-lede">([\s\S]*?)<\/p>/.exec(
+          result.content,
+        );
+        const before = lede
+          ? result.content
+              .slice(0, lede.index)
+              .replace(/^(?:# |import |export ).*$/gm, "")
+              .replace(/<[^>]*>/g, "")
+              .trim()
+          : "";
+        if (before) {
+          const description = lede[1]
+            .replace(/<[^>]*>/g, "")
+            .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+            .replace(/`/g, "")
+            .replace(/\s+/g, " ")
+            .trim();
+          if (description) {
+            return {
+              ...result,
+              frontMatter: { ...result.frontMatter, description },
+            };
+          }
+        }
+      }
       return result;
     },
   },

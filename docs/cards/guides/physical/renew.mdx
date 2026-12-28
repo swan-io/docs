@@ -121,9 +121,8 @@ To stop a physical card from renewing automatically, without canceling it, call 
 The card remains active until its expiry date, then expires rather than being renewed and reissued.
 
 :::info Before you stop a renewal
-- The card must be in `ToRenew` status when you call the mutation. If it isn't, Swan returns a `PhysicalCardWrongStatusRejection`.
-- The card stays active until its expiry date. It isn't canceled immediately.
-- This differs from the `cancelPhysicalCard` mutation ([Cancel physical cards](/cards/guides/physical/cancel)), which cancels the card immediately and can't be reversed.
+- If the card isn't in `ToRenew` status when you call the mutation, Swan returns a `PhysicalCardWrongStatusRejection`.
+- Stopping a renewal differs from the `cancelPhysicalCard` mutation ([Cancel physical cards](/cards/guides/physical/cancel)), which cancels the card immediately and can't be reversed.
 - Subscribe to the `Card.Updated` [webhook](/build/events/webhook-events#events-cards) to know when a card enters `ToRenew` status.
 :::
 
@@ -156,7 +155,6 @@ mutation CancelRenewal {
 ### Payload {#cancel-renewal-payload}
 
 The physical card stays in `ToRenew` status (line 7).
-It stays active until its expiry date, then expires instead of being renewed.
 
 ```json {7} showLineNumbers
 {

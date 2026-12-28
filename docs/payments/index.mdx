@@ -27,33 +27,32 @@ related:
 
 ## Concepts {#concepts}
 
-A payment is a request to move money; it creates one or more <Term id="transactions">transactions</Term>, which are what credit and debit accounts.
+A payment is a request to move money; it creates one or more <Term id="transactions">transactions</Term>, which are what credit and debit accounts. Each payment method has its own model, rules, and statuses, and <Term id="merchants">merchants</Term> accept <Term id="payments">payments</Term> on the other side.
 
 ```flowmap
 {
   "mode": "graph",
-  "layout": "chain",
+  "layout": "map",
+  "cols": 3,
+  "gap": 92,
   "nodes": [
-    { "id": "pay", "title": "Payment", "to": "/payments/concepts/payments", "desc": "A request to move money." },
-    { "id": "txn", "title": "Transactions", "to": "/payments/concepts/transactions#transactions", "desc": "The credits and debits it creates." }
-  ]
-}
-```
-
-Each payment method has its own model, rules, and statuses, and <Term id="merchants">merchants</Term> accept <Term id="payments">payments</Term> on the other side.
-
-```flowmap
-{
-  "mode": "graph",
-  "layout": "spokes",
-  "nodes": [
-    { "id": "types", "title": "Payment types", "to": "/payments/concepts/payments#payments-types", "desc": "The payment methods Swan executes." },
-    { "title": "Credit transfers", "to": "/payments/concepts/credit-transfers", "desc": "Push payments across SEPA and the world." },
-    { "title": "Direct debit", "to": "/payments/concepts/direct-debit", "desc": "Pull payments collected by mandate." },
-    { "title": "Card payments", "to": "/payments/concepts/cards", "desc": "Card transactions, authorization, and clearing." },
-    { "title": "Verification of Payee", "to": "/payments/concepts/verification-of-payee", "desc": "Beneficiary verification for SEPA transfers." },
-    { "title": "Merchants", "to": "/payments/concepts/merchants", "desc": "Accept payments online and in person." },
-    { "title": "Open Banking", "to": "/payments/concepts/open-banking", "desc": "Third-party access to accounts and payment initiation under PSD2." }
+    { "id": "pay", "title": "Payment", "to": "/payments/concepts/payments", "desc": "A request to move money.", "row": 1, "col": 1, "kind": "main" },
+    { "id": "txn", "title": "Transactions", "to": "/payments/concepts/transactions#transactions", "desc": "The credits and debits it creates.", "row": 1, "col": 2, "kind": "main" },
+    { "id": "acc", "title": "Accounts", "desc": "Where the money lands or leaves.", "row": 1, "col": 3, "kind": "outside" },
+    { "id": "ct", "title": "Credit transfers", "to": "/payments/concepts/credit-transfers", "desc": "Push payments across SEPA and the world.", "row": 2, "col": 1 },
+    { "id": "dd", "title": "Direct debit", "to": "/payments/concepts/direct-debit", "desc": "Pull payments collected by mandate.", "row": 2, "col": 2 },
+    { "id": "card", "title": "Card payments", "to": "/payments/concepts/cards", "desc": "Card transactions, authorization, and clearing.", "row": 2, "col": 3 },
+    { "id": "vop", "rel": "SEPA: payee checked first by", "title": "Verification of Payee", "to": "/payments/concepts/verification-of-payee", "desc": "Beneficiary verification for SEPA transfers.", "row": 3, "col": 1, "wide": true },
+    { "id": "mer", "rel": "accepted by", "title": "Merchants", "to": "/payments/concepts/merchants", "desc": "Accept payments online and in person.", "row": 3, "col": 2, "span": 2 },
+    { "id": "ob", "rel": "SEPA: third parties can start one through", "title": "Open Banking", "to": "/payments/concepts/open-banking", "desc": "Third-party access to accounts and payment initiation under PSD2.", "row": 4, "col": 1, "wide": true }
+  ],
+  "links": [
+    { "type": "flow", "from": "pay", "to": "txn", "verb": "creates", "count": "one or more", "say": "A payment creates one or more transactions." },
+    { "type": "flow", "from": "txn", "to": "acc", "verb": "credit or debit", "say": "Transactions are what credit and debit accounts." },
+    { "type": "bus", "from": ["pay"], "to": ["ct", "dd", "card"], "verb": "is one of the", "link": { "text": "payment types", "to": "/payments/concepts/payments#payments-types" }, "say": "A payment is one of the payment types Swan executes, such as a credit transfer, a direct debit, or a card payment." },
+    { "type": "rail", "from": "ct", "to": ["vop"], "say": "Verification of Payee checks the beneficiary before a SEPA Credit Transfer is sent." },
+    { "type": "rail", "from": "ct", "to": ["ob"], "say": "With Open Banking, a third-party provider can initiate SEPA Credit Transfers from an account." },
+    { "type": "bus", "from": ["dd", "card"], "to": ["mer"], "say": "Merchants accept payments from their customers by card, by direct debit, or by French check." }
   ]
 }
 ```

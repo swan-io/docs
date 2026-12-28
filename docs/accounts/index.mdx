@@ -29,36 +29,38 @@ related:
 
 ## Concepts {#concepts}
 
-An account starts with onboarding, which creates the verified account holder who owns it:
+An account starts with onboarding, which creates the verified account holder who owns it. The rest hangs off onboarding, the account holder, or the account:
 
 ```flowmap
 {
   "mode": "graph",
-  "layout": "chain",
+  "layout": "map",
+  "cols": 4,
+  "gap": 66,
   "nodes": [
-    { "id": "onb", "title": "Onboarding", "to": "/accounts/concepts/onboarding", "desc": "Creates the account holder." },
-    { "id": "cd", "title": "Capital deposits", "to": "/accounts/concepts/capital-deposits", "desc": "France: deposit share capital first." },
-    { "id": "ah", "title": "Account holders", "to": "/accounts/concepts/account-holders", "desc": "The verified owner." },
-    { "id": "acc", "title": "Account", "to": "/accounts/concepts/account", "desc": "The euro account." },
-    { "id": "clo", "title": "Closure", "to": "/accounts/concepts/closure", "desc": "Account end-of-life." }
-  ]
-}
-```
-
-Everything else hangs off the account:
-
-```flowmap
-{
-  "mode": "graph",
-  "layout": "spokes",
-  "nodes": [
-    { "id": "acc", "title": "Account", "to": "/accounts/concepts/account", "desc": "The euro account." },
-    { "id": "mem", "title": "Memberships", "to": "/accounts/concepts/memberships", "desc": "1 account, N members." },
-    { "id": "iban", "title": "IBANs", "to": "/accounts/concepts/ibans", "desc": "1 main + N virtual." },
-    { "id": "fund", "title": "Funding", "to": "/accounts/concepts/funding", "desc": "Money in." },
-    { "id": "bill", "title": "Billing", "to": "/accounts/concepts/billing", "desc": "Fees and invoices." },
-    { "id": "ma", "title": "Multiple accounts", "to": "/accounts/concepts/multiple-accounts", "desc": "1 holder, N accounts." },
-    { "id": "docs", "title": "Supporting documents", "to": "/accounts/concepts/documents", "desc": "Verify holders and transactions." }
+    { "id": "onb", "title": "Onboarding", "to": "/accounts/concepts/onboarding", "desc": "Creates the account holder.", "row": 1, "col": 1, "kind": "main" },
+    { "id": "ah", "title": "Account holders", "to": "/accounts/concepts/account-holders", "desc": "The verified owner.", "row": 1, "col": 2, "kind": "main" },
+    { "id": "acc", "title": "Account", "to": "/accounts/concepts/account", "desc": "The euro account.", "row": 1, "col": 3, "kind": "main" },
+    { "id": "clo", "title": "Closure", "to": "/accounts/concepts/closure", "desc": "Account end-of-life.", "row": 1, "col": 4, "kind": "main" },
+    { "id": "cd", "rel": "new companies in France start with", "title": "Capital deposits", "to": "/accounts/concepts/capital-deposits", "desc": "France: deposit share capital first.", "row": 2, "col": 1, "wide": true },
+    { "id": "docs", "rel": "sometimes verified with", "title": "Supporting documents", "to": "/accounts/concepts/documents", "desc": "Verify holders and transactions.", "row": 2, "col": 2, "wide": true },
+    { "id": "mem", "rel": "has", "title": "Memberships", "to": "/accounts/concepts/memberships", "desc": "1 account, N members.", "row": 2, "col": 3, "wide": true },
+    { "id": "ma", "rel": "companies can open", "title": "Multiple accounts", "to": "/accounts/concepts/multiple-accounts", "desc": "1 holder, N accounts.", "row": 3, "col": 2, "wide": true },
+    { "id": "iban", "rel": "has", "title": "IBANs", "to": "/accounts/concepts/ibans", "desc": "1 main + N virtual.", "row": 3, "col": 3, "wide": true },
+    { "id": "fund", "rel": "funded through", "title": "Funding", "to": "/accounts/concepts/funding", "desc": "Money in.", "row": 4, "col": 3, "wide": true },
+    { "id": "bill", "rel": "billed through", "title": "Billing", "to": "/accounts/concepts/billing", "desc": "Fees and invoices.", "row": 5, "col": 3, "wide": true }
+  ],
+  "links": [
+    { "type": "flow", "from": "onb", "to": "ah", "verb": "creates", "say": "Onboarding creates the account holder and opens their first account." },
+    { "type": "flow", "from": "ah", "to": "acc", "verb": "own", "count": "one or more", "say": "An account holder owns one or more accounts." },
+    { "type": "flow", "from": "acc", "to": "clo", "verb": "ends with", "say": "An account ends with closure: it moves to Closing, then Closed." },
+    { "type": "rail", "from": "onb", "to": ["cd"], "say": "In France, a new company deposits its share capital before it is legally registered." },
+    { "type": "rail", "from": "ah", "to": ["docs"], "say": "Swan is sometimes required to collect supporting documents to verify account holders and transaction details." },
+    { "type": "rail", "from": "ah", "to": ["ma"], "say": "A company account holder can open more accounts without a new onboarding." },
+    { "type": "rail", "from": "acc", "to": ["mem"], "say": "An account has at least one member: the legal representative." },
+    { "type": "rail", "from": "acc", "to": ["iban"], "say": "An account has one main IBAN and any number of virtual IBANs." },
+    { "type": "rail", "from": "acc", "to": ["fund"], "say": "Funding adds money to an account, by SEPA Direct Debit B2B or credit transfer." },
+    { "type": "rail", "from": "acc", "to": ["bill"], "say": "Swan charges banking fees directly from each account." }
   ]
 }
 ```

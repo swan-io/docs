@@ -25,34 +25,33 @@ related:
 
 ## Concepts {#concepts}
 
-A card starts with a [card product](/cards/concepts/card-products), the blueprint that carries the design, settings, and package. Every issued card begins as a virtual card, the card contract itself:
+A card starts with a [card product](/cards/concepts/card-products), the blueprint that carries the design, settings, and package. Every issued card begins as a virtual card, the card contract itself. [Card formats](/cards/concepts/card-formats) hang off the virtual card:
 
 ```flowmap
 {
   "mode": "graph",
-  "layout": "chain",
+  "layout": "map",
+  "cols": 3,
+  "gap": 92,
   "nodes": [
-    { "id": "prod", "title": "Card products", "to": "/cards/concepts/card-products", "desc": "The card blueprint: design, settings, and package.", "branches": [
-      { "title": "Card design", "to": "/cards/concepts/design", "desc": "standard and custom" },
-      { "title": "Card packages", "to": "/cards/concepts/card-packages", "desc": "tiers and insurance" }
-    ] },
-    { "id": "virtual", "title": "Virtual cards", "to": "/cards/concepts/virtual", "desc": "The card contract every card is built on." }
-  ]
-}
-```
-
-[Card formats](/cards/concepts/card-formats) hang off the virtual card:
-
-```flowmap
-{
-  "mode": "graph",
-  "layout": "spokes",
-  "nodes": [
-    { "id": "virtual", "title": "Virtual cards", "to": "/cards/concepts/virtual", "desc": "The default card, enabled instantly." },
-    { "id": "physical", "title": "Physical cards", "to": "/cards/concepts/physical", "desc": "Plastic, printing, PIN, and delivery." },
-    { "id": "digital", "title": "Digital cards", "to": "/cards/concepts/digital", "desc": "Apple Pay and Google Pay." },
-    { "id": "formats", "title": "Card formats", "to": "/cards/concepts/card-formats", "desc": "The three formats and how cards attach to members." },
-    { "id": "limits", "title": "Spending limits", "to": "/cards/concepts/spending-limits", "desc": "Rolling and calendar periods." }
+    { "id": "prod", "title": "Card products", "to": "/cards/concepts/card-products", "desc": "The card blueprint: design, settings, and package.", "row": 1, "col": 1, "kind": "main" },
+    { "id": "virtual", "title": "Virtual cards", "to": "/cards/concepts/virtual", "desc": "The card contract every card is built on.", "row": 1, "col": 2, "kind": "main" },
+    { "id": "member", "title": "Account member", "desc": "The cardholder.", "row": 1, "col": 3, "kind": "outside" },
+    { "id": "design", "rel": "includes", "title": "Card design", "to": "/cards/concepts/design", "desc": "Standard and custom.", "row": 2, "col": 1 },
+    { "id": "formats", "rel": "is one of three", "title": "Card formats", "to": "/cards/concepts/card-formats", "desc": "The three formats and how cards attach to members.", "row": 2, "col": 2, "wide": true },
+    { "id": "pkg", "rel": "includes", "title": "Card packages", "to": "/cards/concepts/card-packages", "desc": "Tiers and insurance.", "row": 3, "col": 1 },
+    { "id": "physical", "rel": "can be printed as", "title": "Physical cards", "to": "/cards/concepts/physical", "desc": "Plastic, printing, PIN, and delivery.", "row": 3, "col": 2, "wide": true },
+    { "id": "digital", "rel": "can be added to a wallet as", "title": "Digital cards", "to": "/cards/concepts/digital", "desc": "Apple Pay and Google Pay.", "row": 4, "col": 2, "wide": true },
+    { "id": "limits", "rel": "capped by", "title": "Spending limits", "to": "/cards/concepts/spending-limits", "desc": "Rolling and calendar periods.", "row": 5, "col": 2, "wide": true }
+  ],
+  "links": [
+    { "type": "flow", "from": "prod", "to": "virtual", "verb": "defines", "say": "A card product defines the design, settings, and package of the cards you issue." },
+    { "type": "flow", "from": "virtual", "to": "member", "verb": "issued to", "count": "one", "say": "Each card is issued to one account member." },
+    { "type": "rail", "from": "prod", "to": ["design", "pkg"], "say": "A card product includes a card design and a card package." },
+    { "type": "rail", "from": "virtual", "to": ["formats"], "say": "Virtual is one of three card formats, and the first one created." },
+    { "type": "rail", "from": "virtual", "to": ["physical"], "say": "You can order a physical card for each virtual card." },
+    { "type": "rail", "from": "virtual", "to": ["digital"], "say": "A card added to Apple Pay or Google Pay becomes a digital card." },
+    { "type": "rail", "from": "virtual", "to": ["limits"], "say": "Spending limits cap what the cardholder can spend within a period." }
   ]
 }
 ```

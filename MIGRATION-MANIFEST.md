@@ -835,6 +835,19 @@ Uncommitted when written; docs-check 0 error and 0 warn, production build green.
 - **Also:** `get-started/get-help` lede lost "below" (house style). One filler line removed with its lede on `accounts/concepts/closure` ("A Swan account might need to be closed for several reasons.").
 - **Map and old ledes:** the session scratchpad only (`ledes/apply.py`, `ledes/log.json`); `git diff` is the durable record.
 
+### Repeated and empty sentences cut (28 December 2026, DOC-1834, user's picks 1a, 2a, 3a)
+
+Uncommitted when written; docs-check 0 error, production build green. 27 pages, no anchor, URL, sidebar, or frontmatter change. Follows the lede entry before this one (committed as `b9bda67825`).
+- **Method:** a script over all 514 pages (same sentence twice on a page, same sentence on several pages, near-repeats, filler stems), every hit read in its file before it was listed. It cannot see a paraphrased repeat with no marker word.
+- **Cut, the fact stays on the same page:** restatement lines ("This means...", "In other words...") on `brand-communication` and `multiple-accounts-requirements`; a section opener that repeated the page's own list on `restricted-businesses#sensitive`; six "The following table..." announcers (`insurance-and-claims` twice, `usage-metrics`, `levels-processes`, `sign-up`, `go-live/project`); "This page explains" and "Learn how" openers on four guides; the "Fraud attacks grow more complex every day" opener; `documents/index` and `funding/sources` duplicates (the "one pull option" and "(business-to-business)" facts kept in the merged sentence).
+- **Merged:** the Desktop and Mobile branches of `sign-up` step 3 and `login#by-device` no longer repeat the text-message sentence (this settles the Appendix quality note on sign-up step 3 as far as the sources go: the mobile branch never stated a second step).
+- **Export guides (six `using-the-api` pages):** the closing sentence repeated step 2; it is now a pointer to the chooser's next-steps section, which holds the seven-day validity and the sharing warning.
+- **One home, link from the other:** how to select a shipping method (`cards/reference/shipping-and-delivery#shipping-providers`; the concept keeps one line and the link); the `ForbiddenRejection` sentence of the payment amount limit (`merchants/payments#payment-limit`; the three method pages keep their own limit sentence and their link to the request guide); the "vary by country" intro (`identifications/levels-processes#recommendations`; the resource page opens on one line).
+- **Kept after a check (user's pick 1b, same day):** the `webhook-events` info box "Trigger descriptions will be updated with more detail over time". It was cut, then restored word for word: it is on live, and it is the only line saying the trigger descriptions are incomplete. Rule confirmed: nothing leaves unless it lives somewhere more relevant.
+- **Nuance restored:** the one-line opener of `identity-methods/recommendations` ends "if any" (the original said "if possible").
+- **Left on purpose:** `accounts/reference/capital-deposits#documents-list` announcer (it carries "may be required"); the cancel rules repeated on `french-checks#canceling` and `sepa-direct-debit#canceling` (no shared home exists, and creating one is a structural change); the 17 chooser pointers "Review the X concept for the full model" (pick 2a, the chooser shape of §4 stands); the ten "This guide helps partner support teams..." openers (audience and scope); step sentences repeated across the paths of one guide.
+- **Next (pick 3a):** a reader pass for paraphrased repeats over Accounts, Cards, Users, and Get started, as its own session; handoff in `.claude/handoffs/`.
+
 ### Pending verification — DOC-1879
 Product facts the schema cannot answer, awaiting team confirmation:
 1. Usage-metrics "Additional account fee" row — name contradicts its own explanation.

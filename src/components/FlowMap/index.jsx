@@ -77,9 +77,14 @@ function Lanes({ lanes = [] }) {
 
 // A pathway item can carry `next`: [{ title, to }], the pages a stop hands the
 // reader to ("Read next"). Used by the Get started landing page (DOC-1883).
-function Pathway({ items = [] }) {
+// A row that stands for a chapter or a sub-hub carries `pages`: [{ title, to }],
+// every page under it as a link, in sidebar order, in place of `desc` (DOC-1884).
+// `variant: "learning"` on the spec marks a hub's learning path: a sequence to
+// follow, drawn as a stepper (filled dots, tinted rail), so it does not look
+// like the "In this section" lists of pages that use the plain pathway.
+function Pathway({ items = [], variant }) {
   return (
-    <div className="flowmap flowmap--pathway">
+    <div className={`flowmap flowmap--pathway${variant === 'learning' ? ' flowmap--learning' : ''}`}>
       {items.map((it, i) => (
         <div className="flowmap-prow" key={i}>
           <span className="flowmap-prow__dot">{i + 1}</span>
@@ -94,6 +99,15 @@ function Pathway({ items = [] }) {
               <AudienceChips audience={it.audience} />
             </span>
             {it.desc ? <div className="flowmap-prow__d">{it.desc}</div> : null}
+            {it.pages && it.pages.length ? (
+              <div className="flowmap-prow__pages">
+                <ul>
+                  {it.pages.map((p, j) => (
+                    <li key={j}><Link to={p.to}>{p.title}</Link></li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             {it.next && it.next.length ? (
               <div className="flowmap-prow__next">
                 <span className="flowmap-prow__next-k">Read next</span>

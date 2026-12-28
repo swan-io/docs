@@ -13,6 +13,8 @@ import { useRouteMap, resolveRoute, typeChip, failOrWarn } from "@site/src/compo
 //   <DoAvoid><Do/><Avoid/></DoAvoid>   the Recommendations pair
 //   <TourStops><TourStop/></TourStops> the closing hand-off to product pages
 // and the landing tour: <TypeLegend /> and <ProductDoors><ProductDoor/></ProductDoors>.
+// The hub also holds a band of shortcuts and the card of its learning path:
+//   <Shortcuts><Shortcut/></Shortcuts>   <LearningPath> ...heading, path... </LearningPath>
 // Every one has a renderer in plugins/md-mirror/mdToMarkdown.mjs.
 
 const PRODUCTS = { accounts: "Accounts", cards: "Cards", payments: "Payments", users: "Users", "get-started": "Get started", build: "Developer resources" };
@@ -148,4 +150,59 @@ export function ProductDoor({ to, product, children }) {
       </div>
     </div>
   );
+}
+
+const shortcutIcon = (children) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {children}
+  </svg>
+);
+const SHORTCUT_ICONS = {
+  explorer: shortcutIcon(<><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></>),
+  postman: shortcutIcon(<><path d="m22 2-7 20-4-9-9-4z" /><path d="M22 2 11 13" /></>),
+  mcp: shortcutIcon(<><path d="M12 22v-5" /><path d="M9 8V2" /><path d="M15 8V2" /><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z" /></>),
+  events: shortcutIcon(<polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />),
+  errors: shortcutIcon(<><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></>),
+  checklist: shortcutIcon(<><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /><path d="M13 6h8" /><path d="M13 12h8" /><path d="M13 18h8" /></>),
+  page: shortcutIcon(<><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></>),
+};
+
+// A band of shortcuts: the pages a returning reader opens directly, whatever
+// their place in the path. On a hub it sits between the title and the lede, so
+// the lede stays next to the path it introduces. Its first child is a real
+// heading (`## Tools and lookups {#shortcuts}`), so the band has an anchor and
+// a line in the rail; the <Shortcut> rows follow. The outer box is the size
+// container that sets the number of columns.
+export function Shortcuts({ children }) {
+  return (
+    <div className="ia-side-box">
+      <aside className="ia-side">{children}</aside>
+    </div>
+  );
+}
+
+// One row of the band. `icon` is a key of SHORTCUT_ICONS; the children are a
+// short label fragment, with no full stop. An unresolved route fails the
+// production build, like a `related` route does.
+export function Shortcut({ to, title, icon, children }) {
+  const map = useRouteMap();
+  const { pathname } = useLocation();
+  const resolved = resolveRoute(map, String(to).split("#")[0]);
+  if (!resolved) failOrWarn(pathname, "Shortcut to", to, "does not resolve to a page");
+  const label = title || (resolved && resolved.meta && resolved.meta.title) || to;
+  return (
+    <Link to={to} className="ia-side__row">
+      <span className="ia-side__ic" aria-hidden="true">{SHORTCUT_ICONS[icon] || SHORTCUT_ICONS.page}</span>
+      <span className="ia-side__b">
+        <span className="ia-side__t">{label}</span>
+        {children ? <span className="ia-side__d">{children}</span> : null}
+      </span>
+    </Link>
+  );
+}
+
+// The card around the learning path of a landing hub: its heading
+// (`## Learning path`) and its pathway fence (`"variant": "learning"`).
+export function LearningPath({ children }) {
+  return <div className="ia-lp">{children}</div>;
 }

@@ -568,6 +568,22 @@ a.flowmap-prow__t:hover { color: var(--ifm-color-primary); }
 .flowmap-prow__next-k { font-family: var(--ifm-font-family-monospace); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ia-ink-3); margin-right: 0.15rem; }
 .flowmap-prow__next-l { padding: 0.05rem 0.6rem; border: 1px solid var(--ia-line); border-radius: 999px; color: var(--ia-ink-2); background: var(--ia-surface); }
 .flowmap-prow__next-l:hover { border-color: var(--ia-primary); color: var(--ia-primary); text-decoration: none; }
+/* Learning path (DOC-1884): the pathway of a landing hub, `"variant": "learning"`.
+   Filled dots on a tinted rail say "follow these in order"; the plain pathway
+   (outlined dots, grey rail) stays the look of an "In this section" list. */
+.flowmap--learning::before { left: 12px; top: 10px; bottom: 10px; background: linear-gradient(to bottom, color-mix(in srgb, var(--ia-primary) 50%, transparent), color-mix(in srgb, var(--ia-primary) 14%, transparent)); }
+.flowmap--learning .flowmap-prow { padding-left: 44px; }
+.flowmap--learning .flowmap-prow__dot { left: 0; top: -2px; width: 26px; height: 26px; border: 0; background: var(--ia-primary); color: #fff; font-size: 0.76rem; font-weight: 600; box-shadow: 0 0 0 4px var(--ifm-background-surface-color), 0 0 0 5px color-mix(in srgb, var(--ia-primary) 22%, transparent); }
+/* Pages of a pathway row (DOC-1884): a row that stands for a chapter or a sub-hub
+   names every page under it as a link. The dot before each name is drawn by the
+   item itself and the row clips the one that starts a line, so no line begins or
+   ends on a separator when the list wraps. */
+.flowmap-prow__pages { overflow: hidden; margin-top: 2px; font-size: 0.86rem; line-height: 1.55; }
+.markdown .flowmap-prow__pages ul { display: flex; flex-wrap: wrap; margin: 0 0 0 -1.1rem; padding: 0; list-style: none; }
+.markdown .flowmap-prow__pages li { margin: 0; white-space: nowrap; }
+.flowmap-prow__pages li::before { content: "\00b7"; content: "\00b7" / ""; display: inline-block; width: 1.1rem; color: var(--ifm-color-emphasis-400); text-align: center; }
+.flowmap-prow__pages a { color: var(--ia-ink-2); text-decoration: underline; text-decoration-color: var(--ifm-color-emphasis-300); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color 0.15s, text-decoration-color 0.15s; }
+.flowmap-prow__pages a:hover { color: var(--ia-primary); text-decoration-color: currentColor; }
 
 /* --- graph (chain / lifecycle / spokes) --- */
 /* flowmap diagrams sit centered in the content column by design: shrink-to-fit
@@ -1013,6 +1029,38 @@ a.flowmap-spine-node:hover { background: var(--ifm-background-surface-color); te
 .ia-tlegend__c span { color: var(--ia-ink-2); font-size: 0.9rem; line-height: 1.35; }
 
 /* Landing tour: product doors */
+/* Shortcuts band of a hub (DOC-1884): <Shortcuts>. A tinted band between the
+   title and the lede, in the box of "In short", so it reads as a block of the
+   page and the lede stays next to the path it introduces. The outer box is a
+   size container: three columns, two below 40rem of page column, one below
+   26rem, whatever the window width. */
+.ia-side-box { container-type: inline-size; margin: 0 0 1.5rem; }
+.ia-side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0.55rem; border: 1px solid color-mix(in srgb, var(--ia-primary) 28%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--ia-primary) 6%, transparent); }
+.markdown .ia-side > h2, .markdown .ia-side > h3 { grid-column: 1 / -1; margin: 0.3rem 0.5rem 0.45rem; color: var(--ia-primary); font-family: var(--ifm-font-family-monospace); font-size: 0.76rem; font-weight: 500; letter-spacing: 0.06em; line-height: 1.6; text-transform: uppercase; }
+.ia-side__row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; color: var(--ia-ink); font-size: 0.875rem; font-weight: 600; line-height: 1.45; transition: background 0.15s, color 0.15s, box-shadow 0.15s; }
+.ia-side__row, .ia-side__row:hover { text-decoration: none; }
+.ia-side__row:hover { background: var(--ia-surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); color: var(--ia-primary); }
+.ia-side__ic { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; background: var(--ia-surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ia-primary) 16%, transparent); color: var(--ia-primary); transition: background 0.15s, color 0.15s; }
+.ia-side__ic svg { width: 16px; height: 16px; }
+.ia-side__row:hover .ia-side__ic { background: var(--ia-primary); color: #fff; }
+.ia-side__b { display: flex; flex-direction: column; min-width: 0; }
+.ia-side__d { color: var(--ia-ink-2); font-size: 0.75rem; font-weight: 400; line-height: 1.35; }
+@container (max-width: 40rem) {
+  .ia-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 26rem) {
+  .ia-side { grid-template-columns: minmax(0, 1fr); }
+}
+/* Learning path card (DOC-1884): <LearningPath> puts the heading and the path
+   of a landing hub in a quiet card (white, a grey line), so the path reads as
+   one block next to the tinted shortcuts band. */
+.ia-lp { margin: 1.5rem 0; padding: 1.15rem 1.3rem 1.3rem; border: 1px solid var(--ia-line); border-radius: 12px; background: var(--ia-surface); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+.markdown .ia-lp > h2 { margin: 0 0 1rem; }
+.ia-lp .flowmap--pathway { margin: 0; width: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .ia-side__row, .ia-side__ic, .flowmap-prow__pages a { transition: none; }
+}
+
 .ia-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; margin: 0.6rem 0 1.25rem; }
 .ia-door {
   border: 1px solid var(--ia-line); border-radius: 10px; background: var(--ia-surface);

@@ -27,6 +27,9 @@ import {
   TypeLegend,
   ProductDoors,
   ProductDoor,
+  Shortcuts,
+  Shortcut,
+  LearningPath,
 } from '@site/src/components/Lesson';
 import DataModel from '@site/src/components/DataModel';
 
@@ -59,6 +62,9 @@ export default {
   TypeLegend,
   ProductDoors,
   ProductDoor,
+  Shortcuts,
+  Shortcut,
+  LearningPath,
   // DOC-1883: the linked data model diagram of How Swan works
   DataModel,
 };

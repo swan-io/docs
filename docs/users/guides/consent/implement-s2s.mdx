@@ -41,17 +41,13 @@ You can also use various libraries and packages to generate keys that follow the
 
 ## Step 2: Install your public key {#install-public}
 
-Store your public key on your Dashboard to use it for server-to-server consent.
-
 1. Go to **Dashboard** > **Developers** > **Server Consent**.
 1. Enter your public key into the text area.
 1. Optionally, add authorized IP addresses.
 1. Click **Save**.
 
 :::info Installing in Live
-If you're installing a key in your **Live environment**, there's an additional step.
-
-After you save your public key, Swan sends a text message to your [project's legal representative](/users/concepts/consent/server-to-server#s2s-projects) to consent to adding S2S consent, which includes the first and last name of the person installing the key and the key to review.
+In your **Live environment**, after you save your public key, Swan sends a text message to your [project's legal representative](/users/concepts/consent/server-to-server#s2s-projects) to consent to adding S2S consent, which includes the first and last name of the person installing the key and the key to review.
 :::
 
 ![Image of Dashboard server consent install page](../../../images/users/consent/consent-s2s-install-key.png)
@@ -173,8 +169,6 @@ async function signAndExportJwtToken(jwtPrivateKey, composer) {
 
 ### 3.3 Grant S2S consent {#consent-private-grant}
 
-After signing your consent `challenge`, finalize granting S2S consent for your project.
-
 1. Call the [`grantConsentWithServerSignature` mutation](https://api-reference.swan.io/mutations/grant-consent-with-server-signature/).
 1. Add your consent ID and signed consent challenge.
 1. Add a success payload and rejections.
@@ -273,14 +267,13 @@ import ReplacePublicKey from '../../partials/_s2s-replace-key.mdx';
 <ReplacePublicKey />
 
 :::warning One active key at a time
-Swan doesn't support multiple active keys.
 You can't have two public keys installed at the same time: revoke your existing key before installing a new one.
 
-Because keys can't co-exist, expect a brief disruption between revoking your existing key and consenting with the new one.
+Expect a brief disruption between revoking your existing key and consenting with the new one.
 Plan key rotation during a low-activity period to minimize the impact on your users and operations.
 :::
 
-1. Because Swan doesn't support multiple active keys, **pause all operations and consents** that use S2S consent before revoking your existing public key.
+1. **Pause all operations and consents** that use S2S consent before revoking your existing public key.
 1. Go to **Dashboard** > **Developers** > **Server Consent**.
 1. Click **Revoke**.
 1. To install a new public key, **follow the guide** on this page to generate and install your new keys and consent with the new key pair.

@@ -723,6 +723,98 @@ function renderAdmonition(node, ctx) {
   return [blockquote(bq)];
 }
 
+// A concept diagram (a ```flowmap fence in graph mode, DOC-1884) -> what it
+// teaches, as text: one sentence per link, and every concept and page as a
+// link. The other flowmap modes are lists of pages and stay as their JSON
+// (manifest §9).
+function renderConceptDiagram(node) {
+  let spec;
+  try {
+    spec = JSON.parse(node.value);
+  } catch {
+    return null;
+  }
+  if (!spec || spec.mode !== "graph" || !Array.isArray(spec.nodes)) return null;
+  const item = (children) => ({ type: "listItem", spread: false, children });
+  const list = (items) => ({ type: "list", ordered: false, spread: false, children: items });
+  const ref = (n) => (n.to ? link(n.to, [text(n.title)]) : text(n.title));
+  const concept = (n, lead) => [
+    ...(lead ? [text(lead + " ")] : []),
+    ref(n),
+    ...(n.desc ? [text(": " + n.desc)] : []),
+  ];
+
+  if (spec.layout === "map") {
+    const says = (spec.links ?? [])
+      .filter((l) => l.say)
+      .map((l) =>
+        item([
+          paragraph([
+            text(l.say),
+            ...(l.link ? [text(" ("), link(l.link.to, [text(l.link.text)]), text(")")] : []),
+          ]),
+        ])
+      );
+    return [
+      paragraph([text("How these concepts relate:")]),
+      list(says),
+      paragraph([text("The concepts, each with the page that explains it:")]),
+      list(spec.nodes.map((n) => item([paragraph(concept(n))]))),
+    ];
+  }
+
+  if (spec.layout === "outline") {
+    const pages = (n) => {
+      if (!n.pages?.length) return [];
+      const out = [text((n.desc ? " " : ": ") + "Pages: ")];
+      n.pages.forEach((p, i) => {
+        if (i) out.push(text(", "));
+        out.push(link(p.to, [text(p.title)]));
+        if (p.desc) out.push(text(" (" + p.desc + ")"));
+      });
+      out.push(text("."));
+      return out;
+    };
+    const items = [];
+    spec.nodes.forEach((n, k) => {
+      const children = [paragraph([...concept(n), ...pages(n)])];
+      if (n.subs?.length)
+        children.push(list(n.subs.map((s) => item([paragraph([...concept(s, s.rel), ...pages(s)])]))));
+      items.push(item(children));
+      if (n.next?.say && spec.nodes[k + 1]) items.push(item([paragraph([text(n.next.say)])]));
+    });
+    return [list(items)];
+  }
+
+  if (spec.layout === "lifecycle") {
+    const titleOf = (id) => spec.nodes.find((n) => n.id === id)?.title ?? id;
+    const statuses = spec.nodes.map((n) =>
+      item([
+        paragraph([
+          inlineCode(n.title),
+          ...(n.end ? [text(" (final status)")] : []),
+          ...(n.desc ? [text(": " + n.desc)] : []),
+        ]),
+      ])
+    );
+    const moves = [
+      ...(spec.starts ?? []).map((s) =>
+        item([paragraph([text("Starts as "), inlineCode(titleOf(s.to)), text(": " + s.when + ".")])])
+      ),
+      ...(spec.edges ?? []).map((e) =>
+        item([paragraph([text(e.say ?? `${titleOf(e.from)} to ${titleOf(e.to)}: ${e.when}.`)])])
+      ),
+    ];
+    return [
+      paragraph([text("Statuses:")]),
+      list(statuses),
+      paragraph([text("Transitions:")]),
+      list(moves),
+    ];
+  }
+  return null;
+}
+
 function transformBlock(node, ctx) {
   switch (node.type) {
     case "yaml":
@@ -773,6 +865,8 @@ function transformBlock(node, ctx) {
         },
       ];
     case "code":
+      if (node.lang === "flowmap") return renderConceptDiagram(node) ?? [node];
+      return [node];
     case "thematicBreak":
     case "html":
     case "definition":

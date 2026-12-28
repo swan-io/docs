@@ -299,3 +299,88 @@ describe("mockup components", () => {
     expect(out).not.toContain("<ConceptsGrid");
   });
 });
+
+describe("concept diagrams (flowmap fences in graph mode)", () => {
+  const fence = (spec) => "```flowmap\n" + JSON.stringify(spec) + "\n```";
+
+  it("renders a map as one sentence per link, then every concept with its link", () => {
+    const out = render(
+      fence({
+        mode: "graph",
+        layout: "map",
+        cols: 3,
+        nodes: [
+          { id: "pay", title: "Payment", to: "/payments/concepts/payments", desc: "A request to move money.", row: 1, col: 1, kind: "main" },
+          { id: "txn", title: "Transactions", to: "/payments/concepts/transactions", row: 1, col: 2, kind: "main" },
+          { id: "acc", title: "Accounts", desc: "Where the money lands or leaves.", row: 1, col: 3, kind: "outside" },
+          { id: "ct", title: "Credit transfers", to: "/payments/concepts/credit-transfers", row: 2, col: 1 },
+        ],
+        links: [
+          { type: "flow", from: "pay", to: "txn", verb: "creates", count: "one or more", say: "A payment creates one or more transactions." },
+          { type: "bus", from: ["pay"], to: ["ct"], verb: "is one of the", link: { text: "payment types", to: "/payments/concepts/payments#payments-types" }, say: "A payment is one of the payment types." },
+        ],
+      })
+    );
+    expect(out).toContain("- A payment creates one or more transactions.");
+    expect(out).toContain("- A payment is one of the payment types. ([payment types](/payments/concepts/payments#payments-types))");
+    expect(out).toContain("- [Payment](/payments/concepts/payments): A request to move money.");
+    expect(out).toContain("- [Transactions](/payments/concepts/transactions)");
+    expect(out).toContain("- Accounts: Where the money lands or leaves.");
+    expect(out).not.toMatch(/```flowmap|"mode"/);
+  });
+
+  it("renders a hub outline as a nested list: concept, its pages, what hangs off it, then the step to the next", () => {
+    const out = render(
+      fence({
+        mode: "graph",
+        layout: "outline",
+        nodes: [
+          {
+            id: "onb", title: "Onboarding", to: "/accounts/concepts/onboarding", desc: "Creates the account holder.",
+            next: { verb: "creates", say: "Onboarding creates the account holder and opens their first account." },
+            pages: [{ title: "Statuses", to: "/accounts/concepts/onboarding/statuses" }, { title: "Notifications", to: "/accounts/concepts/onboarding/notifications", desc: "Emails Swan sends" }],
+            subs: [{ id: "cd", rel: "new companies in France start with", title: "Capital deposits", to: "/accounts/concepts/capital-deposits" }],
+          },
+          { id: "ah", title: "Account holders", to: "/accounts/concepts/account-holders" },
+        ],
+      })
+    );
+    expect(out).toContain(
+      "- [Onboarding](/accounts/concepts/onboarding): Creates the account holder. Pages: [Statuses](/accounts/concepts/onboarding/statuses), [Notifications](/accounts/concepts/onboarding/notifications) (Emails Swan sends)."
+    );
+    expect(out).toContain("  - new companies in France start with [Capital deposits](/accounts/concepts/capital-deposits)");
+    expect(out).toContain("- Onboarding creates the account holder and opens their first account.");
+    expect(out).toContain("- [Account holders](/accounts/concepts/account-holders)");
+    expect(out).not.toMatch(/```flowmap|"mode"/);
+  });
+
+  it("renders a status strip as its statuses, then every start and transition", () => {
+    const out = render(
+      fence({
+        mode: "graph",
+        layout: "lifecycle",
+        nodes: [
+          { id: "invalid", title: "Invalid", desc: "Ongoing." },
+          { id: "valid", title: "Valid" },
+          { id: "finalized", title: "Finalized", desc: "Onboarding complete.", end: true },
+        ],
+        starts: [{ to: "invalid", when: "created from the form" }],
+        edges: [
+          { from: "invalid", to: "valid", when: "information is completed", say: "Invalid to Valid: the missing information is submitted." },
+          { from: "valid", to: "finalized", when: "the user finalizes" },
+        ],
+      })
+    );
+    expect(out).toContain("- `Invalid`: Ongoing.");
+    expect(out).toContain("- `Finalized` (final status): Onboarding complete.");
+    expect(out).toContain("- Starts as `Invalid`: created from the form.");
+    expect(out).toContain("- Invalid to Valid: the missing information is submitted.");
+    expect(out).toContain("- Valid to Finalized: the user finalizes.");
+  });
+
+  it("leaves the other flowmap modes, and a fence that does not parse, as they are", () => {
+    const pathway = fence({ mode: "pathway", items: [{ title: "Process", to: "/x" }] });
+    expect(render(pathway)).toContain('"mode":"pathway"');
+    expect(render("```flowmap\n{ not json\n```")).toContain("{ not json");
+  });
+});

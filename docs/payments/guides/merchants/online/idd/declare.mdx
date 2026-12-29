@@ -8,7 +8,8 @@ related:
 
 # Declare a payment mandate for Internal Direct Debit
 
-Before accepting <Term id="payments">payments</Term> with [Internal Direct Debit](/payments/concepts/merchants/internal-direct-debit) B2B, you need to declare a <Term id="payment-mandates">payment mandate</Term> to your Swan account; for Standard, a mandate is optional but recommended.
+Before accepting <Term id="payments">payments</Term> with [Internal Direct Debit](/payments/concepts/merchants/internal-direct-debit) B2B, you need to declare a <Term id="payment-mandates">payment mandate</Term> to your Swan account.
+For Standard, a mandate is optional but recommended.
 Each debtor must have their own payment mandate.
 
 [Review the requirements](/payments/concepts/merchants/mandates#idd) for Internal Direct Debit payment mandates if needed.
@@ -25,11 +26,11 @@ Each debtor must have their own payment mandate.
 ## Standard and B2B: Declare the mandate {#declare}
 
 1. Call the `addInternalDirectDebitPaymentMandate` mutation.
-1. Replace `$YOUR_DEBTOR_ACCOUNT_ID` and `$YOUR_PAYMENT_METHOD_ID` with IDs from your project (lines 4, 5).
-1. The scheme comes from the `paymentMethodId` you pass (a Standard or B2B payment method); `name` (line 6) is only a label, such as the [mandate title](/payments/concepts/merchants/mandates#idd-info).
+1. Replace `$YOUR_PAYMENT_METHOD_ID` and `$YOUR_DEBTOR_ACCOUNT_ID` with IDs from your project (lines 4, 5).
+1. The scheme comes from the `paymentMethodId` you pass (a Standard or B2B payment method). The `name` (line 6) is only a label, such as the [mandate title](/payments/concepts/merchants/mandates#idd-info).
 1. Choose `Recurrent` or `OneOff` (line 7).
     - [`OneOff` payment mandates](/payments/concepts/merchants/mandates#idd-oneoff) can only be used once.
-1. Add validations and rejections that are helpful for you, as well as optional information such as a `reference` for your internal use.
+1. Add the validations and rejections that help you, and optional information such as a `reference` for your internal use.
 
 Swan creates the mandate with the status `Enabled`. For Standard, the merchant can use it immediately. For B2B, [add the received mandate](#add-b2b) first so the debtor can <Term id="consent">consent</Term>.
 
@@ -117,7 +118,7 @@ Note the `id` (line 6) for your Internal Direct Debit payment mandate.
 For Internal Direct Debit B2B only, call the `addReceivedInternalDirectDebitB2bMandate` mutation to declare the received payment mandate.
 
 :::tip Prerequisites
-- Only account members with the permission `canInitiatePayments` can declare mandates. 
+- Only account members with the `canInitiatePayments` permission can declare mandates. 
 - Make sure to execute the mutation on the debtor's account.
 :::
 

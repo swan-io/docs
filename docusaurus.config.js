@@ -172,6 +172,8 @@ module.exports = {
   },
   themes: ["@docusaurus/theme-mermaid"],
   scripts: [],
+  // Doc pages feel: the behaviour behind src/css/ia-feel.css (markers, glide, previews).
+  clientModules: [require.resolve("./src/clientModules/docsFeel.js")],
   presets: [
     [
       "@docusaurus/preset-classic",
@@ -190,6 +192,7 @@ module.exports = {
             require.resolve("./src/css/custom.css"),
             require.resolve("./src/css/ia-shell.css"),
             require.resolve("./src/css/ia-topnav.css"),
+            require.resolve("./src/css/ia-feel.css"),
           ],
         },
       },
@@ -201,6 +204,8 @@ module.exports = {
     require.resolve("./plugins/ia-nav"),
     // Homepage data: the date of the newest changelog entry (src/pages/index.js).
     require.resolve("./plugins/ia-home"),
+    // Link previews on doc pages: title and first sentence per route, loaded on demand.
+    require.resolve("./plugins/ia-link-previews"),
     // Layer 2: emit {URL}.md mirrors + add them to sitemap.xml. Listed after the
     // preset's sitemap so sitemap.xml exists when this plugin's postBuild runs.
     require.resolve("./plugins/md-mirror"),

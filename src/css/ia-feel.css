@@ -1,0 +1,170 @@
+/* Doc pages feel (DOC-1834, picked 29 December 2026): twelve small answers to
+   what the reader does, so the docs behave like an app. The rules:
+   - Nothing moves by itself: every move answers a click, a press, a scroll, or
+     the pointer.
+   - One curve (the homepage's --hp-ease) and two timings: --ia-feel-fast for a
+     change of state, --ia-feel-move for a part that travels.
+   - Same layout and content as before. With no script the pages look as they
+     did: every rule that changes a look waits for html[data-ia-feel], which
+     src/clientModules/docsFeel.js sets. That file also sets the positions the
+     markers read (--ia-ink-*, --ia-toc-*, --ia-tab-*, --ia-read).
+   - Motion is inside prefers-reduced-motion: no-preference. Without it the
+     markers still show where the reader is; they do not travel. */
+:root {
+  --ia-feel-ease: cubic-bezier(0.3, 0.7, 0.2, 1);
+  --ia-feel-fast: 0.12s;
+  --ia-feel-move: 0.18s;
+}
+
+/* ---------- 1. A new page settles in; the top bar and the sidebar stay put ---------- */
+@keyframes ia-feel-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-ia-in] { animation: ia-feel-in 0.16s var(--ia-feel-ease) backwards; }
+}
+
+/* ---------- 2. The sidebar marker slides to the current page ----------
+   One block behind the rows stands for the active row's tint and its right
+   border. The row itself goes transparent only once the block is in place. */
+html[data-ia-feel] .theme-doc-sidebar-container nav.menu { position: relative; }
+html[data-ia-feel] .theme-doc-sidebar-container nav.menu > ul { position: relative; z-index: 1; }
+html[data-ia-feel] .theme-doc-sidebar-container nav.menu::before {
+  content: ""; position: absolute; z-index: 0; top: 0; left: var(--ia-ink-x, 0); box-sizing: border-box;
+  width: var(--ia-ink-w, 100%); height: var(--ia-ink-h, 0);
+  border-right: 3px solid var(--ifm-color-primary); background: var(--ifm-menu-color-background-active);
+  opacity: var(--ia-ink-o, 0); transform: translateY(var(--ia-ink-y, 0));
+  pointer-events: none;
+}
+html[data-ia-ink] .theme-doc-sidebar-container a.menu__link[aria-current="page"] { border-right-color: transparent; background: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-ia-feel] .theme-doc-sidebar-container nav.menu::before { transition: transform var(--ia-ink-t, 0s) var(--ia-feel-ease), height var(--ia-ink-t, 0s) var(--ia-feel-ease), opacity 0.1s; }
+}
+
+/* ---------- 3. The row answers on press, before its page has arrived ---------- */
+html[data-ia-feel] .theme-doc-sidebar-container a.menu__link[data-ia-target] { color: var(--ifm-menu-color-active); }
+html[data-ia-going] .theme-doc-sidebar-container a.menu__link[aria-current="page"]:not([data-ia-target]) { color: var(--ifm-menu-color); }
+
+/* ---------- 4. A marker slides along the table of contents ---------- */
+html[data-ia-feel] .theme-doc-toc-desktop .table-of-contents { position: relative; }
+html[data-ia-feel] .theme-doc-toc-desktop .table-of-contents::before {
+  content: ""; position: absolute; top: 4px; bottom: 4px; left: 0; width: 1px;
+  background: color-mix(in srgb, var(--ifm-color-primary) 16%, transparent);
+}
+html[data-ia-feel] .theme-doc-toc-desktop .table-of-contents::after {
+  content: ""; position: absolute; top: 0; left: -0.5px; width: 2px; height: var(--ia-toc-h, 0); border-radius: 2px;
+  background: var(--ifm-color-primary); opacity: var(--ia-toc-o, 0); transform: translateY(var(--ia-toc-y, 0));
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-ia-feel] .theme-doc-toc-desktop .table-of-contents::after { transition: transform var(--ia-toc-t, 0s) var(--ia-feel-ease), height var(--ia-toc-t, 0s) var(--ia-feel-ease), opacity 0.15s; }
+}
+
+/* ---------- 5. Landing on a section: the heading lights up once ---------- */
+@keyframes ia-feel-flash {
+  0%, 25% { background-color: color-mix(in srgb, var(--ifm-color-primary) 13%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--ifm-color-primary) 13%, transparent); }
+  100% { background-color: transparent; box-shadow: 0 0 0 6px transparent; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-ia-flash] { border-radius: 4px; animation: ia-feel-flash 1.1s ease-out; }
+}
+
+/* ---------- 6. The top bar lifts off the page once it is scrolled ----------
+   The blur sits on a pseudo-element: a backdrop filter on the bar itself would
+   trap the phone menu, which is a fixed child of the bar. The homepage keeps
+   its own look. */
+html[data-ia-feel]:not(.plugin-pages) .navbar::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+html[data-ia-feel]:not(.plugin-pages) .navbar { transition: box-shadow 0.2s, background-color 0.2s; }
+html[data-ia-scrolled]:not(.plugin-pages) .navbar {
+  background-color: color-mix(in srgb, var(--ifm-navbar-background-color) 82%, transparent);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06), 0 10px 28px -14px rgba(28, 10, 80, 0.28);
+}
+html[data-ia-scrolled]:not(.plugin-pages) .navbar::before { -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); }
+
+/* ---------- 7. A reading line under the top bar, on doc pages ----------
+   --ia-read is set on the bar at every scroll. The bar's children pin it, so
+   a scroll restyles the bar and its line, not everything inside the bar. */
+html[data-ia-feel] .navbar > * { --ia-read: 0; }
+html[data-ia-feel].docs-doc-page .navbar::after {
+  content: ""; position: absolute; left: 0; bottom: -2px; width: 100%; height: 2px;
+  background: var(--ifm-color-primary); transform: scaleX(var(--ia-read, 0)); transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  /* the browser fills the line from the scroll itself: no script runs while the reader scrolls */
+  html[data-ia-feel].docs-doc-page .navbar::after { transform: scaleX(0); animation: ia-feel-read linear both; animation-timeline: scroll(root block); }
+}
+@keyframes ia-feel-read { to { transform: scaleX(1); } }
+
+/* ---------- 8. Tabs: the line slides to the picked tab, and its panel settles in ---------- */
+html[data-ia-feel] .tabs-container > .tabs { position: relative; }
+html[data-ia-feel] .tabs-container > .tabs::after {
+  content: ""; position: absolute; left: 0; bottom: 0; width: var(--ia-tab-w, 0); height: 2px;
+  background: var(--ifm-color-primary); opacity: var(--ia-tab-o, 0); transform: translateX(var(--ia-tab-x, 0));
+  pointer-events: none;
+}
+html[data-ia-feel] .tabs[data-ia-ink] > .tabs__item--active { border-bottom-color: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-ia-feel] .tabs-container > .tabs::after { transition: transform var(--ia-tab-t, 0s) var(--ia-feel-ease), width var(--ia-tab-t, 0s) var(--ia-feel-ease); }
+  html[data-ia-tabbed] .tabs-container [role="tabpanel"] { animation: ia-feel-in 0.14s var(--ia-feel-ease) backwards; }
+}
+
+/* ---------- 9. Copy that answers ----------
+   The code buttons show at half strength without the pointer, and the copy
+   button says "Copied". A heading's link copies its address and says so. */
+html[data-ia-feel] .theme-code-block [class*="buttonGroup"] button { opacity: 0.5; }
+html[data-ia-feel] .theme-code-block [class*="buttonGroup"] button[class*="copyButtonCopied"] {
+  gap: 6px; padding-right: 9px; padding-left: 9px; border-color: #7bd4a2; opacity: 1;
+}
+html[data-ia-feel] .theme-code-block [class*="buttonGroup"] button[class*="copyButtonCopied"]::after {
+  content: "Copied"; color: #c9f3dc; font: 500 12px/1 var(--ifm-font-family-base);
+}
+.ia-feel-bubble {
+  position: absolute; z-index: calc(var(--ifm-z-index-fixed) + 1); padding: 5px 9px; border-radius: 7px;
+  background: #1c1e21; color: #fff; font: 500 12px/1.2 var(--ifm-font-family-base); white-space: nowrap;
+  transform: translateY(-50%); pointer-events: none; animation: ia-feel-bubble 1.3s var(--ia-feel-ease) both;
+}
+@keyframes ia-feel-bubble {
+  0% { opacity: 0; transform: translate(-4px, -50%); }
+  12%, 80% { opacity: 1; transform: translate(0, -50%); }
+  100% { opacity: 0; transform: translate(0, -50%); }
+}
+
+/* ---------- 10. Press feedback, on one timing ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-ia-feel] :is(.theme-doc-sidebar-menu .menu__link, .tabs__item, .table-of-contents__link, .breadcrumbs__link, .ia-bc-up, .ia-rail__link, .theme-code-block button, .explorer-badge) {
+    transition: background-color var(--ia-feel-fast), color var(--ia-feel-fast), border-color var(--ia-feel-fast), box-shadow var(--ia-feel-fast), opacity var(--ia-feel-fast), scale 0.1s var(--ia-feel-ease);
+  }
+  html[data-ia-feel] :is(.theme-doc-sidebar-menu .menu__link, .tabs__item, .table-of-contents__link, .breadcrumbs__link, .ia-bc-up, .ia-rail__link, .theme-code-block button, .explorer-badge):active { scale: 0.96; }
+}
+html[data-ia-feel] .theme-doc-sidebar-menu .menu__link:active { background-color: color-mix(in srgb, var(--ifm-color-primary) 9%, transparent); }
+
+/* ---------- 11. The row you are reading: a table row is tinted under the pointer ---------- */
+@media (hover: hover) {
+  html[data-ia-feel] .theme-doc-markdown table :not(thead) > tr { transition: background-color var(--ia-feel-fast); }
+  html[data-ia-feel] .theme-doc-markdown table :not(thead) > tr:hover { background-color: color-mix(in srgb, var(--ifm-color-primary) 7%, var(--ifm-background-surface-color)); }
+}
+
+/* ---------- 12. Link previews: where a link goes, before the click ---------- */
+.ia-feel-card {
+  position: absolute; z-index: calc(var(--ifm-z-index-fixed) + 1); display: flex; flex-direction: column; gap: 4px;
+  box-sizing: border-box; width: 320px; max-width: calc(100vw - 24px); padding: 12px 14px;
+  border: 1px solid var(--ifm-color-primary-lightest, #e7dff6); border-radius: 12px; background: var(--ifm-background-surface-color);
+  box-shadow: 0 14px 34px -12px rgba(28, 10, 80, 0.3), 0 2px 6px rgba(0, 0, 0, 0.05);
+  opacity: 0; transform: translateY(4px); pointer-events: none;
+  transition: opacity var(--ia-feel-fast), transform var(--ia-feel-fast) var(--ia-feel-ease);
+}
+.ia-feel-card[data-up] { transform: translateY(calc(-100% - 4px)); }
+.ia-feel-card[data-on] { opacity: 1; transform: none; }
+.ia-feel-card[data-up][data-on] { transform: translateY(-100%); }
+.ia-feel-card__k { color: var(--ifm-color-primary); font: 600 10.5px/1 var(--ifm-font-family-base); letter-spacing: 0.06em; text-transform: uppercase; }
+.ia-feel-card__t { color: var(--ifm-heading-color); font: 600 14.5px/1.3 var(--ifm-font-family-base); }
+.ia-feel-card__d {
+  display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical;
+  color: var(--ifm-color-emphasis-700); font: 400 13px/1.45 var(--ifm-font-family-base);
+}
+.ia-feel-card__d:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ia-feel-bubble { animation: none; transform: translateY(-50%); }
+  .ia-feel-card { transition: none; }
+}

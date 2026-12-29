@@ -10,6 +10,15 @@
   --hp-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
   --hp-shadow-up: 0 10px 24px -8px rgba(98, 64, 181, 0.28), 0 2px 6px rgba(0, 0, 0, 0.05);
   --hp-ease: cubic-bezier(0.3, 0.7, 0.2, 1);
+  /* Motion: one system for the whole page. --m-k is the pace of the entrance
+     (0.5 is quick: the last card is in at 1.2 s; 1 is calm: 2.1 s), --m-gap
+     is one beat between two parts, --m-dur is how long a part takes to
+     arrive. Arrivals use --hp-ease, like the hovers; a light that travels
+     across the screen uses --m-travel. */
+  --m-k: 0.5;
+  --m-dur: 0.45s;
+  --m-gap: calc(0.07s * var(--m-k));
+  --m-travel: cubic-bezier(0.45, 0, 0.25, 1);
 }
 .page *,
 .foot * {
@@ -49,28 +58,16 @@
   padding: 0 64px 36px;
 }
 
-/* Entrance: each part rises in turn. */
+/* Entrance: one cascade in reading order. The hero is the stage and does
+   not move; the title, the lede, the search field, the two pills, the Get
+   started card, its path, the product heading, the four cards, and the dark
+   band arrive one beat apart, all with the same rise and the same curve.
+   Each delay is written on its part, as a number of beats. */
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.985);
+    transform: translateY(14px);
   }
-}
-.hero,
-.body > * {
-  animation: rise 0.42s var(--hp-ease) backwards;
-}
-.hero {
-  animation-delay: 0.04s;
-}
-.body > :nth-child(1) {
-  animation-delay: 0.12s;
-}
-.body > :nth-child(2) {
-  animation-delay: 0.2s;
-}
-.body > :nth-child(3) {
-  animation-delay: 0.28s;
 }
 
 .arrow {
@@ -140,7 +137,7 @@
 /* the title arrives word by word, then a line draws under "build" */
 .word {
   display: inline-block;
-  animation: word 0.75s var(--hp-ease) calc(0.1s + var(--i) * 0.075s) backwards;
+  animation: word var(--m-dur) var(--hp-ease) calc(var(--i) * var(--m-gap)) backwards;
 }
 .underlined {
   position: relative;
@@ -161,21 +158,16 @@
   stroke-width: 5;
   stroke-linecap: round;
   stroke-dasharray: 1;
-  animation: vgDraw 0.7s cubic-bezier(0.6, 0, 0.2, 1) 0.95s backwards;
+  animation: vgDraw 0.5s var(--hp-ease) calc(0.72s * var(--m-k)) backwards;
 }
 .hero > p {
-  animation: fade 0.7s ease 0.6s backwards;
+  animation: rise var(--m-dur) var(--hp-ease) calc(0.42s * var(--m-k)) backwards;
 }
 @keyframes word {
   from {
     opacity: 0;
-    transform: translateY(0.55em);
-    filter: blur(8px);
-  }
-}
-@keyframes fade {
-  from {
-    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
   }
 }
 
@@ -266,6 +258,7 @@
   cursor: text;
   box-shadow: 0 22px 46px -20px rgba(28, 10, 80, 0.7);
   transition: box-shadow 0.2s, scale 0.2s var(--hp-ease);
+  animation: rise var(--m-dur) var(--hp-ease) calc(0.49s * var(--m-k)) backwards;
 }
 .search:hover,
 .search:focus-visible {
@@ -310,8 +303,9 @@
   font-size: 12px;
   color: var(--ifm-color-primary-light);
 }
-/* a light circles the field: one dot moved by transform, inside a wrapper
-   masked down to a 3px border, so it costs nothing while the page is at rest */
+/* a light goes once around the field when its cue comes (.go, set in
+   index.js): one dot moved by transform, inside a wrapper masked down to a
+   3px border. At rest there is no light and nothing to compute. */
 .ring {
   position: absolute;
   inset: -3px;
@@ -341,10 +335,25 @@
     hsl(257 calc(100% * var(--hero-saturation)) 86% / 0.5) 72%,
     transparent
   );
-  animation: orbit 6.5s linear infinite;
+  opacity: 0;
+}
+.ring.go i {
+  animation: orbit 2.4s var(--m-travel) 1, glint 2.4s linear 1;
   will-change: transform;
 }
-/* and a soft glow breathes behind it */
+@keyframes glint {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* and a soft, steady glow behind it */
 .search::after {
   content: "";
   position: absolute;
@@ -352,11 +361,10 @@
   z-index: -1;
   border-radius: inherit;
   box-shadow: 0 0 46px 8px hsl(11 calc(100% * var(--hero-saturation)) 86% / 0.4), 0 0 110px 26px hsl(257 calc(100% * var(--hero-saturation)) 88% / 0.34);
-  animation: breathe 3.8s ease-in-out infinite alternate;
+  opacity: 0.6;
   pointer-events: none;
 }
-.paused .ring i,
-.paused .search::after {
+.paused .ring i {
   animation-play-state: paused;
 }
 /* the four sides of the field, timed by their length */
@@ -375,14 +383,6 @@
   }
   100% {
     transform: translate(0, 0);
-  }
-}
-@keyframes breathe {
-  from {
-    opacity: 0.45;
-  }
-  to {
-    opacity: 1;
   }
 }
 
@@ -410,6 +410,10 @@
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   transition: border-color 0.2s, background 0.2s, transform 0.2s var(--hp-ease), scale 0.2s var(--hp-ease);
+  animation: rise var(--m-dur) var(--hp-ease) calc(0.56s * var(--m-k)) backwards;
+}
+.pill + .pill {
+  animation-delay: calc(0.63s * var(--m-k));
 }
 .pill:hover {
   border-color: rgba(255, 255, 255, 0.45);
@@ -446,7 +450,11 @@
   inset: 0;
   border-radius: 50%;
   background: #cdbdf5;
-  animation: ping 2.2s ease-out infinite;
+  opacity: 0;
+}
+/* the dot pings once when its cue comes */
+.dot.go::after {
+  animation: ping 1.2s ease-out 1;
 }
 @keyframes ping {
   0% {
@@ -514,6 +522,7 @@
   border-radius: 20px;
   background: #fff;
   box-shadow: 0 28px 56px -28px rgba(98, 64, 181, 0.45), var(--hp-shadow);
+  animation: rise var(--m-dur) var(--hp-ease) calc(0.7s * var(--m-k)) backwards;
 }
 .start::before {
   content: "";
@@ -546,7 +555,7 @@
   border-radius: 2px;
   background: color-mix(in srgb, var(--ifm-color-primary) 20%, transparent);
   transform-origin: 0 50%;
-  animation: rail 1s var(--hp-ease) 0.3s backwards;
+  animation: rail var(--m-dur) var(--hp-ease) calc(0.95s * var(--m-k)) backwards;
 }
 /* the rail fills up to the stop under the pointer */
 .path::after {
@@ -562,7 +571,7 @@
   transform-origin: 0 50%;
   transition: transform 0.5s var(--hp-ease);
 }
-/* now and then a light runs along the rail */
+/* a light runs once along the rail when its cue comes (.go, set in index.js) */
 .path li:first-child::before {
   content: "";
   position: absolute;
@@ -573,10 +582,12 @@
   border-radius: 2px;
   background: linear-gradient(90deg, transparent, var(--ifm-color-primary), transparent);
   opacity: 0;
-  animation: pulse 6s ease-in-out 2.2s infinite;
   pointer-events: none;
 }
-.lit li:first-child::before {
+.path.go li:first-child::before {
+  animation: pulse 1.6s var(--m-travel) 1;
+}
+.path.lit li:first-child::before {
   animation: none;
 }
 @keyframes rail {
@@ -589,11 +600,10 @@
     opacity: 0;
     transform: translateX(0);
   }
-  5%,
-  27% {
+  12%,
+  82% {
     opacity: 1;
   }
-  32%,
   100% {
     opacity: 0;
     transform: translateX(calc(100cqw - 100cqw / var(--n) - 120px));
@@ -627,15 +637,24 @@
   line-height: 1;
   box-shadow: 0 0 0 4px #fff;
   transition: transform 0.25s var(--hp-ease), box-shadow 0.25s, background 0.25s, color 0.25s, scale 0.2s var(--hp-ease);
-  animation: dot 0.55s var(--hp-ease) calc(0.4s + var(--i) * 0.17s) backwards;
+  animation: dot 0.45s var(--hp-ease) calc(1s * var(--m-k) + var(--i) * var(--m-gap)) backwards;
 }
 @keyframes dot {
   from {
     opacity: 0;
-    transform: scale(0.3);
+    transform: scale(0.5);
   }
-  60% {
-    transform: scale(1.2);
+}
+/* a stop lights up as the light on the rail goes by (.blip, set in index.js).
+   The arrival stays first in the list: without it, the stop would arrive a
+   second time when the cue ends. */
+.blip .stepDot {
+  animation: dot 0.45s var(--hp-ease) calc(1s * var(--m-k) + var(--i) * var(--m-gap)) backwards, blip 0.5s var(--hp-ease);
+}
+@keyframes blip {
+  40% {
+    transform: scale(1.16);
+    box-shadow: 0 0 0 4px #fff, 0 0 0 9px color-mix(in srgb, var(--ifm-color-primary) 16%, transparent);
   }
 }
 .step:hover .stepDot,
@@ -649,7 +668,7 @@
   line-height: 1.3;
   text-wrap: balance;
   transition: color 0.2s;
-  animation: label 0.5s ease calc(0.5s + var(--i) * 0.17s) backwards;
+  animation: label 0.45s var(--hp-ease) calc(1.05s * var(--m-k) + var(--i) * var(--m-gap)) backwards;
 }
 @keyframes label {
   from {
@@ -674,6 +693,7 @@
 /* ---------- Browse by product ---------- */
 .products h2 {
   margin-bottom: 16px;
+  animation: rise var(--m-dur) var(--hp-ease) calc(1.26s * var(--m-k)) backwards;
 }
 .grid {
   position: relative;
@@ -693,8 +713,8 @@
   box-shadow: var(--hp-shadow);
   color: var(--hp-ink);
   transition: transform 0.3s var(--hp-ease), box-shadow 0.3s, border-color 0.3s, scale 0.2s var(--hp-ease);
-  /* the four cards rise one after the other when the page opens */
-  animation: rise 0.6s var(--hp-ease) calc(0.32s + var(--i) * 0.09s) backwards;
+  /* the four cards rise one beat apart, after the heading */
+  animation: rise var(--m-dur) var(--hp-ease) calc(1.33s * var(--m-k) + var(--i) * var(--m-gap)) backwards;
 }
 .card:hover {
   border-color: #d9cff1;
@@ -944,7 +964,7 @@
     transform: scale(1.14);
   }
 }
-/* a drawing moves while its card is pointed at, or when its turn comes */
+/* a drawing moves while its card is pointed at, or when the wave reaches it (.playing, set in index.js) */
 :is(.card:hover, .playing) .vgBars rect {
   animation: vgBar 0.7s var(--hp-ease) backwards;
 }
@@ -1058,6 +1078,7 @@
   border-radius: 22px;
   background: radial-gradient(760px 340px at 0 0, rgba(98, 64, 181, 0.5), transparent 70%), radial-gradient(520px 260px at 100% 100%, rgba(255, 150, 130, 0.12), transparent 70%), #1d2030;
   color: #e4e7f5;
+  animation: rise var(--m-dur) var(--hp-ease) calc(1.61s * var(--m-k)) backwards;
 }
 .dev .eyebrow {
   color: #b9a6f5;
@@ -1131,8 +1152,9 @@
   opacity: 1;
   transform: none;
 }
-/* each tool icon has its own small move: under the pointer, on focus, and
-   once when the band comes into view (.toolOn, set in index.js) */
+/* each tool icon has its own small move: under the pointer, on focus, when
+   the band comes into view, and when the wave reaches it (.toolOn, set in
+   index.js) */
 .dev :global(.ia-side__ic) {
   overflow: hidden;
   transition: background 0.25s, color 0.25s;
@@ -1227,12 +1249,12 @@
 /* ---------- Parts under the first screen rise in when they are reached ---------- */
 .page .reveal {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(14px);
 }
 .page .revealed {
   opacity: 1;
   transform: none;
-  transition: opacity 0.6s ease var(--rd, 0s), transform 0.75s var(--hp-ease) var(--rd, 0s);
+  transition: opacity var(--m-dur) var(--hp-ease) var(--rd, 0s), transform var(--m-dur) var(--hp-ease) var(--rd, 0s);
 }
 
 /* ---------- Footer ---------- */
@@ -1381,8 +1403,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero,
-  .body > *,
+  .search,
+  .pill,
+  .start,
+  .products h2,
+  .dev,
   .mesh i,
   .dot::after,
   .searchText i::after,
@@ -1407,6 +1432,7 @@
     transition: none !important;
   }
   .ring i {
+    opacity: 1;
     transform: translate(70cqw, 0);
   }
   .card:hover {

@@ -46,7 +46,11 @@ const TITLE_WORDS = ["What", "would", "you", "like", "to"];
 
 const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// What the search field types out, one after the other.
+// One beat of the entrance, in seconds: the same value as --m-gap in
+// index.module.css (0.07 s at the quick pace, --m-k: 0.5).
+const BEAT = 0.035;
+
+// What the search field types out, one word each time its cue comes.
 const SEARCH_WORDS = ["country coverage", "onboarding", "merchant payments", "webhook events", "SEPA Direct Debit"];
 
 const ICONS = {
@@ -181,36 +185,49 @@ function trackPointer(e) {
 
 // The search field is a button: it opens the site's own search window, the
 // one behind the navbar's search button, so there is one search to maintain.
-function SearchField() {
+function SearchField({ hint }) {
   const [typed, setTyped] = useState(null);
   const [keys, setKeys] = useState("⌘ K");
+  const held = useRef(false);
 
   useEffect(() => {
     if (!/Mac|iPhone|iPod|iPad/i.test(navigator.platform)) setKeys("Ctrl K");
   }, []);
 
-  // Type real page names in the field, unless the reader asked for less motion.
+  // Type one real page name in the field, then put the label back. The
+  // page's conductor (useConductor) calls this through `hint` when the cue
+  // comes; it does nothing while a word is being typed or while the pointer
+  // is on the field.
   useEffect(() => {
-    if (lessMotion()) return undefined;
+    if (!hint) return undefined;
     let timer;
     let word = 0;
-    const erase = (n) => {
-      setTyped(SEARCH_WORDS[word].slice(0, n));
-      if (n > 0) {
-        timer = setTimeout(() => erase(n - 1), 24);
-      } else {
-        word = (word + 1) % SEARCH_WORDS.length;
-        timer = setTimeout(() => type(0), 320);
-      }
-    };
-    const type = (n) => {
+    let busy = false;
+    hint.current = () => {
+      if (busy || held.current) return;
+      busy = true;
       const text = SEARCH_WORDS[word];
-      setTyped(text.slice(0, n));
-      timer = n < text.length ? setTimeout(() => type(n + 1), 55) : setTimeout(() => erase(text.length), 1700);
+      word = (word + 1) % SEARCH_WORDS.length;
+      const erase = (n) => {
+        if (n > 0) {
+          setTyped(text.slice(0, n));
+          timer = setTimeout(() => erase(n - 1), 22);
+        } else {
+          setTyped(null);
+          busy = false;
+        }
+      };
+      const type = (n) => {
+        setTyped(text.slice(0, n));
+        timer = n < text.length ? setTimeout(() => type(n + 1), 50) : setTimeout(() => erase(text.length - 1), 1300);
+      };
+      type(1);
     };
-    timer = setTimeout(() => type(0), 2600);
-    return () => clearTimeout(timer);
-  }, []);
+    return () => {
+      clearTimeout(timer);
+      hint.current = null;
+    };
+  }, [hint]);
 
   const open = () => {
     const button = document.querySelector(".DocSearch-Button");
@@ -265,8 +282,15 @@ function SearchField() {
   }, []);
 
   return (
-    <button className={s.search} type="button" onClick={open} aria-label="Search Swan documentation">
-      {/* the light that circles the field */}
+    <button
+      className={s.search}
+      type="button"
+      onClick={open}
+      onPointerEnter={() => (held.current = true)}
+      onPointerLeave={() => (held.current = false)}
+      aria-label="Search Swan documentation"
+    >
+      {/* the light that goes around the field */}
       <span className={s.ring} aria-hidden="true">
         <i />
       </span>
@@ -285,7 +309,7 @@ function SearchField() {
   );
 }
 
-function Hero() {
+function Hero({ hint }) {
   const ref = useRef(null);
   const home = usePluginData("ia-home");
   const release = home && home.latestRelease;
@@ -325,7 +349,7 @@ function Hero() {
         </span>
       </h1>
       <p>Learn how Swan works, set up an integration, or find a guide for a day-to-day task.</p>
-      <SearchField />
+      <SearchField hint={hint} />
       <div className={s.pills}>
         <Link className={s.pill} to="/changelog">
           <i className={s.dot} aria-hidden="true" />
@@ -389,31 +413,11 @@ function GetStarted() {
 
 function Products() {
   const grid = useRef(null);
-  const held = useRef(false);
   const pointer = useRef(null);
   const frame = useRef(0);
-  const [playing, setPlaying] = useState(-1);
 
-  // The four drawings play in turn. They rest while the pointer is on the
-  // cards (the card under it plays), while the cards are out of the window,
-  // and they never start for a reader who asked for less motion.
-  useEffect(() => {
-    const el = grid.current;
-    if (!el || lessMotion()) return undefined;
-    let seen = true;
-    const watcher = "IntersectionObserver" in window ? new IntersectionObserver(([entry]) => (seen = entry.isIntersecting)) : null;
-    if (watcher) watcher.observe(el);
-    const turn = () => {
-      if (!held.current && seen && !document.hidden) setPlaying((n) => (n + 1) % PRODUCTS.length);
-    };
-    const first = setTimeout(turn, 1200);
-    const timer = setInterval(turn, 2600);
-    return () => {
-      clearTimeout(first);
-      clearInterval(timer);
-      if (watcher) watcher.disconnect();
-    };
-  }, []);
+  // The drawings play when the wave reaches them: the page's conductor
+  // (useConductor) sets the class, so this component has no timer.
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   // Tell every card where the pointer is, at most once a frame: the light
@@ -440,17 +444,12 @@ function Products() {
       }
     });
   };
-  const hold = () => {
-    held.current = true;
-    setPlaying(-1);
-  };
-
   return (
     <section className={s.products}>
       <h2>Browse by product</h2>
-      <div className={s.grid} ref={grid} onPointerMove={light} onPointerEnter={hold} onPointerLeave={() => (held.current = false)}>
+      <div className={s.grid} ref={grid} onPointerMove={light}>
         {PRODUCTS.map((product, i) => (
-          <Link className={clsx(s.card, i === playing && s.playing)} style={{ "--i": i, "--pc": product.tone }} to={product.to} key={product.key}>
+          <Link className={s.card} style={{ "--i": i, "--pc": product.tone }} to={product.to} key={product.key}>
             <Drawing name={product.key} />
             <span className={s.cardHead}>
               <b>{product.title}</b>
@@ -464,35 +463,12 @@ function Products() {
   );
 }
 
+// The six icons play one after the other when the band comes into view and
+// when the wave reaches it (useConductor), and each plays under the pointer
+// or the keyboard.
 function DeveloperResources() {
-  const ref = useRef(null);
-
-  // The six icons play one after the other, once, when the band comes into
-  // view. After that each plays under the pointer or the keyboard.
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !("IntersectionObserver" in window) || lessMotion()) return undefined;
-    const timers = [];
-    const watcher = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        watcher.disconnect();
-        el.querySelectorAll(".ia-side__row").forEach((row, i) => {
-          timers.push(setTimeout(() => row.classList.add(s.toolOn), 700 + i * 150));
-          timers.push(setTimeout(() => row.classList.remove(s.toolOn), 1600 + i * 150));
-        });
-      },
-      { threshold: 0.5 },
-    );
-    watcher.observe(el);
-    return () => {
-      watcher.disconnect();
-      timers.forEach(clearTimeout);
-    };
-  }, []);
-
   return (
-    <section className={s.dev} ref={ref} onPointerMove={trackPointer}>
+    <section className={s.dev} onPointerMove={trackPointer}>
       <span className={s.glow} aria-hidden="true" />
       <SectionHead eyebrow="Building with the API?" title="Developer resources" to="/build" />
       <div className={s.tools}>
@@ -521,10 +497,11 @@ function useReveal(ref) {
       el.classList.add(s.reveal);
       items.push(el);
     };
+    // one beat apart, like the entrance
     add(root.querySelector(`.${s.products} h2`), 0);
-    root.querySelectorAll(`.${s.card}`).forEach((el, i) => add(el, i * 0.09));
+    root.querySelectorAll(`.${s.card}`).forEach((el, i) => add(el, (i + 1) * BEAT));
     add(root.querySelector(`.${s.dev}`), 0);
-    root.querySelectorAll(`.${s.dev} .ia-side__row`).forEach((el, i) => add(el, 0.25 + i * 0.05));
+    root.querySelectorAll(`.${s.dev} .ia-side__row`).forEach((el, i) => add(el, (i + 4) * BEAT));
     const watcher = new IntersectionObserver(
       (entries) =>
         entries.forEach((entry) => {
@@ -545,14 +522,157 @@ function useReveal(ref) {
   }, [ref]);
 }
 
+// One conductor for everything that moves by itself, so the page reads as
+// one piece of motion. Once the entrance is over (index.module.css), a wave
+// runs down the page every 9 seconds: the light around the search field and
+// a typed page name, the Changelog dot, the light on the Get started rail,
+// the four drawings left to right, the six tool icons. Then everything
+// rests. Each move plays once, on its cue, by a class set here (.go, .blip,
+// .playing, .toolOn). A part that is out of the window or under the pointer
+// is skipped, a hidden tab skips the whole wave, and nothing starts for a
+// reader who asked for less motion.
+function useConductor(ref, hint) {
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || lessMotion()) return undefined;
+    const timers = new Set();
+    const later = (fn, ms) => {
+      const id = setTimeout(() => {
+        timers.delete(id);
+        fn();
+      }, ms);
+      timers.add(id);
+    };
+    const ring = root.querySelector(`.${s.ring}`);
+    const dot = root.querySelector(`.${s.dot}`);
+    const path = root.querySelector(`.${s.path}`);
+    const steps = [...root.querySelectorAll(`.${s.step}`)];
+    const grid = root.querySelector(`.${s.grid}`);
+    const cards = [...root.querySelectorAll(`.${s.card}`)];
+    const band = root.querySelector(`.${s.dev}`);
+    const rows = band ? [...band.querySelectorAll(".ia-side__row")] : [];
+
+    // play a move once: set its class, take it off when the move is over
+    const once = (el, name, ms) => {
+      if (!el) return;
+      el.classList.remove(name);
+      void el.offsetWidth;
+      el.classList.add(name);
+      later(() => el.classList.remove(name), ms);
+    };
+    const inView = (el) => {
+      if (!el) return false;
+      const box = el.getBoundingClientRect();
+      return box.top < window.innerHeight - 40 && box.bottom > 40;
+    };
+
+    // the parts the pointer is on answer the pointer, so they sit the wave out
+    const over = new Set();
+    const watch = (el, onEnter) => {
+      if (!el) return () => {};
+      const enter = () => {
+        over.add(el);
+        if (onEnter) onEnter();
+      };
+      const leave = () => over.delete(el);
+      el.addEventListener("pointerenter", enter);
+      el.addEventListener("pointerleave", leave);
+      return () => {
+        el.removeEventListener("pointerenter", enter);
+        el.removeEventListener("pointerleave", leave);
+      };
+    };
+    const unwatch = [watch(grid, () => cards.forEach((card) => card.classList.remove(s.playing))), watch(band)];
+
+    let toolsAt = 0;
+    const cue = {
+      search: () => {
+        if (!inView(ring)) return;
+        once(ring, s.go, 2400);
+        if (hint.current) hint.current();
+      },
+      news: () => {
+        if (inView(dot)) once(dot, s.go, 1300);
+      },
+      path: () => {
+        if (!path || path.classList.contains(s.lit) || !inView(path)) return;
+        once(path, s.go, 1700);
+        steps.forEach((step, i) =>
+          later(() => {
+            if (!path.classList.contains(s.lit)) once(step, s.blip, 520);
+          }, 120 + i * 300),
+        );
+      },
+      cards: () => {
+        if (over.has(grid) || !inView(grid)) return;
+        cards.forEach((card, i) =>
+          later(() => {
+            if (over.has(grid)) return;
+            card.classList.add(s.playing);
+            later(() => card.classList.remove(s.playing), 1150);
+          }, i * 550),
+        );
+      },
+      tools: () => {
+        if (over.has(band) || !inView(band) || Date.now() - toolsAt < 4000) return;
+        toolsAt = Date.now();
+        rows.forEach((row, i) => later(() => once(row, s.toolOn, 900), i * 150));
+      },
+    };
+
+    const wave = () => {
+      if (document.hidden) return;
+      cue.search();
+      later(cue.news, 1200);
+      later(cue.path, 1600);
+      later(cue.cards, 3000);
+      later(cue.tools, 5200);
+    };
+    // the first wave starts when the entrance is over (the last card is in at 1.2 s)
+    let loop;
+    later(() => {
+      wave();
+      loop = setInterval(wave, 9000);
+    }, 1600);
+
+    // the tool icons also play once when the band comes into view
+    let watcher;
+    if (band && "IntersectionObserver" in window) {
+      watcher = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          watcher.disconnect();
+          later(cue.tools, 700);
+        },
+        { threshold: 0.5 },
+      );
+      watcher.observe(band);
+    }
+
+    return () => {
+      timers.forEach(clearTimeout);
+      clearInterval(loop);
+      if (watcher) watcher.disconnect();
+      unwatch.forEach((stop) => stop());
+      [ring, dot, path].forEach((el) => el && el.classList.remove(s.go));
+      steps.forEach((el) => el.classList.remove(s.blip));
+      cards.forEach((el) => el.classList.remove(s.playing));
+      rows.forEach((el) => el.classList.remove(s.toolOn));
+    };
+  }, [ref, hint]);
+}
+
 export default function Home() {
+  const page = useRef(null);
   const body = useRef(null);
+  const hint = useRef(null);
   useReveal(body);
+  useConductor(page, hint);
 
   return (
     <Layout description="Discover the features that power Swan. Unlock your integration's full potential with Swan's comprehensive documentation.">
-      <main className={s.page}>
-        <Hero />
+      <main className={s.page} ref={page}>
+        <Hero hint={hint} />
         <div className={s.body} ref={body}>
           <GetStarted />
           <Products />

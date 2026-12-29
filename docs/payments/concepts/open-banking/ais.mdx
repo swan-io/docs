@@ -59,7 +59,7 @@ participant Swan
 
 - The [Swan user](/users/concepts/user) must authenticate and grant explicit consent.
 - The user must have an active [account membership](/accounts/concepts/memberships) with the `canViewAccount` permission.
-- Consent must be valid, meaning it has not expired or been revoked.
+- Consent must be valid, meaning it hasn't expired or been revoked.
 - The connection must be active, meaning <Term id="salt-edge">Salt Edge</Term>'s daily refresh is working.
 
 ## Transaction history {#transaction-history}
@@ -73,7 +73,7 @@ participant Swan
 By default, Swan returns all accounts the user has access to.
 
 :::note Consent covers all accounts
-The consent flow requires users to give access to all accounts at once. Users cannot choose specific accounts to include.
+The consent flow requires users to give access to all accounts at once. Users can't choose specific accounts to include.
 :::
 
 ## No accounts visible after authentication {#troubleshooting-no-accounts}
@@ -107,8 +107,8 @@ This table maps Swan's internal transaction fields to the external fields expose
 | `amount.value` | `amount` | Negative string for debit, positive for credit. |
 | `amount.currency` | `currency` | Currency code, such as `EUR` or `USD`. |
 | `statusInfo.bookingDate` | `booking_date` | Optional. Date in `YYYY-MM-DD` format. |
-| `statusInfo.status` | `status` | Only `Booked` and `Pending` transactions are exposed. `Rejected` transactions are not served through AIS. |
-| `statusInfo.valueDate` when `Booked`, otherwise `updatedAt` | `value_date` | Date in `YYYY-MM-DD` format. When the transaction is not booked, this refers to the `updatedAt` date. |
+| `statusInfo.status` | `status` | Only `Booked` and `Pending` transactions are exposed. `Rejected` transactions aren't served through AIS. |
+| `statusInfo.valueDate` when `Booked`, otherwise `updatedAt` | `value_date` | Date in `YYYY-MM-DD` format. When the transaction isn't booked, this refers to the `updatedAt` date. |
 | `label` | `remittance_information.unstructured` | Transaction label or description. Swan defaults to something like `Transfer to/from X` if the input was empty when initiating a SEPA Credit Transfer. |
 | `reference` | `remittance_information.structured` | Structured payment reference. |
 | `originTransactionId` | `extra.additional_information` | ID of the origin transaction linked to this transaction, not the Payment ID. Accounting tools, such as DATEV in Germany, use it to link a fee transaction back to the transaction that generated it. |
@@ -119,12 +119,12 @@ This table maps Swan's internal transaction fields to the external fields expose
 | `debtor.IBAN` | `debtor_details.account.iban` | Optional. Always served when the transaction is a SEPA Credit Transfer or the user is on the debit side. |
 | `debtor.currency` | `debtor_details.account.currency` | Optional. Only served when the user is on the debit side. |
 
-:::note Why rejected transactions are not served
+:::note Why rejected transactions aren't served
 Rejected transactions were never actually debited or credited.
 They represent failed payment attempts rather than completed financial movements, so they are excluded from AIS data.
 :::
 
-:::caution Reconciliation: do not use `value_date` for pending transactions
+:::caution Reconciliation: don't use `value_date` for pending transactions
 For pending transactions, `value_date` maps to `updatedAt`, which changes every time the transaction is updated.
 
 Instead:

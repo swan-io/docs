@@ -27,14 +27,14 @@ To set or lower a card's limit, [update the card](/cards/guides/lifecycle/update
 ## Rolling vs. calendar periods {#limits-periods}
 
 Rolling periods track the total spent over a moving window of time, such as the last 24 hours, 7 days, or 30 days.
-Rolling is the default period type and is best suited for continuous fraud protection or when spending patterns don't follow a fixed schedule.
+Rolling is the default period type and is best suited for continuous fraud protection or for spending patterns that don't follow a fixed schedule.
 
-Calendar periods reset at a fixed date and time, such as the 1st of every month or every Monday at a specific hour.
-Calendar periods are best suited for budgeting cycles, expense management, or when spending needs to align with payroll or billing schedules.
+Calendar periods reset at a fixed date and time, such as the first day of every month or every Monday at a specific hour.
+Calendar periods are best suited for budgeting cycles, expense management, or spending that needs to align with payroll or billing schedules.
 
 :::info Non-existent dates
 If a calendar period's reset date doesn't exist in a given month, the limit resets on the closest available day in the same month.
-For example, if you set a monthly limit to reset on the 31st, in February the limit resets on the 28th (since February doesn't have a 31st).
+For example, if you set a monthly limit to reset on day 31, it resets on the last day of February.
 :::
 
 :::info Switching between rolling and calendar periods
@@ -45,15 +45,17 @@ Swan applies the new time frame to the card's past purchases, so any money alrea
 ## Hour-level aggregation {#hour-level-aggregation}
 
 Aggregate spending limits track the total amount spent within a defined period.
-Swan computes these limits at the hour level for all cards with `Daily`, `Weekly`, and `Monthly` limits (both rolling and calendar periods), which makes period calculations more precise and consistent.
+Swan computes these limits at the hour level for all cards with `Daily`, `Weekly`, and `Monthly` limits (both rolling and calendar periods).
+This makes period calculations more precise and consistent.
 
 :::info Hour-level aggregation impact
-Only spending limit calculations are affected; actual transaction timestamps and records remain unchanged.
+Only spending limit calculations are affected.
+Actual transaction timestamps and records remain unchanged.
 :::
 
 ### How hour-level aggregation works {#hour-level-aggregation-calculation}
 
-When a payment is processed, it's rounded down to the start of the hour (HH:00:00) it occurred for spending limit calculations. The rolling window is then calculated from that hour mark, not the exact transaction time.
+When a payment is processed, its time is rounded down to the start of the hour it occurred in (HH:00:00) for spending limit calculations. The rolling window is then calculated from that hour mark, not the exact transaction time.
 
 #### Example 1: Daily rolling limit
 
@@ -73,7 +75,7 @@ A payment is made on Monday at 11:45 with a 7-day rolling limit.
 
 ### Affected spending limit periods {#affected-spending-limit-periods}
 
-Payments are timestamped to the hour for the following periods (both rolling and calendar):
+Payment times are rounded down to the hour in spending limit calculations for the following periods (both rolling and calendar):
 
 - 24 hours (`Daily`)
 - 7 days (`Weekly`)
@@ -85,7 +87,7 @@ Lifetime (`Always`) limits and Swan-imposed spending limits aren't impacted.
 
 ## Cards with a lifetime limit {#limits-lifetime}
 
-Cards with a lifetime limit allow companies and individual account holders to give a card with a limited lifetime spending amount (period `Always`).
+With a lifetime limit (period `Always`), companies and individual account holders can give a card with a limited lifetime spending amount.
 After the amount is spent, the card is no longer valid and can't be recharged.
 
 Cards with a lifetime limit must still respect Swan's spending limits, though there's no maximum on the lifetime amount you can set.

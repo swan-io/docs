@@ -13,7 +13,7 @@ related:
 
 <p className="ia-lede">A restricted <Term id="cards-virtual">virtual card</Term> for a single transaction or a single merchant, which lets users avoid 3DS consent because of its limited scope.</p>
 
-Single-use virtual (SUV) cards can either be used once or for a single dedicated merchant: one time, or one place.
+Single-use virtual (SUV) cards can be used either once or for a single dedicated merchant: one time, or one place.
 This limited scope is what lets users avoid [3-D Secure (3DS) consent](/payments/concepts/cards/3ds#3ds) when paying with SUV cards.
 
 SUV cards can be either one-off or recurring.
@@ -25,17 +25,17 @@ SUV cards can't be added to Apple Wallet or Google Wallet.
 ## One-off {#suv-one-off}
 
 In theory, one-off SUV cards work only once, for a single transaction.
-But it's not that straightforward: some merchants send multiple authorizations for a single debit.
-Pre-authorization is a good example, as the merchant pre-authorizes an amount, and then a separate transaction is created for the actual debit.
+But some merchants send multiple authorizations for a single debit.
+With pre-authorization, for example, the merchant pre-authorizes an amount, and then a separate transaction is created for the actual debit.
 
-Ideally, the card issuer (you or your customer) should [cancel one-off SUV cards](/cards/guides/virtual/cancel) after the expected debit has been used.
+Ideally, the card issuer (you or your customer) should [cancel one-off SUV cards](/cards/guides/virtual/cancel) after the expected debit completes.
 Setting a spending limit is mandatory.
-Consider setting the expected debit amount as the spending limit, rendering the card unusable after that limit is reached.
+Consider setting the expected debit amount as the spending limit, so the card can't be used after that limit is reached.
 
 For one-off cards, the `SpendingLimit.period` is `Always`.
 
 :::warning
-One-off SUV cards automatically expire 30 days after creation: when the spending limit `period` is set to `Always` in the [`addSingleUseVirtualCard`](https://api-reference.swan.io/mutations/add-single-use-virtual-card/) and [`addSingleUseVirtualCards`](https://api-reference.swan.io/mutations/add-single-use-virtual-cards/) mutations, Swan sets the `cardContractExpiryDate` to 30 days from creation.
+One-off SUV cards automatically expire 30 days after creation. When the spending limit `period` is set to `Always` in the [`addSingleUseVirtualCard`](https://api-reference.swan.io/mutations/add-single-use-virtual-card/) and [`addSingleUseVirtualCards`](https://api-reference.swan.io/mutations/add-single-use-virtual-cards/) mutations, Swan sets the `cardContractExpiryDate` to 30 days from creation.
 :::
 
 ### Card status after spending limit {#suv-one-off-status}
@@ -57,13 +57,15 @@ But if they use the card elsewhere, the merchant IDs don't match, and the transa
 ### Spending limits for recurring cards {#suv-recurring-limits}
 
 Recurring SUV cards have spending limits tied to the defined period (`Daily`, `Weekly`, or `Monthly`), not to individual transactions.
-A recurring SUV card can be used any number of times with the same merchant until the limit for the period is reached, such as €500 within 7 days for a card with a €500 weekly limit.
+A recurring SUV card can be used any number of times with the same merchant until the limit for the period is reached.
+For example, a card with a €500 weekly limit can be used for up to €500 within 7 days.
 By default, the spending limit resets on a rolling basis.
 Refer to [rolling vs. calendar periods](/cards/concepts/spending-limits#limits-periods) for how periods reset and [hour-level aggregation](/cards/concepts/spending-limits#hour-level-aggregation) for how they're calculated.
 
 ### Disabling a recurring SUV cardholder's membership {#suv-recurring-membership}
 
-When the <Term id="account-membership">account membership</Term> of a recurring SUV cardholder is disabled, the card is automatically reassigned to the account's <Term id="legal-representative">legal representative</Term> and remains active, so expenses aren't interrupted and the card stays under the account's control.
+When the <Term id="account-membership">account membership</Term> of a recurring SUV cardholder is disabled, the card is automatically reassigned to the account's <Term id="legal-representative">legal representative</Term> and remains active.
+As a result, expenses aren't interrupted and the card stays under the account's control.
 
 ## Single-use virtual card expiry {#renewal-suv}
 

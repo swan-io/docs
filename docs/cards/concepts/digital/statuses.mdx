@@ -15,7 +15,9 @@ For the model behind the flow, refer to [digital cards](/cards/concepts/digital)
 
 ## Statuses {#statuses}
 
-The API splits digital card statuses across two enums, depending on how far the digitization has progressed: `PendingDigitalCardStatus` (returned in `PendingDigitalCard.statusInfo`) covers the provisioning phase, and `CompleteDigitalCardStatus` (returned in `CompleteDigitalCard.statusInfo`) covers the card's life after provisioning.
+The API splits digital card statuses across two enums, depending on how far the digitization has progressed.
+`PendingDigitalCardStatus` (returned in `PendingDigitalCard.statusInfo`) covers the provisioning phase.
+`CompleteDigitalCardStatus` (returned in `CompleteDigitalCard.statusInfo`) covers the card's life after provisioning.
 
 ```mermaid
 %%{ init: { 'flowchart': { 'curve': 'linear' } } }%%
@@ -47,7 +49,7 @@ flowchart LR
 | Digital card status | Explanation |
 |---|---|
 | `ConsentPending` | Request to add a digital card was sent with the `addDigitalCard` or `addDigitalCards` mutation and is waiting for the cardholder's <Term id="consent">consent</Term>.<br/><br/>**Next steps**:<ul><li>If the cardholder consents, the status moves to `Pending`.</li><li>If the cardholder doesn't consent, the status moves to `Canceled`.</li><li>If you use the API to cancel the card, the status moves to `Canceled`.</li></ul> |
-| `Pending` | Cardholder added the card to their digital wallet manually, or they provided consent after you added the card with the API.<br/><br/>**Next steps**:<ul><li>If the card is added to their wallet successfully, the status moves to `Enabled`.</li><li>If the card is declined during provisioning, the status moves to `Declined`.</li><li>If the card is canceled during provisioning, the status moves to `Canceled`.</li><li>You can use the `activateDigitalCard` mutation to help complete the provisioning process.</li></ul> |
+| `Pending` | Cardholder added the card to their digital wallet manually, or they consented after you added the card with the API.<br/><br/>**Next steps**:<ul><li>If the card is added to their wallet successfully, the status moves to `Enabled`.</li><li>If the card is declined during provisioning, the status moves to `Declined`.</li><li>If the card is canceled during provisioning, the status moves to `Canceled`.</li><li>You can use the `activateDigitalCard` mutation to help complete the provisioning process.</li></ul> |
 | `Declined` | Card was declined during the provisioning process. |
 
 ### After provisioning (`CompleteDigitalCardStatus`) {#statuses-complete}
@@ -59,5 +61,5 @@ flowchart LR
 | `Canceled` | Card is canceled, no longer available for use, and can't be reactivated. |
 
 :::tip Transitioning from manual to in-app provisioning
-If a digital card is stuck in `Pending` status after manual provisioning (for example, the cardholder didn't complete OTP verification), you can use the `activateDigitalCard` mutation to help them complete the process without restarting. Learn more in the [transitioning from manual to in-app provisioning guide](/cards/guides/digital/transition-provisioning).
+A digital card can get stuck with the status `Pending` after manual provisioning, for example if the cardholder didn't complete OTP verification. If this happens, you can use the `activateDigitalCard` mutation to help the cardholder complete the process without restarting. Learn more in the [transitioning from manual to in-app provisioning guide](/cards/guides/digital/transition-provisioning).
 :::

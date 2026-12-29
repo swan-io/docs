@@ -13,7 +13,7 @@ Resume or enable a <Term id="sdd">SEPA Direct Debit</Term> received <Term id="pa
 Use the `enableReceivedDirectDebitMandate` mutation to:
 
 - Resume a `Suspended` mandate to its previous status (`Enabled`, or `ConsentPending` for a B2B mandate whose consent was still pending).
-- Initiate or re-initiate <Term id="consent">consent</Term> for a B2B mandate in `ConsentInitiationPending` status, moving it to `ConsentPending`. The cases that put a mandate in `ConsentInitiationPending`, and what happens if consent is refused or expires, are in the [received mandate statuses](/payments/concepts/direct-debit/statuses#mandates-statuses).
+- Initiate or re-initiate <Term id="consent">consent</Term> for a B2B mandate with the status `ConsentInitiationPending`, moving it to `ConsentPending`. See the [received mandate statuses](/payments/concepts/direct-debit/statuses#mandates-statuses) for the cases that put a mandate in `ConsentInitiationPending`, and for what happens if consent is refused or expires.
 
 import InitiatePaymentsPrereqs from '../../partials/_initiate-payments-prereqs.mdx';
 
@@ -26,7 +26,7 @@ import InitiatePaymentsPrereqs from '../../partials/_initiate-payments-prereqs.m
 1. Call the `enableReceivedDirectDebitMandate` mutation.
 1. Add the ID for the mandate you're resuming or enabling (line 4).
 1. If you're enabling or resuming a B2B mandate, add your consent redirect URL (line 5).
-1. Add the `EnableReceivedDirectDebitMandateSuccessPayload` (line 8; include the `consentUrl` for B2B).
+1. Add the `EnableReceivedDirectDebitMandateSuccessPayload` (line 8). For a B2B mandate, include the `consentUrl`.
 1. Add [rejections](/build/errors-rejections#using-rejections) (not shown).
 
 ## Mutation {#mutation}
@@ -69,7 +69,7 @@ import Environments from '../../../_shared/partials/_environments.mdx';
 
 ## Payload {#payload}
 
-The payload shows the mandate status returned to `ConsentPending`, and provides the `consentUrl` (line 10).
+The payload shows that the mandate status returned to `ConsentPending`, and includes the `consentUrl` (line 10).
 
 Make sure to send the `consentUrl` to your user so they can give consent for the mandate.
 

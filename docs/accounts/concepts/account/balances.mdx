@@ -11,27 +11,27 @@ audience:
 
 # Balances
 
-Swan account balances can never go below zero, meaning Swan rejects outgoing payments if the account's `Available` balance isn't sufficient to cover the total payment amount.
+Swan account balances can never go below zero, so Swan rejects outgoing payments if the account's `Available` balance can't cover the total payment amount.
 The only exception is banking fees: [fees that stay `Pending` for lack of funds can accumulate and make the `Available` balance negative](/accounts/concepts/billing/fees#fees-swan).
 
-There are four different account balances.
+An account has four balances.
 
 | Balance | Includes | Equal to |
 | :---: | --- | --- |
 | `Booked` | <Term id="transactions">Transactions</Term> that are already debited or credited | Sum of all `Booked` transactions |
 | `Pending` | Transactions that were authorized but haven't been debited or credited yet | Sum of all `Pending` transactions |
 | `Reserved` | Transactions that require [rolling reserve](/accounts/concepts/funding/rolling-reserve) according to the policy for that payment method<br /><br />`Reserved` amount is included in the `Booked` balance | Sum of all `Booked` transactions for which the funds are still in rolling reserve |
-| `Available` | Balance that is actually available to be used | `Booked` + `Pending` - `Reserved`. Currently, `Pending` is always negative, while `Reserved` is always positive.|
+| `Available` | Balance that is available to use | `Booked` + `Pending` - `Reserved`. Currently, `Pending` is always negative, while `Reserved` is always positive.|
 
 ## Example: Insufficient funds {#example-insufficient-funds}
 
 1. An account has a `Booked` balance of €142.
-1. There is a `Pending` outgoing transfer request for €42 that is still being processed. So the `Available` balance is €100 (€142 - €42 = €100).
-1. This account doesn't have a sufficient balance to send an outgoing payment of more than its €100 `Available` balance. So the payment is rejected.
+1. A `Pending` outgoing transfer request for €42 is still being processed. So the `Available` balance is €100 (€142 - €42 = €100).
+1. Swan rejects any outgoing payment of more than €100, because this account's `Available` balance can't cover it.
 
 ## Example: Rolling reserve {#example-rolling-reserve}
 
 1. A merchant's account has a `Booked` balance of €200 thanks to [accepting a customer's payment](/payments/guides/merchants/online/sdd/) through SEPA Direct Debit.
-1. For this example, the rolling reserve is 15% over 15 business days (exact rolling reserve amounts can change based on your contract with Swan). So the `Reserved` balance is €30 for 15 days.
+1. For this example, the rolling reserve is 15% over 15 business days. So the `Reserved` balance is €30 for 15 days. Exact rolling reserve amounts can change based on your contract with Swan.
 1. The `Available` balance from this transaction is €170 for the duration of the rolling reserve period (€200 - €30 = €170).
 1. After 15 days, the `Reserved` balance is released and the full `Available` balance is €200.

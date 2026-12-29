@@ -23,7 +23,7 @@ Choose your rail when declaring your beneficiary.
 
 | Payment rail | Description | Benefit |
 | --- | --- | --- |
-| **Local bank transfers** | <ul><li>Pay beneficiaries out of a local bank account</li><li>Example: a transfer to the UK would be paid out of an account based in GBP already in the UK</li></ul> | Faster, less expensive |
+| **Local bank transfers** | <ul><li>Pay beneficiaries out of a local bank account</li><li>Example: a transfer to the UK would be paid out of a GBP account already in the UK</li></ul> | Faster, less expensive |
 | **SWIFT network** | <ul><li>SWIFT: Society for Worldwide Interbank Financial Telecommunication</li><li>Messaging network used by banks worldwide to send and receive financial information</li><li>Takes a bit longer and might involve intermediary banks</li></ul> | Wider availability |
 
 ## Currency exchange {#outgoing-currency-exchange}
@@ -32,15 +32,16 @@ Transferring money internationally requires **currency exchange**.
 Think of currency exchange as the cost of selling one currency to purchase another.
 
 Currency exchange is **always charged for outgoing transfers**.
-Swan uses a **mid-market rate**, or the midpoint between the buy and sell prices for the two currencies involved in a transfer, with **no added spread**.
+Swan uses a **mid-market rate** with **no added spread**.
+This rate is the midpoint between the buy and sell prices for the two currencies involved in a transfer.
 For outgoing International Credit Transfers, the `exchangeRate` is determined when a transfer is initiated.
 
-After initiating the transfer, the **exchange rate is locked for one business day**, even if the market rate changes.
+After the transfer is initiated, the **exchange rate is locked for one business day**, even if the market rate changes.
 During this time, users must give <Term id="consent">consent</Term> to execute the transfer.
 If the day passes without consent, Swan no longer guarantees the exchange rate.
 Swan then rejects the transfer, and the user must initiate a new one.
 
-Find the exchange rate, as well as [fees](/payments/concepts/credit-transfers/international#fees), in the success payload of the `initiateInternationalCreditTransfer` mutation, as well as when consenting to the transfer.
+Find the exchange rate and [fees](/payments/concepts/credit-transfers/international#fees) in the success payload of the `initiateInternationalCreditTransfer` mutation, and when consenting to the transfer.
 
 ## Transfer limits {#transfer-limits}
 
@@ -82,7 +83,7 @@ participant S as Swan
 Swan's outgoing International Credit Transfer API uses dynamic forms.
 
 Dynamic forms mean that the **information requested changes** based on the information you submit in each query.
-For example, the required information will be different for a beneficiary in India than for a beneficiary in the UK.
+For example, the required information differs between a beneficiary in India and a beneficiary in the UK.
 
 ### Integrating dynamic forms {#dynamic-forms-integrate}
 
@@ -91,7 +92,8 @@ Specific logic is then required to retrieve the correct key/value pairs accordin
 
 The concept of **refreshable dynamic fields** is illustrated in the [guide to get beneficiary information](/payments/guides/credit-transfers/international/get-beneficiary-forms). 
 
-Dynamic forms collect only what the destination requires, as key/value pairs: some destinations need a few, others ten or more, and the requirements change frequently outside Swan's control.
+Dynamic forms collect only what the destination requires, as key/value pairs.
+Some destinations need a few, others ten or more, and the requirements change frequently, outside Swan's control.
 
 ### Query and mutation order {#dynamic-forms-order}
 

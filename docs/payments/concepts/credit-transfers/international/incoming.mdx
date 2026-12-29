@@ -44,7 +44,8 @@ Use the 11-character BIC (with `XXX`) when the sending bank requires it.
 | `TRWIGB2BXXX` | `AUD`, `CAD`, `CHF`, `CZK`, `DKK`, `GBP`, `HKD`, `HUF`, `JPY`, `NOK`, `NZD`, `PLN`, `SEK`, `SGD`, `USD` |
 | `TRWIBEB3XXX` | `AED`, `BWP`, `CNY`, `EUR`, `ILS`, `MAD`, `MXN`, `RON`, `THB`, `TRY`, `UGX`, `ZAR` |
 
-`TRWIGB2BXXX` is the BIC of Wise Payments Limited, United Kingdom; `TRWIBEB3XXX` is the BIC of Wise Europe SA, Belgium.
+`TRWIGB2BXXX` is the BIC of Wise Payments Limited, United Kingdom.
+`TRWIBEB3XXX` is the BIC of Wise Europe SA, Belgium.
 
 If the debtor's currency isn't listed, ask the debtor to have their bank convert the amount to euros before sending it, and use `TRWIBEB3XXX` as the intermediary BIC.
 Otherwise, the transfer might be returned or delayed, or other banks along the way might charge higher fees.
@@ -74,9 +75,9 @@ When a debtor pays by SWIFT, their bank chooses who pays the bank fees.
 This choice is called the charge option.
 There are three charge options:
 
-1. **`SHA`**: Splits fees between the debtor and their beneficiary. For instance, the payer might pay the fees charged by their bank and the beneficiary might pay the intermediary banks fees. The standard flow example uses `SHA`.
-1. **`BEN`**: All fees paid by the beneficiary by deducting them from the transaction amount.
-1. **`OUR`**: All fees paid by the debtor. Some banks might not respect this, though, so it's possible to receive an intermediary bank fee as a beneficiary anyway.
+1. **`SHA`**: Splits fees between the debtor and their beneficiary. For instance, the debtor might pay the fees charged by their bank, and the beneficiary might pay the intermediary banks' fees. The standard flow example uses `SHA`.
+1. **`BEN`**: The beneficiary pays all fees, which are deducted from the transaction amount.
+1. **`OUR`**: The debtor pays all fees. Some banks might not respect this, though, so the beneficiary might still be charged an intermediary bank fee.
 
 Swan doesn't control which charge option the debtor's bank uses, and doesn't show it on the transaction.
 To see how much was deducted before the transfer reached Swan, compare these two fields on the `InternationalCreditTransferTransaction` type:
@@ -87,7 +88,7 @@ To see how much was deducted before the transfer reached Swan, compare these two
 ## Booked transfers {#incoming-booked}
 
 When Swan receives an incoming International Credit Transfer, Swan checks it and waits for the funds to reach Swan's account.
-Swan then books the transfer and creates an `InternationalCreditTransferTransaction` type (step 8 in the [standard flow](#incoming-flow)).
+Swan then books the transfer and creates an `InternationalCreditTransferTransaction` (step 8 in the [standard flow](#incoming-flow)).
 This usually happens on the next working day.
 
 Use the `transaction` query with the ID of your International Credit Transfer to [get information](/payments/guides/credit-transfers/international/get-info).
@@ -100,7 +101,7 @@ The [notification content](/build/events/webhooks#event-handling-info) section o
 
 ## Currency exchange {#incoming-currency-exchange}
 
-For incoming transfers, you can view the `exchangeRate` in the `InternationalCreditTransferTransaction` type, created when the [transaction is booked](#incoming-booked).
+For incoming transfers, you can view the `exchangeRate` in the `InternationalCreditTransferTransaction`, created when the [transaction is booked](#incoming-booked).
 
 Other currency exchange information isn't available for incoming transfers.
 

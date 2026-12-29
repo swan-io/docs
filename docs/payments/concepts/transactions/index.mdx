@@ -23,10 +23,10 @@ import TransactionsDefinition from '../../../_shared/definitions/_transactions.m
 
 > <TransactionsDefinition />
 
-All transactions go through a **scoring service** to determine if the transaction is compliant and if the [account's `Available` balance](/accounts/concepts/account/balances) is sufficient to cover the transaction.
+Every transaction goes through a **scoring service** to determine if it's compliant and if the [account's `Available` balance](/accounts/concepts/account/balances) is sufficient to cover it.
 
 Transactions are created asynchronously after a payment is initiated.
-In the API, you'll work **primarily with transactions** when seeking information about payments.
+In the API, you work **primarily with transactions** to get information about payments.
 
 For example, two transactions are required if you try to send a single SEPA Credit Transfer (SCT) payment to an <Term id="ibans">IBAN</Term> that doesn't exist.
 
@@ -44,9 +44,11 @@ Retrieve it with the API or on your Dashboard, where you can filter the transact
 ### Sequence number {#sequence-number}
 
 Swan assigns a `sequenceNumber` to every `Booked` transaction.
-Each time a movement is applied to the account's booked balance, the counter increments, so it rises with every new booked transaction and gives you a reliable chronological order.
+Each time a movement is applied to the account's booked balance, the counter increments, so it rises with every new booked transaction.
+It gives you a reliable chronological order.
 `sequenceNumber` returns `null` for all transaction statuses other than `Booked`.
-`sequenceNumber` is available for transactions booked since the feature launched; historical transactions return `null`.
+`sequenceNumber` is available for transactions booked since the feature launched.
+Historical transactions return `null`.
 
 `sequenceNumber` is also used to order `Booked` transactions on [account statements](/accounts/concepts/account/statements).
 
@@ -56,22 +58,25 @@ The [guide to get transaction information](/payments/guides/payment-operations/g
 ### Transaction supporting documents {#transactions-supporting-documents}
 
 In certain cases, Swan requires <Term id="supporting-documents">supporting documents</Term> to justify transactions.
-Swan uses the [supporting documents feature](/accounts/concepts/documents) to manage the request and reception of these documents.
+Swan uses the [supporting documents feature](/accounts/concepts/documents) to request and receive these documents.
 
 You can [upload these documents proactively](/accounts/guides/documents/upload-transaction/using-the-api) when initiating transactions with the API.
 
 ### Transaction confirmation statements {#transactions-statements}
 
-Users can request a [transaction statement](/payments/concepts/transactions/statements), proving that Swan executed a specific `Booked` transaction.
+Users can request a [transaction statement](/payments/concepts/transactions/statements), which proves that Swan executed a specific `Booked` transaction.
 
 ### Sharing transaction information {#transactions-sharing-info}
 
-The European Union's [revised Payment Services Directive (PSD2)](https://eur-lex.europa.eu/legal-content/EN/LSU/?uri=celex:32015L2366) regulates how banking interfaces can display transactions: to display or share a user's transactions, you need a recent <Term id="consent">consent</Term> from that user.
-With a [user access token](/build/authentication/user-access-tokens#tokens-user), the user performs a [Strong Customer Authentication (SCA)](/users/concepts/consent), valid for 180 days (as required by PSD2). With a [project access token](/build/authentication/project-access-tokens#tokens-project) you can list your project's transactions anytime, but sharing them with a user still requires that user's SCA within the last 180 days.
+The European Union's [revised Payment Services Directive (PSD2)](https://eur-lex.europa.eu/legal-content/EN/LSU/?uri=celex:32015L2366) regulates how banking interfaces can display transactions.
+To display or share a user's transactions, you need a recent <Term id="consent">consent</Term> from that user.
+With a [user access token](/build/authentication/user-access-tokens#tokens-user), the user performs a [Strong Customer Authentication (SCA)](/users/concepts/consent), valid for 180 days (as required by PSD2).
+With a [project access token](/build/authentication/project-access-tokens#tokens-project), you can list your project's transactions anytime.
+But sharing them with a user still requires that user's SCA within the last 180 days.
 
 :::caution Swan frontend
 Swan's frontend complies with PSD2 requirements.
-If you choose to use a custom API integration or to modify [Swan's open source code](https://swan-io.github.io/swan-partner-frontend/specs/banking/history), you are responsible for respecting PSD2 requirements.
+If you use a custom API integration or modify [Swan's open source code](https://swan-io.github.io/swan-partner-frontend/specs/banking/history), you're responsible for respecting PSD2 requirements.
 Swan will verify that your offer is compliant.
 :::
 

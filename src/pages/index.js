@@ -1,38 +1,360 @@
 import Link from "@docusaurus/Link";
-import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
-import HomepageFeatures from "@site/src/components/HomepageFeatures";
-import CodeBlock from "@theme/CodeBlock";
+import { usePluginData } from "@docusaurus/useGlobalData";
+import { Shortcut } from "@site/src/components/Lesson";
 import Layout from "@theme/Layout";
 import clsx from "clsx";
-import React from "react";
-import styles from "./index.module.css";
+import React, { useEffect, useRef, useState } from "react";
+import s from "./index.module.css";
 
-function HomepageHeader() {
-  const { siteConfig } = useDocusaurusContext();
+// The docs homepage (DOC-1834): a hero with search, then three sections that
+// mirror the top nav. Get started is the landing pad, so this page stays
+// light: it points to the sections and teaches nothing itself.
+
+const API_REFERENCE = "https://api-reference.swan.io";
+
+// The five stops of the Get started path, in sidebar order.
+const STEPS = [
+  { title: "How Swan works", to: "/get-started/how-swan-works" },
+  { title: "Become a partner", to: "/get-started/become-a-partner" },
+  { title: "Discover the Sandbox", to: "/get-started/sandbox/choose-integration" },
+  { title: "Go live", to: "/get-started/go-live/project" },
+  { title: "Run your operations", to: "/get-started/partner-operations" },
+];
+
+const PRODUCTS = [
+  { key: "accounts", title: "Accounts", to: "/accounts", text: "Accounts, IBANs, memberships, funding" },
+  { key: "cards", title: "Cards", to: "/cards", text: "Virtual, physical, and digital debit cards" },
+  { key: "payments", title: "Payments", to: "/payments", text: "Transfers, direct debits, card payments, and merchant acquiring" },
+  { key: "users", title: "Users", to: "/users", text: "Identification, consent, verification" },
+];
+
+// The same six rows as the "Tools and lookups" band of /build.
+const TOOLS = [
+  { to: "/build/tools/api-explorer", icon: "explorer", title: "API Explorer", text: "Run queries in Sandbox" },
+  { to: "/build/tools/postman-collection", icon: "postman", title: "Postman collection", text: "Try the API from Postman" },
+  { to: "/build/tools/mcp-servers", icon: "mcp", title: "MCP servers", text: "Schema and docs for your AI assistant" },
+  { to: "/build/events/webhook-events", icon: "events", title: "Webhook events", text: "Every event and what triggers it" },
+  { to: "/build/errors-rejections", icon: "errors", title: "Errors and rejections", text: "Typed rejections and GraphQL errors" },
+  { to: "/build/integration-checklist", icon: "checklist", title: "Integration checklist", text: "Main recommendations in one list" },
+];
+
+// What the search field types out, one after the other.
+const SEARCH_WORDS = ["country coverage", "onboarding", "merchant payments", "webhook events", "SEPA Direct Debit"];
+
+const ICONS = {
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </>
+  ),
+  arrow: (
+    <>
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
+    </>
+  ),
+  external: (
+    <>
+      <path d="M7 17 17 7" />
+      <path d="M7 7h10v10" />
+    </>
+  ),
+  reference: (
+    <>
+      <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" />
+      <path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" />
+    </>
+  ),
+};
+
+function Icon({ name, end }) {
   return (
-    <header className={clsx("hero hero--primary", styles.heroBanner)}>
-      <div className={styles.heroCenter}>
-        <h1 className={styles.heroTitle}>
-          <img
-            alt={"Swan Docs"}
-            src="/img/logo-swan.svg"
-            className={styles.heroTitleLogo}
-          />
-        </h1>
+    <svg className={clsx(s.icon, end && s.iconEnd)} viewBox="0 0 24 24" aria-hidden="true">
+      {ICONS[name]}
+    </svg>
+  );
+}
+
+const Arrow = () => (
+  <span className={s.arrow} aria-hidden="true">
+    →
+  </span>
+);
+
+// One small drawing per product. It moves when its card is pointed at.
+const DRAWINGS = {
+  accounts: (
+    <>
+      <rect className={s.vgCard} x="30" y="14" width="140" height="92" rx="10" />
+      <circle className={s.vgBrand} cx="50" cy="34" r="8" />
+      <rect className={s.vgInk} x="64" y="28" width="44" height="5" rx="2.5" />
+      <rect className={s.vgSoft} x="64" y="37" width="26" height="4" rx="2" />
+      <g className={s.vgSoft}>
+        <rect x="42" y="56" width="20" height="5" rx="2.5" />
+        <rect x="67" y="56" width="20" height="5" rx="2.5" />
+        <rect x="92" y="56" width="20" height="5" rx="2.5" />
+        <rect x="117" y="56" width="20" height="5" rx="2.5" />
+        <rect x="142" y="56" width="12" height="5" rx="2.5" />
+      </g>
+      <g className={s.vgBars}>
+        <rect x="42" y="84" width="8" height="10" rx="2" />
+        <rect x="55" y="79" width="8" height="15" rx="2" />
+        <rect x="68" y="82" width="8" height="12" rx="2" />
+        <rect x="81" y="74" width="8" height="20" rx="2" />
+        <rect x="94" y="70" width="8" height="24" rx="2" />
+      </g>
+      <path className={s.vgLine} pathLength="1" d="M116 90c8-2 10-12 18-12s8 6 14 2 6-8 10-9" />
+    </>
+  ),
+  cards: (
+    <>
+      <g className={s.vgBack}>
+        <rect className={s.vgCard} x="62" y="20" width="104" height="66" rx="9" />
+        <rect className={s.vgSoft} x="138" y="30" width="18" height="5" rx="2.5" />
+      </g>
+      <g className={s.vgFront}>
+        <rect className={s.vgBrand} x="36" y="34" width="104" height="66" rx="9" />
+        <path className={s.vgSheen} d="M36 80 140 42v49a9 9 0 0 1-9 9H45a9 9 0 0 1-9-9z" />
+        <rect className={s.vgWhite} x="46" y="46" width="17" height="13" rx="3" />
+        <path className={s.vgWave} d="M70 47q4 5.5 0 11M75 44q7 8.5 0 17" />
+        <g className={s.vgWhite}>
+          <rect x="46" y="78" width="15" height="4" rx="2" />
+          <rect x="65" y="78" width="15" height="4" rx="2" />
+          <rect x="84" y="78" width="15" height="4" rx="2" />
+        </g>
+        <circle className={s.vgWhite} cx="116" cy="84" r="6" opacity=".5" />
+        <circle className={s.vgWhite} cx="124" cy="84" r="6" opacity=".85" />
+      </g>
+    </>
+  ),
+  payments: (
+    <>
+      <circle className={s.vgCard} cx="44" cy="60" r="20" />
+      <path className={s.vgInkStroke} d="M36.5 67v-8m5 8v-8m5 8v-8m5 8v-8M34 70h20M44 50l10 6H34z" />
+      <circle className={s.vgBrand} cx="156" cy="60" r="20" />
+      <path className={s.vgWhiteStroke} d="M147.5 60.5l6 6 10.5-11.5" />
+      <path className={s.vgFlow} d="M70 52h52" />
+      <path className={s.vgBrandStroke} d="M118 46l6 6-6 6" />
+      <path className={s.vgFlow} d="M130 70H78" />
+      <path className={s.vgBrandStroke} d="M82 64l-6 6 6 6" />
+      <circle className={s.vgCoin} cx="70" cy="52" r="4.5" />
+    </>
+  ),
+  users: (
+    <>
+      <path className={s.vgBrandStroke} d="M66 34V24h10M124 24h10v10M134 86v10h-10M76 96H66V86" />
+      <circle className={s.vgSoftFill} cx="100" cy="50" r="11" />
+      <path className={s.vgSoftFill} d="M80 87c0-12 9-19 20-19s20 7 20 19z" />
+      <rect className={s.vgScan} x="70" y="30" width="60" height="2" rx="1" />
+      <g className={s.vgBadge}>
+        <circle className={s.vgBrand} cx="136" cy="92" r="12" />
+        <path className={s.vgCheck} pathLength="1" d="M130 92l4.5 4.5 8-9" />
+      </g>
+    </>
+  ),
+};
+
+function Drawing({ name }) {
+  return (
+    <span className={s.drawing} aria-hidden="true">
+      <svg viewBox="0 0 200 120">{DRAWINGS[name]}</svg>
+    </span>
+  );
+}
+
+// A soft light follows the pointer on the hero and on the Get started card.
+function trackPointer(e) {
+  const el = e.currentTarget;
+  const box = el.getBoundingClientRect();
+  el.style.setProperty("--mx", `${e.clientX - box.left}px`);
+  el.style.setProperty("--my", `${e.clientY - box.top}px`);
+}
+
+// The search field is a button: it opens the site's own search window, the
+// one behind the navbar's search button, so there is one search to maintain.
+function SearchField() {
+  const [typed, setTyped] = useState(null);
+  const [keys, setKeys] = useState("⌘ K");
+
+  useEffect(() => {
+    if (!/Mac|iPhone|iPod|iPad/i.test(navigator.platform)) setKeys("Ctrl K");
+  }, []);
+
+  // Type real page names in the field, unless the reader asked for less motion.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    let timer;
+    let word = 0;
+    const erase = (n) => {
+      setTyped(SEARCH_WORDS[word].slice(0, n));
+      if (n > 0) {
+        timer = setTimeout(() => erase(n - 1), 24);
+      } else {
+        word = (word + 1) % SEARCH_WORDS.length;
+        timer = setTimeout(() => type(0), 320);
+      }
+    };
+    const type = (n) => {
+      const text = SEARCH_WORDS[word];
+      setTyped(text.slice(0, n));
+      timer = n < text.length ? setTimeout(() => type(n + 1), 55) : setTimeout(() => erase(text.length), 1700);
+    };
+    timer = setTimeout(() => type(0), 2600);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const open = () => {
+    const button = document.querySelector(".DocSearch-Button");
+    if (button) button.click();
+  };
+
+  return (
+    <button className={s.search} type="button" onClick={open} aria-label="Search Swan documentation">
+      <Icon name="search" />
+      <span className={s.searchText}>
+        {typed === null ? (
+          "Search Swan documentation"
+        ) : (
+          <>
+            Search <i>{typed}</i>
+          </>
+        )}
+      </span>
+      <kbd>{keys}</kbd>
+    </button>
+  );
+}
+
+function Hero() {
+  const ref = useRef(null);
+  const home = usePluginData("ia-home");
+  const release = home && home.latestRelease;
+
+  // A hero out of view stops moving: nothing is animated that nobody sees.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !("IntersectionObserver" in window)) return undefined;
+    const watcher = new IntersectionObserver(([entry]) => el.classList.toggle(s.paused, !entry.isIntersecting));
+    watcher.observe(el);
+    return () => watcher.disconnect();
+  }, []);
+
+  return (
+    <section className={s.hero} ref={ref} onPointerMove={trackPointer}>
+      <div className={s.mesh} aria-hidden="true">
+        <i />
+        <i />
+        <i />
       </div>
-    </header>
+      <h1>What would you like to build?</h1>
+      <p>Learn how Swan works, set up an integration, or find a guide for a day-to-day task.</p>
+      <SearchField />
+      <div className={s.pills}>
+        <Link className={s.pill} to="/changelog">
+          <i className={s.dot} aria-hidden="true" />
+          <b>Changelog</b>
+          {release ? <span>{release.date}</span> : null}
+          <Icon name="arrow" end />
+        </Link>
+        <Link className={s.pill} href={API_REFERENCE}>
+          <Icon name="reference" />
+          <b>API Reference</b>
+          <Icon name="external" end />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function SectionHead({ eyebrow, title, to }) {
+  return (
+    <div className={s.head}>
+      <div>
+        <span className={s.eyebrow}>{eyebrow}</span>
+        <h2>
+          <Link to={to}>{title}</Link>
+        </h2>
+      </div>
+      <Link className={s.more} to={to}>
+        View {title} <Arrow />
+      </Link>
+    </div>
+  );
+}
+
+function GetStarted() {
+  return (
+    <section className={s.start} onPointerMove={trackPointer}>
+      <SectionHead eyebrow="New to Swan?" title="Get started" to="/get-started" />
+      <ol className={s.path} style={{ "--n": STEPS.length }}>
+        {STEPS.map((step, i) => (
+          <li key={step.to}>
+            <Link className={s.step} to={step.to}>
+              <span className={s.stepDot}>{i + 1}</span>
+              <span className={s.stepTitle}>{step.title}</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function Products() {
+  return (
+    <section className={s.products}>
+      <h2>Browse by product</h2>
+      <div className={s.grid}>
+        {PRODUCTS.map((product) => (
+          <Link className={s.card} to={product.to} key={product.key}>
+            <Drawing name={product.key} />
+            <span className={s.cardHead}>
+              <b>{product.title}</b>
+              <Arrow />
+            </span>
+            <span className={s.cardText}>{product.text}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function DeveloperResources() {
+  return (
+    <section className={s.dev}>
+      <SectionHead eyebrow="Building with the API?" title="Developer resources" to="/build" />
+      <div className={s.tools}>
+        {TOOLS.map((tool) => (
+          <Shortcut to={tool.to} icon={tool.icon} title={tool.title} key={tool.to}>
+            {tool.text}
+          </Shortcut>
+        ))}
+      </div>
+    </section>
   );
 }
 
 export default function Home() {
   return (
-    <Layout
-      description={`Discover the features that power Swan. Unlock your integration’s full potential with Swan’s comprehensive documentation.`}
-    >
-      <HomepageHeader />
-      <main>
-        <HomepageFeatures />
+    <Layout description="Discover the features that power Swan. Unlock your integration's full potential with Swan's comprehensive documentation.">
+      <main className={s.page}>
+        <Hero />
+        <div className={s.body}>
+          <GetStarted />
+          <Products />
+          <DeveloperResources />
+        </div>
       </main>
+      <footer className={s.foot}>
+        <span>Swan documentation</span>
+        <nav aria-label="Footer">
+          <Link to="/get-started/glossary">Glossary</Link>
+          <Link href="https://status.swan.io/">Platform status</Link>
+          <Link to="/get-started/get-help">Get help</Link>
+        </nav>
+      </footer>
     </Layout>
   );
 }

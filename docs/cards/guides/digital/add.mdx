@@ -23,10 +23,11 @@ Cardholders can also go digital by entering their card numbers directly into App
 If they start manual provisioning but don't complete it, you can [help them transition to in-app provisioning](/cards/guides/digital/transition-provisioning).
 :::
 
-1. Call the `addDigitalCard` mutation. When you call the mutation, make sure you're authenticated with a [user access token](/build/authentication/user-access-tokens#tokens-user) using the name of the card's account member.
-1. Make sure to choose the `walletProvider` that corresponds to the cardholder's mobile device.
-1. The mutation returns a [consent](/users/concepts/consent) with a `consentUrl`, inviting the user to start <Term id="sca">Strong Customer Authentication</Term> with the Swan app.
-1. Then the Swan app proposes adding the card to Apple Wallet or Google Wallet depending on the brand of the account member's mobile device.
+1. Call the `addDigitalCard` mutation. Make sure you're authenticated with a [user access token](/build/authentication/user-access-tokens#tokens-user) in the name of the card's account member.
+1. Choose the `walletProvider` that corresponds to the cardholder's mobile device.
+
+The mutation returns a [consent](/users/concepts/consent) with a `consentUrl`, inviting the user to start <Term id="sca">Strong Customer Authentication</Term> with the Swan app.
+The Swan app then proposes adding the card to Apple Wallet or Google Wallet, depending on the brand of the account member's mobile device.
 
 :::info Google Pay
 Google Pay in-app provisioning moves to Unified Push Provisioning before the end of December 2026, as announced in the [5 November 2026 changelog entry](/changelog/5-november-2026#upcoming-breaking-changes).
@@ -97,9 +98,11 @@ import Environments from '../../../_shared/partials/_environments.mdx';
 
 The `addDigitalCards` mutation works like `addDigitalCard`, but it requires only a single consent flow for the entire batch.
 
-1. Call the `addDigitalCards` mutation with the list of `cardIds` to digitize. Make sure you're authenticated with a user access token: the user must be the cardholder for each card, and all cards must belong to the same account.
+1. Call the `addDigitalCards` mutation with the list of `cardIds` to digitize. Make sure you're authenticated with a user access token. The user must be the cardholder for each card, and all cards must belong to the same account.
 1. Choose the `walletProvider` that corresponds to the cardholder's mobile device.
-1. The mutation returns one consent for the batch; the consent is available in each digital card's status information.
+
+The mutation returns one consent for the batch.
+The consent is available in each digital card's status information.
 
 :::info Consent validity
 Digital cards are only valid for 1 hour after consent validation.

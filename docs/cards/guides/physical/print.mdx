@@ -26,7 +26,7 @@ Swan's Support Center has more information about [physical cards](https://suppor
 ## Print a physical card {#print-one}
 
 1. Call the `printPhysicalCard` mutation.
-1. Add the virtual card's `cardId` for which you're printing a physical card (line 4).
+1. Add the `cardId` of the virtual card for which you're printing a physical card (line 4).
 1. Add the delivery address for the physical card, and the redirect URL.
 1. Allow the cardholder to choose their own PIN by setting the `choosePin` parameter to `true` (line 12). [Only the cardholder can call `printPhysicalCard` when `choosePin` is `true`](/cards/concepts/physical/pin#pin-choose).
 1. Add the success payload, including any information you'd like to review (line 15).
@@ -79,7 +79,7 @@ import Environments from '../../../_shared/partials/_environments.mdx';
 
 The account member must consent to adding the physical card.
 
-After consent is received, the physical card is created and the card `type` for both the physical and virtual card concerned by this operation changes to `VirtualAndPhysical`.
+After consent is received, the physical card is created, and the card `type` changes to `VirtualAndPhysical` for both the physical and virtual cards in this operation.
 
 ```json {9} showLineNumbers
 {
@@ -168,8 +168,8 @@ mutation AddVirtualPhysical {
 
 The account member must consent to adding the virtual and physical cards.
 
-Notice the [API card type](/cards/concepts/card-formats#formats-api) (included in the mutation, line 40) is `VirtualAndPhysical`, which is one benefit of the `addCards` mutation.
-There's only one card ID, which is the ID for both the virtual and physical cards.
+The [API card type](/cards/concepts/card-formats#formats-api) (included in the mutation, line 40) is `VirtualAndPhysical`, which is one benefit of the `addCards` mutation.
+There's only one card ID for both the virtual and physical cards.
 
 ```json {9,15} showLineNumbers
 {
@@ -197,7 +197,7 @@ There's only one card ID, which is the ID for both the virtual and physical card
 ## Print multiple physical cards with group delivery {#print-group}
 
 To ship a group of cards together to the same address, call the `addCardsWithGroupDelivery` mutation.
-It works just like `addCards`, except all the cards are sent together in one package.
+It works like `addCards`, except that all the cards are sent in one package.
 
 This method is cost-effective and eco-friendly.
 You can send up to 200 cards in a group delivery.
@@ -210,7 +210,7 @@ You can send up to 200 cards in a group delivery.
     1. Choose [card settings](/cards/reference/card-settings#settings) and set the spending limit (lines 17-24).
     1. Set the `printPhysicalCard` parameter to `true` (line 25).
 1. Add the success payload, including any information you'd like to review (line 57).
-1. Add the consent URL to the success payload (line 64): `statusInfo` > `PhysicalCardConsentPendingStatusInfo` > `consent` > `consentUrl`. There is one consent required for the whole list of added cards by an eligible account member.
+1. Add the consent URL to the success payload (line 64): `statusInfo` > `PhysicalCardConsentPendingStatusInfo` > `consent` > `consentUrl`. One consent from an eligible account member is required for the whole list of added cards.
 1. Add [rejections](/build/errors-rejections#using-rejections) (not shown).
 
 <DeliveryAddressInfo />
@@ -347,7 +347,8 @@ For example, you might want to print your company name.
 
 ## Use number plates instead of names {#print-number-plate}
 
-If Swan approved your use case, you can use number plates instead of names for your physical cards with all of the mutations outlined on this page.
+If Swan approved your use case, you can use number plates instead of names for your physical cards.
+This works with all of the mutations outlined on this page.
 To request approval, use the [Partner Support Request form](https://supportform.swan.io/).
 
 | Mutation | Object |

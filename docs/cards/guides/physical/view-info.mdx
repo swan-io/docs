@@ -17,9 +17,9 @@ import InfoNotVisible from '../../partials/_info-not-visible.mdx';
 
 ## View physical card numbers {#view-number}
 
-View the physical card numbers, which are different from the virtual card numbers, by calling the `viewPhysicalCardNumbers` mutation.
-When you do this, make sure you're authenticated with a [user access token](/build/authentication/user-access-tokens#tokens-user) using the name of the card's account member.
-Then a `consentUrl` is returned, inviting the user to start <Term id="sca">Strong Customer Authentication</Term> (SCA) with Swan.
+To view the physical card numbers (different from the virtual card numbers), call the `viewPhysicalCardNumbers` mutation.
+Make sure you're authenticated with a [user access token](/build/authentication/user-access-tokens#tokens-user) in the name of the card's account member.
+The mutation returns a `consentUrl`, which invites the user to start <Term id="sca">Strong Customer Authentication</Term> (SCA) with Swan.
 
 import ScaOpenRules from '../../../_shared/partials/_sca-open-rules.mdx';
 
@@ -34,9 +34,11 @@ import AfterConsent from '../../partials/_after-consent.mdx';
 ![Swan card with information masked and revealed](../../../images/cards/cards-view-info.png)
 
 :::info Store `consentId`
-To avoid repeating the Strong Customer Authentication (SCA) each time the client wants to reveal the card numbers, the same `consentUrl` can be called anytime for five minutes after the consent.
-Store the `consentId` on your side and run a consent query to check that the consent status is `Accepted` and the `updatedAt` is less than five minutes old, before reusing the `consentUrl`.
-The `consentUrl` only works in the cardholder's browser where the `consentUrl` was opened, even if the cardholder confirms SCA on their phone.
+To avoid repeating Strong Customer Authentication (SCA) each time the client wants to reveal the card numbers, reuse the same `consentUrl`.
+It can be called anytime for five minutes after the consent.
+Store the `consentId` on your side.
+Before reusing the `consentUrl`, run a consent query to check that the consent status is `Accepted` and the `updatedAt` is less than five minutes old.
+The `consentUrl` only works in the cardholder's browser where it was opened, even if the cardholder confirms SCA on their phone.
 :::
 
 ### Mutation {#view-number-mutation}
@@ -68,11 +70,11 @@ import Environments from '../../../_shared/partials/_environments.mdx';
 ## View PIN {#view-pin}
 
 You can display the physical card's PIN by calling the `viewPhysicalCardPin` mutation.
-When you do this, make sure you're authenticated with a user access token using the name of the card's account member.
-Then a `consentUrl` is returned which invites the user to start the Strong Customer Authentication with Swan.
+Make sure you're authenticated with a user access token in the name of the card's account member.
+The mutation returns a `consentUrl`, which invites the user to start Strong Customer Authentication with Swan.
 
 If your card was created before 19:00 Central European [Summer] Time (CET/CEST), you can call the mutation starting from 19:00 the same day.
-Otherwise, you'll have to wait until the next day at 19:00 to start calling the mutation.
+Otherwise, you have to wait until 19:00 the next day to call the mutation.
 
 You can check the `isPINReady` boolean in the physical card's `statusInfo` when the status is `ToActivate`.
 It's `true` when the PIN is available.

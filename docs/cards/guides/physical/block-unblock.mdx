@@ -12,7 +12,7 @@ related:
 Temporarily suspend a <Term id="cards-physical">physical card</Term>, then restore it to its previous status.
 
 :::caution Blocked for incorrect PIN attempts
-If a card was blocked without request, it might be because the cardholder made too many [incorrect attempts to enter their PIN](/cards/concepts/physical/pin#pin-incorrect-attempts).
+If a card was blocked without a request, the cardholder might have made too many [incorrect attempts to enter their PIN](/cards/concepts/physical/pin#pin-incorrect-attempts).
 :::
 
 ## Temporarily block a physical card {#block}
@@ -42,7 +42,7 @@ To unblock a physical card with the `resumePhysicalCard` mutation, you must:
 - Be signed in.
 - Use a [user access token](/build/authentication/user-access-tokens#tokens-user) in the name of the card's account member.
 
-A `consentUrl` is returned inviting the user to start the Strong Customer Authentication with Swan.
+The mutation returns a `consentUrl`, which invites the user to start Strong Customer Authentication with Swan.
 
 If you chose to block the card, the card can be used immediately after you unblock it.
 
@@ -63,7 +63,8 @@ mutation UnblockPhysicalCard {
 
 ## Unblock after 3 incorrect PIN attempts {#unblock-pin}
 
-If a card was blocked because the PIN was entered incorrectly 3 times, the cardholder must complete the process to resume the card, with one potential interaction from your side depending on your integration.
+If a card was blocked because the PIN was entered incorrectly 3 times, the cardholder must complete the process to resume the card.
+Depending on your integration, one interaction might also be needed from your side.
 
 1. Wait 24 hours from the last incorrect PIN attempt.
 1. You or the cardholder call the `resumePhysicalCard` mutation to start the unblocking process:
@@ -85,7 +86,7 @@ If a card was blocked because the PIN was entered incorrectly 3 times, the cardh
 
 ### Finalizing card unblocking at an ATM or a compatible payment terminal {#unblock-atm}
 
-A cardholder can unblock their card at an ATM or at a compatible payment terminal. A compatible payment terminal is one that supports PIN resets. In both places, whether the card is unblocked depends only on whether the cardholder enters the correct PIN. The transaction itself can still be rejected, but this doesn't affect the unblocking. To learn what each rejection reason means, see [Card rejection reasons](/payments/reference/card-rejection-reasons).
+A cardholder can unblock their card at an ATM or at a compatible payment terminal. A compatible payment terminal is one that supports PIN resets. In both places, unblocking depends only on the cardholder entering the correct PIN. The transaction itself can still be rejected, but this doesn't affect the unblocking. To learn what each rejection reason means, see [Card rejection reasons](/payments/reference/card-rejection-reasons).
 
 :::note Compatible payment terminals
 Finishing the unblocking at a payment terminal depends on the terminal running the issuer's PIN-reset script on the card's chip during the chip-and-PIN transaction.
@@ -114,8 +115,9 @@ ATMs are always online and reliably run the script, so recommend an ATM to cardh
 
 #### Special case: Pending unblocking after calling `resumePhysicalCard` {#unblock-pending}
 
-After the cardholder consents to `resumePhysicalCard`, the card leaves `Suspended`, but the chip still holds the exhausted PIN try counter until a terminal runs the PIN-reset script.
-If the cardholder pays at a terminal that can't run it before finishing the step at an ATM or a compatible terminal:
+After the cardholder consents to `resumePhysicalCard`, the card leaves `Suspended`.
+But the chip still holds the exhausted PIN try counter until a terminal runs the PIN-reset script.
+If, before finishing the step at an ATM or a compatible terminal, the cardholder pays at a terminal that can't run the script:
 
 - The transaction is rejected whether the PIN entered is correct or not.
 - The rejection reason is `InvalidPinAttemptsExceeded`. Here, it reports the counter left over from the original three incorrect attempts, not new incorrect attempts.

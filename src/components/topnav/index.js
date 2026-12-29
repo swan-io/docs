@@ -10,7 +10,9 @@ import { useNavbarMobileSidebar } from "@docusaurus/theme-common/internal";
 // - desktop: one panel open at a time across the bar, a hover that forgives
 //   (a short delay before the first panel, a grace period before it closes),
 //   opening on keyboard focus, Escape to close, and one surface that glides
-//   from panel to panel and follows a panel that changes size (NavSurface);
+//   from panel to panel and follows a panel that changes size (NavSurface).
+//   Under a product panel the surface is in two parts, the list and the
+//   sub-panel beside the pointed row, drawn as one shape;
 // - phone: a short main list, then one section that slides in (MobileSection).
 // Styles: src/css/ia-topnav.css.
 
@@ -18,6 +20,7 @@ const OPEN_DELAY = 90; // ms before the first panel opens: crossing the bar open
 const CLOSE_GRACE = 220; // ms a panel stays once the pointer left: a diagonal move keeps it
 const BLUR_GRACE = 60; // ms after focus left: focus landing on the next item glides, not blinks
 const EDGE = 8; // px kept between a panel and the edge of the window
+const JOIN = 10; // px: the overlap of the two parts of a split surface, and the radius of its inner corners (ia-topnav.css)
 
 export const norm = (s) => {
   let r = String(s || "").trim();
@@ -70,6 +73,13 @@ const leave = (grace) => {
   clearTimeout(tOpen);
   clearTimeout(tClose);
   if (desk.get()) tClose = setTimeout(() => desk.set(null), grace);
+};
+
+// A panel whose parts moved without a change of size (the sub-panel went to
+// another row) asks the surface to follow.
+let surface = null;
+export const placeSurface = () => {
+  if (surface) surface(false);
 };
 
 export const Chevron = () => (
@@ -164,40 +174,71 @@ function fit(item, panel) {
 // item type `custom-navSurface`; listed once in docusaurus.config.js.
 export function NavSurface({ mobile }) {
   const id = useStore(desk);
+  const surf = useRef(null);
   const gl = useRef(null);
+  const gl2 = useRef(null); // the sub-panel's part of the surface
+  const above = useRef(null); // the inner corner over the sub-panel
+  const below = useRef(null); // the inner corner under it
   const ink = useRef(null);
   const wasOpen = useRef(false);
 
   const place = (jump) => {
     const g = gl.current;
+    const g2 = gl2.current;
+    const fa = above.current;
+    const fb = below.current;
     const k = ink.current;
-    if (!g || !k) return;
+    if (!g || !g2 || !fa || !fb || !k) return;
+    const all = [g, g2, fa, fb, k];
     const bar = g.closest(".navbar");
     const item = id && bar ? bar.querySelector(`.ia-tn[data-tn="${id}"]`) : null;
     const panel = item ? item.querySelector(".ia-tn__panel") : null;
     const trigger = item ? item.querySelector(".ia-tn__trigger") : null;
     if (!panel || !trigger) {
-      g.classList.remove("is-open");
-      k.classList.remove("is-open");
+      all.forEach((e) => e.classList.remove("is-open"));
       return;
     }
     fit(item, panel);
     const b = bar.getBoundingClientRect();
     const a = panel.getBoundingClientRect();
     const l = trigger.getBoundingClientRect();
-    if (jump) {
-      g.classList.add("no-anim");
-      k.classList.add("no-anim");
+    if (jump) all.forEach((e) => e.classList.add("no-anim"));
+    // A product panel: the list has its own part of the surface, and the
+    // sub-panel a second one, as tall as its content, beside the pointed row.
+    const sp = panel.querySelector(".ia-tn-sp");
+    surf.current.classList.toggle("is-split", !!sp);
+    let w = a.width;
+    let h = a.height;
+    if (sp) {
+      const list = sp.querySelector(".ia-tn-sl").getBoundingClientRect();
+      const pane = sp.querySelector(".ia-tn-pane");
+      const on = sp.classList.contains("has-pane") && !!pane.dataset.h;
+      const ph = on ? Number(pane.dataset.h) : 0;
+      const top = on ? Number(pane.dataset.top) || 0 : 0;
+      const x = a.left - b.left + list.width;
+      const y = a.top - b.top + top;
+      w = list.width;
+      h = Math.max(list.height, top + ph);
+      // The second part starts under the list's edge, so no seam shows.
+      g2.style.transform = `translate(${x - JOIN}px, ${y}px)`;
+      g2.style.width = `${on ? pane.offsetWidth + JOIN : 0}px`;
+      g2.style.height = `${on ? ph : g2.offsetHeight || list.height}px`;
+      g2.classList.toggle("is-open", on);
+      fb.style.transform = `translate(${x}px, ${y + ph}px)`;
+      fb.classList.toggle("is-open", on && top + ph < list.height - JOIN - 2);
+      fa.style.transform = `translate(${x}px, ${y - JOIN}px)`;
+      fa.classList.toggle("is-open", on && top > JOIN + 2);
+    } else {
+      [g2, fa, fb].forEach((e) => e.classList.remove("is-open"));
     }
     g.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px)`;
-    g.style.width = `${a.width}px`;
-    g.style.height = `${a.height}px`;
+    g.style.width = `${w}px`;
+    g.style.height = `${h}px`;
     k.style.transform = `translate(${l.left - b.left}px, ${l.bottom - b.top + 1}px)`;
     k.style.width = `${l.width}px`;
     if (jump) {
       void g.offsetWidth; // apply the position before the transition comes back
-      g.classList.remove("no-anim");
-      k.classList.remove("no-anim");
+      all.forEach((e) => e.classList.remove("no-anim"));
     }
     g.classList.add("is-open");
     // The Developer resources button is outlined: its border says "open".
@@ -208,6 +249,10 @@ export function NavSurface({ mobile }) {
     // Opening from closed: appear in place. Switching: glide.
     place(!wasOpen.current);
     wasOpen.current = !!id;
+    surface = id ? place : null;
+    return () => {
+      surface = null;
+    };
   }, [id]);
 
   useEffect(() => {
@@ -238,7 +283,12 @@ export function NavSurface({ mobile }) {
   if (mobile) return null;
   return (
     <>
-      <span ref={gl} className="ia-tn-gl" aria-hidden="true" />
+      <span ref={surf} className="ia-tn-surf" aria-hidden="true">
+        <span ref={gl} className="ia-tn-gl" />
+        <span ref={gl2} className="ia-tn-gl2" />
+        <span ref={above} className="ia-tn-fil ia-tn-fil--a" />
+        <span ref={below} className="ia-tn-fil ia-tn-fil--b" />
+      </span>
       <span ref={ink} className="ia-tn-ink" aria-hidden="true" />
     </>
   );

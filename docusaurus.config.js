@@ -172,6 +172,30 @@ module.exports = {
   },
   themes: ["@docusaurus/theme-mermaid"],
   scripts: [],
+  // Fonts. The stylesheet is linked from <head>, so it downloads at the same
+  // time as the site's styles, and the two font hosts are contacted early.
+  stylesheets: [
+    "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Roboto+Mono:wght@400;500&display=swap",
+  ],
+  headTags: [
+    { tagName: "link", attributes: { rel: "preconnect", href: "https://fonts.googleapis.com" } },
+    { tagName: "link", attributes: { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "anonymous" } },
+    // The homepage entrance waits for the title's font, at most 1 s after
+    // the first frame (src/pages/index.module.css reads data-ia-fonts). A font
+    // that landed mid-entrance made the title 9% wider under the reader's
+    // eyes. The script also asks for the font before the first layout does.
+    {
+      tagName: "script",
+      attributes: {},
+      innerHTML:
+        '(function(){var d=document,h=d.documentElement,f=d.fonts,o=0;if(!f||!f.load||!window.requestAnimationFrame)return;' +
+        'function done(){if(!o){o=1;h.removeAttribute("data-ia-fonts")}}' +
+        'h.setAttribute("data-ia-fonts","wait");' +
+        'requestAnimationFrame(function(){setTimeout(done,1000)});setTimeout(done,4000);' +
+        '(function ask(n){f.load("600 1em Inter","What would you like to build?").then(function(a){' +
+        'if(a.length||n>80)done();else setTimeout(function(){ask(n+1)},25)},done)})(0)})()',
+    },
+  ],
   // Doc pages feel: the behaviour behind src/css/ia-feel.css (markers, glide, previews).
   clientModules: [require.resolve("./src/clientModules/docsFeel.js")],
   presets: [

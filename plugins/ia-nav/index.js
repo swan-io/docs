@@ -1,3 +1,5 @@
+const fs = require("fs");
+const path = require("path");
 const sidebars = require("../../sidebars.ia.js");
 
 // Derive the top-nav dropdown tree from sidebars.ia.js — the single source of
@@ -155,6 +157,90 @@ function gatherLoneResources(rows, types, root) {
     .concat([{ label: LONE_RESOURCES_LABEL, cells: types.map((t, i) => (i === ri ? cell : null)) }]);
 }
 
+// ---------------------------------------------------------------------------
+// What a page says about itself, for the sub-panels that would look empty
+// (DOC-1834): its lede (`<p className="ia-lede">`) and its sections (the H2
+// headings with an explicit anchor). Read from the page's own file, so the
+// panel never carries a sentence that the page does not.
+// - A type that is one page shows that page's lede and its sections.
+// - A topic of four pages or fewer shows the sections of each page.
+// A longer topic keeps its plain list of pages: it already fills its panel.
+// ---------------------------------------------------------------------------
+
+const DOCS_DIR = path.join(__dirname, "..", "..", "docs");
+const SHORT_TOPIC = 4; // pages, all types together
+const SECTIONS_ONE_PAGE = 6; // sections listed for a type that is one page
+const SECTIONS_PER_PAGE = 4; // sections listed per page of a short topic
+// Headings that every guide shares say nothing about one page.
+const SHARED_HEADINGS = new Set(["Guide", "Mutation", "Payload", "Before you start", "Next steps", "Steps", "Prerequisites", "In this section"]);
+
+function fileOf(route) {
+  const rel = String(route).replace(/^\//, "");
+  for (const ext of [".mdx", ".md", "/index.mdx", "/index.md"]) {
+    const p = path.resolve(DOCS_DIR, rel + ext);
+    // The lookup must stay inside docs/.
+    if (p.startsWith(DOCS_DIR + path.sep) && fs.existsSync(p)) return p;
+  }
+  return null;
+}
+
+// Markdown and JSX of one line, down to its words.
+const plain = (s) =>
+  String(s)
+    .replace(/<[A-Za-z][^>]*\/>/g, "")
+    .replace(/<\/?[A-Za-z][^>]*>/g, "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+
+function readPage(route) {
+  const f = fileOf(route);
+  if (!f) return null;
+  const raw = fs.readFileSync(f, "utf8");
+  const head = (raw.match(/^---\n([\s\S]*?)\n---\n/) || [])[1] || "";
+  const title = ((head.match(/^title:\s*(.+?)\s*$/m) || [])[1] || "").replace(/^(["'])(.*)\1$/, "$2");
+  const body = raw.replace(/^---\n[\s\S]*?\n---\n/, "");
+  const lede = (body.match(/<p className="ia-lede">([\s\S]*?)<\/p>/) || [])[1];
+  const secs = [];
+  let fence = false;
+  for (const line of body.split("\n")) {
+    if (/^\s*```/.test(line)) {
+      fence = !fence;
+      continue;
+    }
+    if (fence) continue;
+    const h = line.match(/^##\s+(.+?)\s*\{#([\w-]+)\}\s*$/);
+    if (h && !SHARED_HEADINGS.has(plain(h[1]))) secs.push({ label: plain(h[1]), id: h[2] });
+  }
+  return { title, lede: lede ? plain(lede) : null, secs };
+}
+
+function describeTopics(t) {
+  const seen = new Map();
+  const page = (to) => {
+    if (!seen.has(to)) seen.set(to, readPage(to));
+    return seen.get(to);
+  };
+  t.rows.forEach((row) => {
+    const cells = row.cells.filter(Boolean);
+    const short = cells.reduce((n, c) => n + c.links.length, 0) <= SHORT_TOPIC;
+    cells.forEach((c) => {
+      if (!c.page && !short) return;
+      c.detail = true; // the sub-panel draws this cell page by page
+      c.links = c.links.map((l) => {
+        const p = page(l.to);
+        if (!p) return l;
+        // A section named like its page says nothing more than the page's own link.
+        const secs = p.secs.filter((x) => x.label !== l.label && x.label !== p.title).slice(0, c.page ? SECTIONS_ONE_PAGE : SECTIONS_PER_PAGE);
+        return { ...l, ...(c.page && p.lede ? { lede: p.lede } : {}), ...(secs.length ? { secs } : {}) };
+      });
+    });
+  });
+  return t;
+}
+
 module.exports = function iaNav() {
   return {
     name: "ia-nav",
@@ -169,7 +255,7 @@ module.exports = function iaNav() {
         nav[root] = groups;
         tops[root] = top;
         const t = deriveTopics(sb, root);
-        if (t) topics[root] = t;
+        if (t) topics[root] = describeTopics(t);
       }
       return { nav, topics, tops };
     },
@@ -177,7 +263,8 @@ module.exports = function iaNav() {
       actions.setGlobalData({ nav: content.nav, topics: content.topics, tops: content.tops });
       console.log(
         `[ia-nav] ${Object.keys(content.nav).length} product nav trees derived, ` +
-          `${Object.values(content.topics).reduce((a, t) => a + t.rows.length, 0)} topic rows`
+          `${Object.values(content.topics).reduce((a, t) => a + t.rows.length, 0)} topic rows, ` +
+          `${Object.values(content.topics).reduce((a, t) => a + t.rows.reduce((b, r) => b + r.cells.filter(Boolean).reduce((c, x) => c + x.links.filter((l) => l.secs || l.lede).length, 0), 0), 0)} pages described`
       );
     },
   };

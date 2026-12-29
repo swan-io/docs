@@ -175,12 +175,22 @@ function Drawing({ name }) {
   );
 }
 
-// A soft light follows the pointer on the hero, the Get started card, and the dark band.
+// A soft light follows the pointer on the hero, the Get started card, and the
+// dark band. The light is a layer of its own and only its transform changes,
+// so a move restyles and repaints nothing else (see .light in the styles).
+function Light() {
+  return (
+    <span className={s.light} aria-hidden="true">
+      <i />
+    </span>
+  );
+}
 function trackPointer(e) {
   const el = e.currentTarget;
+  const light = el.querySelector(`:scope > .${s.light} > i`);
+  if (!light) return;
   const box = el.getBoundingClientRect();
-  el.style.setProperty("--mx", `${e.clientX - box.left}px`);
-  el.style.setProperty("--my", `${e.clientY - box.top}px`);
+  light.style.transform = `translate3d(${e.clientX - box.left}px, ${e.clientY - box.top}px, 0)`;
 }
 
 // The search field is a button: it opens the site's own search window, the
@@ -330,6 +340,7 @@ function Hero({ hint }) {
         <i />
         <i />
       </div>
+      <Light />
       <h1>
         {TITLE_WORDS.map((word, i) => (
           <React.Fragment key={word}>
@@ -390,6 +401,7 @@ function GetStarted() {
 
   return (
     <section className={s.start} onPointerMove={trackPointer}>
+      <Light />
       <SectionHead title="Get started" to="/get-started" />
       <ol className={clsx(s.path, at >= 0 && s.lit)} style={{ "--n": STEPS.length, "--at": Math.max(0, at) }} onPointerLeave={() => setAt(-1)}>
         {STEPS.map((step, i) => (
@@ -415,14 +427,15 @@ function Products() {
   const grid = useRef(null);
   const pointer = useRef(null);
   const frame = useRef(0);
+  const lights = useRef(new WeakMap()).current;
 
   // The drawings play when the wave reaches them: the page's conductor
   // (useConductor) sets the class, so this component has no timer.
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
-  // Tell every card where the pointer is, at most once a frame: the light
-  // then crosses from one card border to the next, and the card under the
-  // pointer leans toward it.
+  // Move the light of every card to the pointer, at most once a frame: the
+  // light then crosses from one card border to the next, and the card under
+  // the pointer leans toward it.
   const light = (e) => {
     pointer.current = { x: e.clientX, y: e.clientY };
     if (frame.current) return;
@@ -432,16 +445,22 @@ function Products() {
       if (!el) return;
       const box = el.getBoundingClientRect();
       const lean = !lessMotion();
-      for (const card of el.children) {
-        const x = pointer.current.x - box.left - card.offsetLeft;
-        const y = pointer.current.y - box.top - card.offsetTop;
-        card.style.setProperty("--cx", `${x}px`);
-        card.style.setProperty("--cy", `${y}px`);
-        if (lean && x >= 0 && y >= 0 && x <= card.offsetWidth && y <= card.offsetHeight) {
-          card.style.setProperty("--rx", `${((0.5 - y / card.offsetHeight) * 7).toFixed(2)}deg`);
-          card.style.setProperty("--ry", `${((x / card.offsetWidth - 0.5) * 7).toFixed(2)}deg`);
+      // read every card's place first, then write: a read after a write would
+      // make the browser lay the page out again for each card
+      const cards = [...el.children];
+      const places = cards.map((card) => [card.offsetLeft, card.offsetTop, card.offsetWidth, card.offsetHeight]);
+      cards.forEach((card, i) => {
+        const [left, top, width, height] = places[i];
+        const x = pointer.current.x - box.left - left;
+        const y = pointer.current.y - box.top - top;
+        const at = `translate3d(${x}px, ${y}px, 0)`;
+        if (!lights.has(card)) lights.set(card, card.querySelectorAll(`.${s.edge} > i, .${s.shine} > i`));
+        for (const light of lights.get(card)) light.style.transform = at;
+        if (lean && x >= 0 && y >= 0 && x <= width && y <= height) {
+          card.style.setProperty("--rx", `${((0.5 - y / height) * 7).toFixed(2)}deg`);
+          card.style.setProperty("--ry", `${((x / width - 0.5) * 7).toFixed(2)}deg`);
         }
-      }
+      });
     });
   };
   return (
@@ -450,6 +469,12 @@ function Products() {
       <div className={s.grid} ref={grid} onPointerMove={light}>
         {PRODUCTS.map((product, i) => (
           <Link className={s.card} style={{ "--i": i, "--pc": product.tone }} to={product.to} key={product.key}>
+            <span className={s.edge} aria-hidden="true">
+              <i />
+            </span>
+            <span className={s.shine} aria-hidden="true">
+              <i />
+            </span>
             <Drawing name={product.key} />
             <span className={s.cardHead}>
               <b>{product.title}</b>
@@ -469,7 +494,7 @@ function Products() {
 function DeveloperResources() {
   return (
     <section className={s.dev} onPointerMove={trackPointer}>
-      <span className={s.glow} aria-hidden="true" />
+      <Light />
       <SectionHead eyebrow="Building with the API?" title="Developer resources" to="/build" />
       <div className={s.tools}>
         {TOOLS.map((tool) => (
@@ -584,11 +609,27 @@ function useConductor(ref, hint) {
     };
     const unwatch = [watch(grid, () => cards.forEach((card) => card.classList.remove(s.playing))), watch(band)];
 
+    // A drawing that loops (the coin, the scan line, the dashes) finishes the
+    // turn it is in before its card rests: stopped mid-move, it vanished or
+    // jumped back at once.
+    const rest = (card) => {
+      let wait = 0;
+      if (card.getAnimations) {
+        card.getAnimations({ subtree: true }).forEach((anim) => {
+          const t = anim.effect && anim.effect.getComputedTiming();
+          if (!t || t.iterations !== Infinity || t.progress == null) return;
+          anim.effect.updateTiming({ iterations: t.currentIteration + 1 });
+          wait = Math.max(wait, (1 - t.progress) * t.duration);
+        });
+      }
+      later(() => card.classList.remove(s.playing), wait + 40);
+    };
+
     let toolsAt = 0;
     const cue = {
       search: () => {
         if (!inView(ring)) return;
-        once(ring, s.go, 2400);
+        once(ring, s.go, 2500);
         if (hint.current) hint.current();
       },
       news: () => {
@@ -609,7 +650,7 @@ function useConductor(ref, hint) {
           later(() => {
             if (over.has(grid)) return;
             card.classList.add(s.playing);
-            later(() => card.classList.remove(s.playing), 1150);
+            later(() => rest(card), 1150);
           }, i * 550),
         );
       },
@@ -628,12 +669,12 @@ function useConductor(ref, hint) {
       later(cue.cards, 3000);
       later(cue.tools, 5200);
     };
-    // the first wave starts when the entrance is over (the last card is in at 1.2 s)
+    // the first wave starts when the entrance is over (the last part is in at 1.7 s)
     let loop;
     later(() => {
       wave();
       loop = setInterval(wave, 9000);
-    }, 1600);
+    }, 2000);
 
     // the tool icons also play once when the band comes into view
     let watcher;

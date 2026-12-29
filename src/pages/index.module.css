@@ -10,19 +10,33 @@
   --hp-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
   --hp-shadow-up: 0 10px 24px -8px rgba(98, 64, 181, 0.28), 0 2px 6px rgba(0, 0, 0, 0.05);
   --hp-ease: cubic-bezier(0.3, 0.7, 0.2, 1);
-  /* Motion: one system for the whole page. --m-k is the pace of the entrance
-     (0.5 is quick: the last card is in at 1.2 s; 1 is calm: 2.1 s), --m-gap
-     is one beat between two parts, --m-dur is how long a part takes to
-     arrive. Arrivals use --hp-ease, like the hovers; a light that travels
-     across the screen uses --m-travel. */
+  /* Motion: one system for the whole page. --m-k is the pace inside a group
+     (0.5 is quick; 1 is calm), --m-gap is one beat between two parts, --m-dur
+     is how long a part takes to arrive. The entrance comes in three groups,
+     so each one can be read before the next: the title and the search, then
+     "Get started" (--m-beat-2 later), then the products and the developer
+     band (--m-beat-3 later). The last part is in at 1.7 s. Arrivals use
+     --hp-ease, like the hovers; a light that travels across the screen uses
+     --m-travel. */
   --m-k: 0.5;
   --m-dur: 0.45s;
   --m-gap: calc(0.07s * var(--m-k));
+  --m-beat-2: 0.2s;
+  --m-beat-3: 0.4s;
   --m-travel: cubic-bezier(0.45, 0, 0.25, 1);
 }
 .page *,
 .foot * {
   box-sizing: border-box;
+}
+/* The entrance holds until the title's font is there (data-ia-fonts is set
+   and cleared by a script in <head>, see docusaurus.config.js; at most 1 s,
+   and not at all once the font is cached). Held, every part stays in its
+   starting state, so the order of the entrance is kept. */
+:global(html[data-ia-fonts="wait"]) .page *,
+:global(html[data-ia-fonts="wait"]) .page *::before,
+:global(html[data-ia-fonts="wait"]) .page *::after {
+  animation-play-state: paused !important;
 }
 .page a,
 .foot a {
@@ -108,18 +122,40 @@
   );
   text-align: center;
 }
-/* a soft light under the pointer */
-.hero::after {
-  content: "";
+/* A soft light under the pointer: on the hero, the Get started card, and the
+   dark band. The light is its own layer and it only ever moves (index.js sets
+   its transform), so following the pointer restyles and repaints nothing
+   else. Before, the pointer's place was a custom property on the section, and
+   every move restyled the whole section and repainted the gradient: three
+   quarters of a slow machine's time while the pointer moved. --light-r is the
+   radius, --light-c the colour. */
+.light {
   position: absolute;
   inset: 0;
   z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
   opacity: 0;
-  transition: opacity 0.4s;
+  transition: opacity 0.35s;
   pointer-events: none;
-  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.12), transparent 70%);
 }
-.hero:hover::after {
+.light i {
+  position: absolute;
+  left: calc(-1 * var(--light-r));
+  top: calc(-1 * var(--light-r));
+  width: calc(2 * var(--light-r));
+  height: calc(2 * var(--light-r));
+  background: radial-gradient(closest-side, var(--light-c), transparent 70%);
+  transform: translate3d(-9999px, 0, 0);
+}
+.hero > .light {
+  --light-r: 520px;
+  --light-c: rgba(255, 255, 255, 0.12);
+  transition-duration: 0.4s;
+}
+.hero:hover > .light,
+.start:hover > .light,
+.dev:hover > .light {
   opacity: 1;
 }
 .hero h1 {
@@ -522,21 +558,11 @@
   border-radius: 20px;
   background: #fff;
   box-shadow: 0 28px 56px -28px rgba(98, 64, 181, 0.45), var(--hp-shadow);
-  animation: rise var(--m-dur) var(--hp-ease) calc(0.7s * var(--m-k)) backwards;
+  animation: rise var(--m-dur) var(--hp-ease) calc(0.7s * var(--m-k) + var(--m-beat-2)) backwards;
 }
-.start::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  opacity: 0;
-  transition: opacity 0.35s;
-  pointer-events: none;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(129, 102, 196, 0.2), transparent 70%);
-}
-.start:hover::before {
-  opacity: 1;
+.start > .light {
+  --light-r: 420px;
+  --light-c: rgba(129, 102, 196, 0.2);
 }
 .path {
   position: relative;
@@ -555,7 +581,7 @@
   border-radius: 2px;
   background: color-mix(in srgb, var(--ifm-color-primary) 20%, transparent);
   transform-origin: 0 50%;
-  animation: rail var(--m-dur) var(--hp-ease) calc(0.95s * var(--m-k)) backwards;
+  animation: rail var(--m-dur) var(--hp-ease) calc(0.95s * var(--m-k) + var(--m-beat-2)) backwards;
 }
 /* the rail fills up to the stop under the pointer */
 .path::after {
@@ -637,7 +663,7 @@
   line-height: 1;
   box-shadow: 0 0 0 4px #fff;
   transition: transform 0.25s var(--hp-ease), box-shadow 0.25s, background 0.25s, color 0.25s, scale 0.2s var(--hp-ease);
-  animation: dot 0.45s var(--hp-ease) calc(1s * var(--m-k) + var(--i) * var(--m-gap)) backwards;
+  animation: dot 0.45s var(--hp-ease) calc(1s * var(--m-k) + var(--m-beat-2) + var(--i) * var(--m-gap)) backwards;
 }
 @keyframes dot {
   from {
@@ -649,7 +675,7 @@
    The arrival stays first in the list: without it, the stop would arrive a
    second time when the cue ends. */
 .blip .stepDot {
-  animation: dot 0.45s var(--hp-ease) calc(1s * var(--m-k) + var(--i) * var(--m-gap)) backwards, blip 0.5s var(--hp-ease);
+  animation: dot 0.45s var(--hp-ease) calc(1s * var(--m-k) + var(--m-beat-2) + var(--i) * var(--m-gap)) backwards, blip 0.5s var(--hp-ease);
 }
 @keyframes blip {
   40% {
@@ -668,7 +694,7 @@
   line-height: 1.3;
   text-wrap: balance;
   transition: color 0.2s;
-  animation: label 0.45s var(--hp-ease) calc(1.05s * var(--m-k) + var(--i) * var(--m-gap)) backwards;
+  animation: label 0.45s var(--hp-ease) calc(1.05s * var(--m-k) + var(--m-beat-2) + var(--i) * var(--m-gap)) backwards;
 }
 @keyframes label {
   from {
@@ -693,7 +719,7 @@
 /* ---------- Browse by product ---------- */
 .products h2 {
   margin-bottom: 16px;
-  animation: rise var(--m-dur) var(--hp-ease) calc(1.26s * var(--m-k)) backwards;
+  animation: rise var(--m-dur) var(--hp-ease) calc(1.26s * var(--m-k) + var(--m-beat-3)) backwards;
 }
 .grid {
   position: relative;
@@ -714,7 +740,7 @@
   color: var(--hp-ink);
   transition: transform 0.3s var(--hp-ease), box-shadow 0.3s, border-color 0.3s, scale 0.2s var(--hp-ease);
   /* the four cards rise one beat apart, after the heading */
-  animation: rise var(--m-dur) var(--hp-ease) calc(1.33s * var(--m-k) + var(--i) * var(--m-gap)) backwards;
+  animation: rise var(--m-dur) var(--hp-ease) calc(1.33s * var(--m-k) + var(--m-beat-3) + var(--i) * var(--m-gap)) backwards;
 }
 .card:hover {
   border-color: #d9cff1;
@@ -743,42 +769,68 @@
   line-height: 1.5;
   color: var(--hp-ink-2);
 }
-/* a light under the pointer: every card knows where the pointer is (--cx,
-   --cy), so the light crosses from one border to the next */
-.card::before {
-  content: "";
+/* a light under the pointer: index.js moves the light of every card (.edge on
+   the border, .shine inside), so it crosses from one border to the next. Like
+   .light, each one is a layer that only moves. */
+.edge,
+.shine {
   position: absolute;
   inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.edge {
   z-index: 2;
   padding: 1.5px;
-  border-radius: inherit;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.shine {
+  z-index: 1;
+}
+.edge i,
+.shine i {
+  position: absolute;
+  transform: translate3d(-9999px, 0, 0);
+}
+.edge i {
+  left: -280px;
+  top: -280px;
+  width: 560px;
+  height: 560px;
   background: radial-gradient(
-    280px circle at var(--cx, -600px) var(--cy, -600px),
+    closest-side,
     var(--pc, var(--ifm-color-primary)),
     color-mix(in srgb, var(--pc, var(--ifm-color-primary)) 40%, transparent) 45%,
     transparent 74%
   );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: 0;
-  transition: opacity 0.4s;
-  pointer-events: none;
 }
-.card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  background: radial-gradient(360px circle at var(--cx, -600px) var(--cy, -600px), color-mix(in srgb, var(--pc, var(--ifm-color-primary)) 13%, transparent), transparent 68%);
-  opacity: 0;
-  transition: opacity 0.4s;
-  pointer-events: none;
+.shine i {
+  left: -360px;
+  top: -360px;
+  width: 720px;
+  height: 720px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--pc, var(--ifm-color-primary)) 13%, transparent), transparent 68%);
 }
-.grid:hover .card::before,
-.card:hover::after {
+.grid:hover .edge,
+.card:hover .shine {
   opacity: 1;
+}
+/* how far the card under the pointer leans: registered, so a new value does
+   not restyle what is inside the card */
+@property --rx {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --ry {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
 }
 /* with a mouse, the card leans toward the pointer */
 @media (hover: hover) and (pointer: fine) {
@@ -1078,7 +1130,7 @@
   border-radius: 22px;
   background: radial-gradient(760px 340px at 0 0, rgba(98, 64, 181, 0.5), transparent 70%), radial-gradient(520px 260px at 100% 100%, rgba(255, 150, 130, 0.12), transparent 70%), #1d2030;
   color: #e4e7f5;
-  animation: rise var(--m-dur) var(--hp-ease) calc(1.61s * var(--m-k)) backwards;
+  animation: rise var(--m-dur) var(--hp-ease) calc(1.61s * var(--m-k) + var(--m-beat-3)) backwards;
 }
 .dev .eyebrow {
   color: #b9a6f5;
@@ -1123,17 +1175,9 @@
   color: #fff;
 }
 /* a soft light under the pointer (--mx, --my), and an arrow on the row it is over */
-.glow {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(150, 118, 240, 0.34), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.35s;
-  pointer-events: none;
-}
-.dev:hover .glow {
-  opacity: 1;
+.dev > .light {
+  --light-r: 340px;
+  --light-c: rgba(150, 118, 240, 0.34);
 }
 .dev :global(.ia-side__row) {
   transition: background 0.2s, color 0.2s, scale 0.2s var(--hp-ease);

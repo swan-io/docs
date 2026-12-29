@@ -5,14 +5,17 @@ import { useLocation } from "@docusaurus/router";
 import { usePluginData } from "@docusaurus/useGlobalData";
 import useIsomorphicLayoutEffect from "@docusaurus/useIsomorphicLayoutEffect";
 import { typeChip } from "@site/src/components/rail/resolve";
-import { Arrow, Chevron, MobileFold, MobileLink, MobileSection, norm, under, useNavPanel } from "@site/src/components/topnav";
+import { Arrow, Chevron, MobileFold, MobileLink, MobileSection, norm, placeSurface, under, useNavPanel } from "@site/src/components/topnav";
 
 // One section of the top nav (DOC-1814, reshaped by DOC-1834). Everything is
 // derived from sidebars.ia.js through the ia-nav plugin.
 // - Desktop, a product: a panel that opens as a plain list, each topic once.
-//   Pointing at a topic widens the panel with a sub-panel: for each content
-//   type the topic has (Concepts, Guides, Resources), what the type is for,
-//   then its pages by name. The three type overviews sit under the list.
+//   Pointing at a topic opens a sub-panel beside its row, as tall as what it
+//   holds: for each content type the topic has (Concepts, Guides, Resources),
+//   what the type is for, then its pages by name. A type that is one page
+//   shows that page's lede and sections; a topic of four pages or fewer shows
+//   the sections of each page (the plugin reads both from the pages). The
+//   three type overviews sit under the list.
 // - Desktop, `panel: false` (Get started): a plain link.
 // - Phone: one row of the main menu; a tap slides in the section, with its
 //   three types as groups that fold.
@@ -38,6 +41,11 @@ const PANE_W = 408;
 const PRODUCT_PANEL_FULL = LIST_W + PANE_W;
 
 const AIM_HOLD = 240; // ms a row waits when the pointer is heading for the sub-panel
+
+// Where the sub-panel sits beside its row, in px.
+const PANE_LIFT = 12; // the sub-panel starts this far above the row
+const SNAP_TOP = 40; // closer than this to the top of the list: flush with the top
+const SNAP_FOOT = 28; // closer than this to the foot of the list: flush with the foot
 
 const Go = () => (
   <svg className="ia-tn-go" viewBox="0 0 16 16" aria-hidden="true">
@@ -91,7 +99,51 @@ function SubPanel({ row, types, pathname }) {
             {head}
           </div>
         )}
-        {c.links.length > 0 && (
+        {c.links.length > 0 && c.detail && (
+          // A cell with room to spare: each page with what it holds.
+          <div className={clsx("ia-tn-pgs", c.links.length < 2 && "ia-tn-pgs--one")}>
+            {c.links.map((l) => {
+              const here = under(pathname, l.to);
+              const secs = l.secs || [];
+              return (
+                <div key={l.to} className={clsx("ia-tn-pg", c.page && "ia-tn-pg--big")}>
+                  <Link
+                    className={clsx("ia-tn-pg__t", "ia-tn-st", here && "is-here")}
+                    style={{ "--i": i++ }}
+                    to={l.to}
+                    tabIndex={-1}
+                    aria-current={here ? (pathname === l.to ? "page" : "true") : undefined}
+                  >
+                    <span>
+                      <b>{l.label}</b>
+                      {l.lede && <small>{l.lede}</small>}
+                    </span>
+                    {c.page && <Arrow />}
+                  </Link>
+                  {secs.length > 0 && (
+                    <>
+                      {c.page && (
+                        <div className="ia-tn-lab ia-tn-st" style={{ "--i": i++ }}>
+                          On this page
+                        </div>
+                      )}
+                      <ul className={clsx("ia-tn-toc", c.page && secs.length > 3 && "ia-tn-toc--two")}>
+                        {secs.map((x) => (
+                          <li key={x.id}>
+                            <Link className="ia-tn-st" style={{ "--i": i++ }} to={`${l.to}#${x.id}`} tabIndex={-1}>
+                              {x.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {c.links.length > 0 && !c.detail && (
           <ul className={clsx("ia-tn-links", c.links.length < 2 && "ia-tn-links--one")}>
             {c.links.map((l) => {
               const here = under(pathname, l.to);
@@ -159,6 +211,48 @@ function ProductPanel({ label, to, data, pathname, open }) {
       p.classList.remove("no-anim");
     }
     p.dataset.on = "1";
+  }, [at]);
+
+  // The sub-panel is as tall as what it holds and sits beside its row. Its
+  // height and offset are written on the element (`data-h`, `data-top`) for
+  // the surface, which is then asked to follow.
+  useIsomorphicLayoutEffect(() => {
+    const p = pane.current;
+    const root = box.current;
+    if (!p || !root) return;
+    const el = at != null ? root.querySelector(`[data-r="${at}"]`) : null;
+    if (!el) {
+      p.style.height = "";
+      p.style.transform = "";
+      p.dataset.on = "";
+      delete p.dataset.h;
+      delete p.dataset.top;
+      placeSurface();
+      return;
+    }
+    const list = root.querySelector(".ia-tn-sl");
+    const rows = root.querySelector(".ia-tn-sl__rows");
+    let h = 0;
+    Array.from(p.children).forEach((c) => {
+      h = Math.max(h, c.offsetTop + c.offsetHeight);
+    });
+    h += parseFloat(getComputedStyle(p).paddingBottom) || 0;
+    const room = list.offsetHeight;
+    let top = Math.max(0, Math.min(el.offsetTop + rows.offsetTop - list.offsetTop - PANE_LIFT, room - h));
+    if (top < SNAP_TOP) top = 0;
+    if (room >= h && room - (top + h) < SNAP_FOOT) top = room - h;
+    const fresh = p.dataset.on !== "1";
+    if (fresh) p.classList.add("no-anim"); // the first sub-panel appears in place
+    p.style.height = `${h}px`;
+    p.style.transform = top ? `translateY(${top}px)` : "";
+    p.dataset.h = String(h);
+    p.dataset.top = String(top);
+    if (fresh) {
+      void p.offsetWidth; // apply the place before the transition comes back
+      p.classList.remove("no-anim");
+    }
+    p.dataset.on = "1";
+    placeSurface();
   }, [at]);
 
   const track = (e) => {

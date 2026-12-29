@@ -2,10 +2,10 @@
    Top nav (DOC-1834)
    Styles for src/components/topnav, SectionDropdown and
    DevelopersDropdown: the product panel (a plain list, each topic
-   once, and a sub-panel per topic), the hover that forgives, the
-   one surface that glides between panels, and the phone menu (a
-   short list, then one section). Colours come from the --ifm-*
-   tokens.
+   once, and a sub-panel beside the pointed topic, as tall as what
+   it holds), the hover that forgives, the one surface that glides
+   between panels, and the phone menu (a short list, then one
+   section). Colours come from the --ifm-* tokens.
    ============================================================ */
 
 /* ---------- desktop: the item and its chevron ---------- */
@@ -91,9 +91,14 @@
   .navbar .DocSearch-Button .DocSearch-Button-Keys { display: none; }
   .navbar .DocSearch-Button { padding: 0 0.65rem; }
 }
-.ia-tn-gl {
+.ia-tn-surf {
   position: absolute;
   z-index: calc(var(--ifm-z-index-dropdown) - 1);
+  inset: 0;
+  pointer-events: none;
+}
+.ia-tn-gl {
+  position: absolute;
   top: 0;
   left: 0;
   width: 0;
@@ -131,6 +136,43 @@
 .ia-tn-gl.no-anim,
 .ia-tn-ink.no-anim { transition: opacity 0.18s; }
 
+/* Under a product panel the surface is in two parts: the list, and the
+   sub-panel beside the pointed topic, as tall as what it holds. One shadow
+   falls from the whole shape, and two small pieces round the inner corners
+   where the parts meet. */
+.ia-tn-surf.is-split { filter: drop-shadow(0 5px 20px rgba(0, 0, 0, 0.2)); }
+.ia-tn-surf.is-split > .ia-tn-gl { box-shadow: none; }
+.ia-tn-gl2 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-radius: 0 8px 8px 0;
+  background: var(--ifm-dropdown-background-color);
+  opacity: 0;
+  transition:
+    transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.1s;
+}
+.ia-tn-gl2.is-open { opacity: 1; }
+.ia-tn-fil {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  opacity: 0;
+  transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.12s;
+}
+.ia-tn-fil.is-open { opacity: 1; transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s 0.12s; }
+.ia-tn-fil--a { background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--ifm-dropdown-background-color) 10px); }
+.ia-tn-fil--b { background: radial-gradient(circle at 100% 100%, transparent 9.5px, var(--ifm-dropdown-background-color) 10px); }
+.ia-tn-gl2.no-anim,
+.ia-tn-fil.no-anim { transition: opacity 0.18s; }
+
 /* Rows rise in, one after the other (--i is the order of appearance). */
 @keyframes ia-tn-rise {
   from { opacity: 0; transform: translateY(5px); }
@@ -141,12 +183,14 @@
 }
 
 /* ---------- desktop: the product panel ---------- */
-/* A plain list, each topic once (252px). Pointing at a topic widens the
-   panel with its sub-panel (408px): 660px in all, the width the panel is
-   placed for from the start (data-tn-full). */
+/* A plain list, each topic once (252px). Pointing at a topic opens its
+   sub-panel (408px) beside the row: 660px in all, the width the panel is
+   placed for from the start (data-tn-full). The room the sub-panel leaves
+   free is not part of the menu: the page under it stays within reach. */
+.ia-tn__panel:has(> .ia-tn-sp) { pointer-events: none; }
 .ia-tn-sp {
   display: flex;
-  align-items: stretch;
+  align-items: flex-start;
   max-width: calc(100vw - 16px);
   font-weight: 400;
 }
@@ -158,8 +202,10 @@
   display: flex;
   flex: none;
   flex-direction: column;
+  align-self: stretch;
   width: 252px;
   padding: 8px;
+  pointer-events: auto;
 }
 .ia-tn-sl__h {
   display: flex;
@@ -280,16 +326,23 @@
 }
 .ia-tn-sl__f a:hover .ia-type-icon { color: var(--ifm-color-primary); }
 
-/* The sub-panel: beside the list, on the same surface. It wipes in while
-   the surface stretches, at the same pace. */
+/* The sub-panel: beside the pointed topic, as tall as what it holds (the
+   component sets its height and its offset). It wipes in while its part of
+   the surface opens, then follows the pointer from row to row, at the same
+   pace as the surface. */
 .ia-tn-pane {
+  position: relative;
   display: none;
   flex: none;
   width: 408px;
   max-width: calc(100vw - 16px - 252px);
   padding: 10px 12px 12px;
+  overflow: hidden;
   border-left: 1px solid var(--ifm-color-emphasis-200);
+  pointer-events: auto;
+  transition: height 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+.ia-tn-pane.no-anim { transition: none; }
 @keyframes ia-tn-wipe {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0 0 0 0); }
@@ -370,14 +423,104 @@ a.ia-tn-sec__h:hover .ia-tn-arrow { color: var(--ifm-color-primary); transform: 
   color: var(--ifm-color-primary);
 }
 
+/* A page with what it holds, where the sub-panel has room to spare: a type
+   that is one page shows that page's lede and its sections; a topic of four
+   pages or fewer shows the sections of each page. */
+.ia-tn-pgs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 4px;
+  align-items: start;
+}
+.ia-tn-pgs--one { grid-template-columns: 1fr; }
+.ia-tn-pg { min-width: 0; }
+.ia-tn-pg__t {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4.5px 8px;
+  border-radius: 5px;
+  color: var(--ifm-color-emphasis-800);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.ia-tn-pg__t > span { display: block; flex: 1; min-width: 0; }
+.ia-tn-pg__t b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.4;
+  transition: color 0.12s ease;
+}
+.ia-tn-pg__t small {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ifm-color-emphasis-700);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.ia-tn-pg__t:hover { background: var(--ifm-hover-overlay); }
+.ia-tn-pg__t:hover b { color: var(--ifm-color-primary); }
+.ia-tn-pg__t .ia-tn-arrow {
+  width: 12px;
+  height: 12px;
+  margin-top: 4px;
+  color: var(--ifm-color-emphasis-500);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.14s ease;
+}
+.ia-tn-pg__t:hover .ia-tn-arrow { color: var(--ifm-color-primary); transform: translateX(2px); }
+/* The one page of a type, shown whole. */
+.ia-tn-pg--big > .ia-tn-pg__t { padding: 6px 8px 7px; border-radius: 7px; }
+.ia-tn-pg--big > .ia-tn-pg__t b { font-weight: 500; color: var(--ifm-color-emphasis-900); }
+.ia-tn-pg--big > .ia-tn-pg__t:hover { background: color-mix(in srgb, var(--ifm-color-primary) 7%, transparent); }
+.ia-tn-pg--big > .ia-tn-pg__t:hover b { color: var(--ifm-color-primary); }
+.ia-tn-lab {
+  padding: 5px 8px 3px 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.07em;
+  color: var(--ifm-color-emphasis-600);
+  text-transform: uppercase;
+}
+/* Sections: the same thin rule as "On this page" beside an article. */
+.ia-tn-toc {
+  margin: 1px 0 5px 9px;
+  padding: 0;
+  border-left: 1px solid var(--ifm-color-emphasis-300);
+  list-style: none;
+}
+.ia-tn-toc--two {
+  columns: 2;
+  column-gap: 12px;
+  column-rule: 1px solid var(--ifm-color-emphasis-300);
+}
+.ia-tn-toc li { break-inside: avoid; }
+.ia-tn-toc a {
+  display: block;
+  margin-left: -1px;
+  padding: 3px 8px 3px 10px;
+  border-left: 1px solid transparent;
+  border-radius: 0 5px 5px 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ifm-color-emphasis-700);
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+.ia-tn-toc a:hover { border-left-color: var(--ifm-color-primary); color: var(--ifm-color-primary); }
+
 /* Where the reader is: the topic, the type, and the page. */
 .ia-tn-row.is-here,
 .ia-tn-sl__f a.is-here,
 .ia-tn-sl__f a.is-here .ia-type-icon,
 .ia-tn-links a.is-here,
+.ia-tn-pg__t.is-here b,
 a.ia-tn-sec__h.is-here b { color: var(--ifm-color-primary); }
 .ia-tn-row.is-here,
-.ia-tn-links a.is-here { font-weight: 500; }
+.ia-tn-links a.is-here,
+.ia-tn-pg__t.is-here b { font-weight: 500; }
 .dev-row.is-here {
   background: color-mix(in srgb, var(--ifm-color-primary) 9%, transparent);
   box-shadow: inset -3px 0 0 var(--ifm-color-primary);
@@ -596,6 +739,9 @@ a.ia-tn-sec__h.is-here b { color: var(--ifm-color-primary); }
 /* ---------- less motion: everything is instant ---------- */
 @media (prefers-reduced-motion: reduce) {
   .ia-tn-gl,
+  .ia-tn-gl2,
+  .ia-tn-fil,
+  .ia-tn-pane,
   .ia-tn-ink,
   .ia-tn-cv,
   .ia-tn-chip,

@@ -22,13 +22,13 @@ import InitiatePaymentsPrereqs from '../../../partials/_initiate-payments-prereq
 :::
 
 :::info Verification of Payee
-Swan runs [VoP](/payments/concepts/verification-of-payee/integration-options#option-1) on every single SEPA Credit Transfer and shows the result on the consent screen. To show the result in your own interface, [verify the beneficiary](/payments/guides/credit-transfers/sepa/verify-beneficiary) first.
+Swan runs [VoP](/payments/concepts/verification-of-payee/integration-options#option-1) on all single SEPA Credit Transfers and shows the result on the consent screen. To show the result in your own interface, [verify the beneficiary](/payments/guides/credit-transfers/sepa/verify-beneficiary) first.
 :::
 
 ## Send a SEPA Credit Transfer {#guide-sepa}
 
 1. Call the `initiateCreditTransfers` mutation.
-1. Add all required information, marked by an (*) asterisk in API Explorer, including your Swan `accountId` (line 6), and information such as your redirect URL and your transfer amount. 
+1. Add all required information, including your Swan `accountId` (line 6), your redirect URL, and your transfer amount. In the API Explorer, an asterisk (*) marks required information.
 1. Add [an `idempotencyKey`](/build/idempotency) to prevent duplicate payments (line 4).
 1. For this use case, add information about your `sepaBeneficiary`, including their name and <Term id="ibans">IBAN</Term> (lines 10-11).
 1. For `mode`, choose `Regular` to send a basic SEPA Credit Transfer.
@@ -85,12 +85,12 @@ import Environments from '../../../../_shared/partials/_environments.mdx';
 Send a SEPA Credit Transfer with an optional structured or unstructured [invoice reference](/payments/concepts/credit-transfers/label-and-reference#invoice-references) by using the `labelType` and `label` fields.
 
 1. Call the `initiateCreditTransfers` mutation.
-1. Add all required information, marked by an (*) asterisk in API Explorer, including any information such as your consent redirect URL (line 4), your Swan `accountId` (line 5), and your transfer amount (line 7).
+1. Add all required information, including your consent redirect URL (line 4), your Swan `accountId` (line 5), and your transfer amount (line 7). In the API Explorer, an asterisk (*) marks required information.
 1. For this use case, add information about your `sepaBeneficiary`, including their name and IBAN (lines 8-10).
-1. Add `labelType`, choose an option (lines 13-14), and add the reference value in the `label` input.
+1. Add `labelType`, choose an option (line 13), and add the reference value in the `label` input (line 14).
 1. Add the `InitiateCreditTransfersSuccessPayload` (line 18).
 1. Add the consent URL to the success payload (line 25): `statusInfo` > `PaymentConsentPending` > `consent` > `consentUrl`.
-1. Add [rejections](/build/errors-rejections#using-rejections) (lines 31-56). The sample handles five of the six rejection types in the [`InitiateCreditTransfersPayload` union](https://api-reference.swan.io/unions/initiate-credit-transfers-payload/); `IdempotencyConflictRejection` isn't shown.
+1. Add [rejections](/build/errors-rejections#using-rejections) (lines 31-56). The sample handles five of the six rejection types in the [`InitiateCreditTransfersPayload` union](https://api-reference.swan.io/unions/initiate-credit-transfers-payload/). `IdempotencyConflictRejection` isn't shown.
 
 <a href="https://explorer.swan.io?query=bXV0YXRpb24gaW5pdGlhdGVXaXRoTGFiZWxUeXBlIHsKICBpbml0aWF0ZUNyZWRpdFRyYW5zZmVycygKICAgIGlucHV0OiB7CiAgICAgIGNvbnNlbnRSZWRpcmVjdFVybDogIiRZT1VSX1JFRElSRUNUX1VSTCIKICAgICAgYWNjb3VudElkOiAiJFlPVVJfQUNDT1VOVF9JRCIKICAgICAgY3JlZGl0VHJhbnNmZXJzOiB7CiAgICAgICAgYW1vdW50OiB7IHZhbHVlOiAiMTAwIiwgY3VycmVuY3k6ICJFVVIiIH0KICAgICAgICBzZXBhQmVuZWZpY2lhcnk6IHsKICAgICAgICAgIGliYW46ICJJVDIzUDAzMDAyMDMyODA2MzIxMjM1NTM3NDgiCiAgICAgICAgICBuYW1lOiAiRnJhbmNlc2NhIFZlcnJpbGxpIgogICAgICAgICAgc2F2ZTogZmFsc2UKICAgICAgICB9CiAgICAgICAgbGFiZWxUeXBlOiBPZ21WY3MKICAgICAgICBsYWJlbDogIjAwMDAwMDAwMDA5NyIKICAgICAgfQogICAgfQogICkgewogICAgLi4uIG9uIEluaXRpYXRlQ3JlZGl0VHJhbnNmZXJzU3VjY2Vzc1BheWxvYWQgewogICAgICBfX3R5cGVuYW1lCiAgICAgIHBheW1lbnQgewogICAgICAgIHN0YXR1c0luZm8gewogICAgICAgICAgLi4uIG9uIFBheW1lbnRDb25zZW50UGVuZGluZyB7CiAgICAgICAgICAgIF9fdHlwZW5hbWUKICAgICAgICAgICAgY29uc2VudCB7CiAgICAgICAgICAgICAgY29uc2VudFVybAogICAgICAgICAgICB9CiAgICAgICAgICB9CiAgICAgICAgfQogICAgICB9CiAgICB9CiAgICAuLi4gb24gVmFsaWRhdGlvblJlamVjdGlvbiB7CiAgICAgIF9fdHlwZW5hbWUKICAgICAgZmllbGRzIHsKICAgICAgICBjb2RlCiAgICAgICAgbWVzc2FnZQogICAgICAgIHBhdGgKICAgICAgfQogICAgICBtZXNzYWdlCiAgICB9CiAgICAuLi4gb24gQmVuZWZpY2lhcnlWZXJpZmljYXRpb25Ub2tlbkFscmVhZHlDb25zdW1lZFJlamVjdGlvbiB7CiAgICAgIF9fdHlwZW5hbWUKICAgICAgbWVzc2FnZQogICAgICBiZW5lZmljaWFyeVZlcmlmaWNhdGlvblRva2VucwogICAgfQogICAgLi4uIG9uIEludGVybmFsRXJyb3JSZWplY3Rpb24gewogICAgICBfX3R5cGVuYW1lCiAgICAgIG1lc3NhZ2UKICAgIH0KICAgIC4uLiBvbiBGb3JiaWRkZW5SZWplY3Rpb24gewogICAgICBfX3R5cGVuYW1lCiAgICAgIG1lc3NhZ2UKICAgIH0KICAgIC4uLiBvbiBBY2NvdW50Tm90Rm91bmRSZWplY3Rpb24gewogICAgICBpZAogICAgICBtZXNzYWdlCiAgICB9CiAgfQp9Cg%3D%3D&tab=api" className="explorer-badge">Open in API Explorer</a>
 
@@ -158,7 +158,7 @@ mutation initiateWithLabelType {
 ## Send an Instant SEPA Credit Transfer {#guide-instant}
 
 1. Call the `initiateCreditTransfers` mutation.
-1. Add all required information, marked by an (*) asterisk in API Explorer, including your Swan `accountId` (line 6), and information such as your redirect URL and your transfer amount.
+1. Add all required information, including your Swan `accountId` (line 6), your redirect URL, and your transfer amount. In the API Explorer, an asterisk (*) marks required information.
 1. Add [an `idempotencyKey`](/build/idempotency) to prevent duplicate payments (line 4).
 1. For this use case, add information about your `sepaBeneficiary`, including their name and IBAN (lines 10-11).
 1. For `mode`, choose `InstantWithFallback`, which begins as an instant transfer but falls back to a regular transfer if instant isn't available.
@@ -211,7 +211,7 @@ mutation SepaInstant {
 Send an internal credit transfer within Swan's network using the beneficiary's Swan account number.
 
 1. Call the `initiateCreditTransfers` mutation.
-1. Add all required information, marked by an (*) asterisk in API Explorer, including your Swan `accountId` (line 6), and information such as your redirect URL and your transfer amount. 
+1. Add all required information, including your Swan `accountId` (line 6), your redirect URL, and your transfer amount. In the API Explorer, an asterisk (*) marks required information.
 1. Add [an `idempotencyKey`](/build/idempotency) to prevent duplicate payments (line 4).
 1. For this use case, add information about your `swanAccountBeneficiary` instead of a SEPA beneficiary, including their name and Swan account number (lines 10-11).
 1. Add the `InitiateCreditTransfersSuccessPayload` payload.
@@ -267,13 +267,12 @@ Send up to 2500 credit transfers in a single API call.
 You can send a mix of SEPA Credit Transfers, Instant SEPA Credit Transfers, and Swan Internal Credit Transfers in the same mutation.
 
 1. Call the `initiateCreditTransfers` mutation.
-1. Add all required information, marked by an (*) asterisk in API Explorer, including your Swan `accountId` (line 6), and information such as your redirect URL.
+1. Add all required information, including your Swan `accountId` (line 6) and your redirect URL. In the API Explorer, an asterisk (*) marks required information.
 1. Add [an `idempotencyKey`](/build/idempotency) to prevent duplicate payments (line 4).
-1. Add a beneficiary block for each of your beneficiaries. The beneficiary block includes:
-    - `amount`, meaning you can send a different amount to each beneficiary (in euros).
-    - `sepaBeneficiary` or `swanAccountBeneficiary` object.
-    - `mode` (optional), meaning you can send instant and regular transfers with the same API call.
-    - The example blocks (lines 9-16, 19-26, and 29-35) model different configurations.
+1. Add a beneficiary block for each of your beneficiaries. The example blocks (lines 9-16, 19-26, and 29-35) model different configurations. The beneficiary block includes:
+    - `amount` (in euros), meaning you can send a different amount to each beneficiary
+    - `sepaBeneficiary` or `swanAccountBeneficiary` object
+    - `mode` (optional), meaning you can send instant and regular transfers with the same API call
 1. Add the `InitiateCreditTransfersSuccessPayload` payload.
 1. Add the consent URL to the success payload (line 49): `statusInfo` > `PaymentConsentPending` > `consent` > `consentUrl`.
 1. Add [rejections](/build/errors-rejections#using-rejections) (not shown).
@@ -437,11 +436,12 @@ The query returns the `categoryPurpose` Swan recorded on the transaction (line 9
 
 ## Identify the initiating user {#initiating-user}
 
-Identify which user initiated a credit transfer by querying the payment before consent is granted, or by storing user details at the time of initiation.
+To identify which user initiated a credit transfer, query the payment before consent is granted, or store user details at initiation.
 
 ### Query the payment before consent is granted {#query-payment}
 
-While a payment is in `ConsentPending` status, you can query the payment's `statusInfo` to access the `consent` object, which contains the `userId` and full `user` details for the user who must <Term id="consent">consent</Term> to the transfer.
+While a payment has the status `ConsentPending`, you can query its `statusInfo` to access the `consent` object.
+This object contains the `userId` and full `user` details for the user who must <Term id="consent">consent</Term> to the transfer.
 
 Once the payment moves to `Initiated` or `Rejected`, the `PaymentConsentPending` fragment returns null and user information is no longer available through this method.
 
@@ -476,10 +476,10 @@ query GetPaymentInitiator {
 
 ### Store user information at initiation {#store-at-initiation}
 
-For reliable, long-term access to initiator information, store the user details at the time you initiate the transfer.
+For reliable, long-term access to initiator information, store the user details when you initiate the transfer.
 
 The `initiateCreditTransfers` mutation requires a [user access token](/build/authentication/user-access-tokens#tokens-user), which identifies the initiating user.
-When you call the mutation successfully, store the user ID or <Term id="account-membership">account membership</Term> ID alongside the `paymentId` returned in the response.
+When the mutation succeeds, store the user ID or <Term id="account-membership">account membership</Term> ID alongside the `paymentId` returned in the response.
 
 ## Payload {#payload}
 
@@ -513,5 +513,5 @@ If you're sending multiple transfers, your user consents to all of them with a s
 
 :::danger Rejected
 If your <Term id="transactions">transaction</Term> is created with the status `Rejected`, learn why in the `rejectedReasonCode` field.
-For example, the rejection could be due to insufficient funds, or communication between Swan and the other bank timed out.
+For example, the rejection could be due to insufficient funds or to a communication timeout between Swan and the other bank.
 :::

@@ -14,7 +14,7 @@ related:
 
 Use the `verifyBeneficiary` mutation to verify beneficiary details before initiating <Term id="credit-transfer">SEPA Credit Transfers</Term>.
 
-This is [Option 2: Custom verification](/payments/concepts/verification-of-payee/integration-options#option-2): you show the result to the user yourself. It's required for bulk credit transfers when [tokens are mandatory for the account](/payments/concepts/verification-of-payee/bulk-transfers#account-settings); for single transfers, Swan can [run the check for you](/payments/concepts/verification-of-payee/integration-options#option-1).
+This is [Option 2: Custom verification](/payments/concepts/verification-of-payee/integration-options#option-2): you show the result to the user yourself. It's required for bulk credit transfers when [tokens are mandatory for the account](/payments/concepts/verification-of-payee/bulk-transfers#account-settings). For single transfers, Swan can [run the check for you](/payments/concepts/verification-of-payee/integration-options#option-1).
 
 :::tip Prerequisites
 - You need a [project access token](/build/authentication/project-access-tokens#tokens-project) or a [user access token](/build/authentication/user-access-tokens#tokens-user).
@@ -33,8 +33,8 @@ This is [Option 2: Custom verification](/payments/concepts/verification-of-payee
 
 Call the mutation with the beneficiary details ([`beneficiaryInput`](https://api-reference.swan.io/inputs/beneficiary-input/)) you want to verify.
 
-The `verifyBeneficiary` mutation accepts different types of beneficiary inputs.
 The beneficiary name can't exceed 70 characters.
+The `verifyBeneficiary` mutation accepts these types of beneficiary input:
 
 - **SEPA beneficiary** (`sepa`): For external SEPA Credit Transfers using <Term id="ibans">IBAN</Term> and name.
 - **Swan account** (`swanAccount`): For internal transfers between Swan accounts.
@@ -99,8 +99,8 @@ The mutation returns one of the four [VoP results](/payments/concepts/verificati
 | `VerificationNotPossible` | The beneficiary couldn't be verified, for example because of an invalid IBAN format or because the beneficiary's bank didn't answer in time. | Verify beneficiary details carefully before proceeding. |
 
 #### Returned parameters
-- **`status`**: Verification result (see previous table).
-- **`beneficiaryVerificationToken`**: A unique token identifying the <Term id="verification-of-payee">VoP</Term> result, valid for use in subsequent credit transfer initiations.
+- **`status`**: Verification result (see the results table).
+- **`beneficiaryVerificationToken`**: A unique token that identifies the <Term id="verification-of-payee">VoP</Term> result. You use it to initiate the credit transfer.
 - **`expiresAt`**: Token expiration timestamp.
 - **`nameSuggestion`**: Available for `CloseMatch` results only.
 
@@ -125,7 +125,7 @@ The mutation returns one of the four [VoP results](/payments/concepts/verificati
 
 ### Custom UX examples {#custom-ux-examples}
 
-Examples of how to present VoP verification results in your Web Banking interface. You can decide the level of friction and optional actions to display.
+These examples show how to present VoP results in your Web Banking interface. You can decide the level of friction and the optional actions to display.
 
 <Tabs>
   <TabItem value="match" label="Match" id="custom-ux-match" default>
@@ -151,9 +151,9 @@ Examples of how to present VoP verification results in your Web Banking interfac
     #### Custom UX: no match result
 
     **Recommended actions**: 
-    - Clear warning about the mismatch.
-    - Option to edit the beneficiary details.
-    - Option to verify the IBAN with recipient.
+    - Display a clear warning about the mismatch.
+    - Offer an option to edit the beneficiary details.
+    - Offer an option to verify the IBAN with the recipient.
     - Allow proceeding with caution.
     
     ![VoP No match Web Banking screen](../../../../images/payments/credit-transfers/vop/PC_no_match.png)
@@ -165,7 +165,7 @@ Examples of how to present VoP verification results in your Web Banking interfac
     **Recommended actions**: 
     - Explain verification is unavailable.
     - Suggest checking the IBAN format.
-    - Option to contact the recipient's bank.
+    - Offer an option to contact the recipient's bank.
     - Allow proceeding with caution.
     
     ![Verification not possible Web Banking screen](../../../../images/payments/credit-transfers/vop/PC_no_verif.png)
@@ -174,7 +174,7 @@ Examples of how to present VoP verification results in your Web Banking interfac
 
 ## Step 3: Use the verification token {#step-3}
 
-Include the `beneficiaryVerificationToken` when initiating the credit transfer instead of providing full beneficiary details.
+When you initiate the credit transfer, include the `beneficiaryVerificationToken` instead of the full beneficiary details.
 
 <a href="https://explorer.swan.io/?query=bXV0YXRpb24gSW5pdGlhdGVDcmVkaXRUcmFuc2ZlcldpdGhWZXJpZmljYXRpb25Ub2tlbiB7CiAgaW5pdGlhdGVDcmVkaXRUcmFuc2ZlcnMoCiAgICBpbnB1dDogewogICAgICBjcmVkaXRUcmFuc2ZlcnM6IHsKICAgICAgICBhbW91bnQ6IHsgdmFsdWU6ICIxMCIsIGN1cnJlbmN5OiAiRVVSIiB9CiAgICAgICAgYmVuZWZpY2lhcnlWZXJpZmljYXRpb25Ub2tlbjogIiRZT1VSX0JFTkVGSUNJQVJZX1ZFUklGSUNBVElPTl9UT0tFTiIKICAgICAgfQogICAgICBjb25zZW50UmVkaXJlY3RVcmw6ICJodHRwczovL3d3dy5zd2FuLmlvLyIKICAgICAgYWNjb3VudElkOiAiJFlPVVJfQUNDT1VOVF9JRCIKICAgIH0KICApIHsKICAgIC4uLiBvbiBJbml0aWF0ZUNyZWRpdFRyYW5zZmVyc1N1Y2Nlc3NQYXlsb2FkIHsKICAgICAgX190eXBlbmFtZQogICAgICBiZW5lZmljaWFyeVZlcmlmaWNhdGlvblJlc3VsdHMgewogICAgICAgIHN0YXR1cwogICAgICAgIC4uLiBvbiBWZXJpZnlCZW5lZmljaWFyeU1hdGNoIHsKICAgICAgICAgIF9fdHlwZW5hbWUKICAgICAgICAgIHN0YXR1cwogICAgICAgIH0KICAgICAgfQogICAgICBwYXltZW50IHsKICAgICAgICBzdGF0dXNJbmZvIHsKICAgICAgICAgIC4uLiBvbiBQYXltZW50Q29uc2VudFBlbmRpbmcgewogICAgICAgICAgICBfX3R5cGVuYW1lCiAgICAgICAgICAgIGNvbnNlbnQgewogICAgICAgICAgICAgIGNvbnNlbnRVcmwKICAgICAgICAgICAgfQogICAgICAgICAgfQogICAgICAgIH0KICAgICAgfQogICAgfQogIH0KfQo%3D&tab=api" className="explorer-badge">Open in API Explorer</a>
 
@@ -214,7 +214,7 @@ mutation InitiateCreditTransferWithVerificationToken {
 }
 ```
 
-The `InitiateCreditTransfersSuccessPayload` includes the `beneficiaryVerificationResults`, an array of `VerifyBeneficiaryResult` objects. Results are ordered in the same sequence as the credit transfers in your request.
+The `InitiateCreditTransfersSuccessPayload` includes the `beneficiaryVerificationResults`, an array of `VerifyBeneficiaryResult` objects. Results are in the same order as the credit transfers in your request.
 
 :::note Result ordering
 On the consent screen, results are reordered by risk status for a clearer display: `NoMatch` → `NotPossible` → `CloseMatch` → `Match`.
@@ -268,11 +268,11 @@ When you initiate a credit transfer using a token, the same membership rights ap
 
 ## Saving beneficiaries during verification {#saving-beneficiaries}
 
-When you verify a SEPA beneficiary or a Swan account, you can set `save` to `true`. Nothing is saved when `verifyBeneficiary` returns: the request travels inside the token. When the token is used to initiate a credit transfer, Swan creates the trusted beneficiary in `ConsentPending`; it becomes `Enabled` once the user consents to the payment, as with [Add a beneficiary](/payments/guides/credit-transfers/sepa/add-beneficiary). Refer to [trusted beneficiary statuses](/payments/concepts/credit-transfers/statuses#beneficiaries-statuses).
+When you verify a SEPA beneficiary or a Swan account, you can set `save` to `true`. Nothing is saved when `verifyBeneficiary` returns: the request travels inside the token. When the token is used to initiate a credit transfer, Swan creates the trusted beneficiary with the status `ConsentPending`. The beneficiary becomes `Enabled` once the user consents to the payment, as with [Add a beneficiary](/payments/guides/credit-transfers/sepa/add-beneficiary). Refer to [trusted beneficiary statuses](/payments/concepts/credit-transfers/statuses#beneficiaries-statuses).
 
 ## Get a beneficiary verification result {#get-result}
 
-You can retrieve the beneficiary verification result from a <Term id="transactions">transaction</Term> by using the `beneficiaryVerificationResult` field available in `transaction` query, `transactions`, [`standingOrder`](https://explorer.swan.io?query=cXVlcnkgTXlRdWVyeSB7CiAgc3RhbmRpbmdPcmRlcihzdGFuZGluZ09yZGVySWQ6ICIiKSB7CiAgICB0cmFuc2FjdGlvbnMgewogICAgICBlZGdlcyB7CiAgICAgICAgbm9kZSB7CiAgICAgICAgICAuLi4gb24gU0VQQUNyZWRpdFRyYW5zZmVyVHJhbnNhY3Rpb24gewogICAgICAgICAgICBpZAogICAgICAgICAgICBiZW5lZmljaWFyeVZlcmlmaWNhdGlvblJlc3VsdCB7CiAgICAgICAgICAgICAgLi4uIG9uIFZlcmlmeUJlbmVmaWNpYXJ5Q2xvc2VNYXRjaCB7CiAgICAgICAgICAgICAgICBfX3R5cGVuYW1lCiAgICAgICAgICAgICAgICBuYW1lU3VnZ2VzdGlvbgogICAgICAgICAgICAgICAgc3RhdHVzCiAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgICB9CiAgICAgICAgfQogICAgICB9CiAgICB9CiAgfQp9Cg%3D%3D&tab=api), [`trustedBeneficiary`](https://explorer.swan.io?query=cXVlcnkgTXlRdWVyeSB7CiAgdHJ1c3RlZEJlbmVmaWNpYXJ5KGlkOiAiIikgewogICAgdHJhbnNhY3Rpb25zIHsKICAgICAgZWRnZXMgewogICAgICAgIG5vZGUgewogICAgICAgICAgLi4uIG9uIFNFUEFDcmVkaXRUcmFuc2ZlclRyYW5zYWN0aW9uIHsKICAgICAgICAgICAgaWQKICAgICAgICAgICAgYmVuZWZpY2lhcnlWZXJpZmljYXRpb25SZXN1bHQgewogICAgICAgICAgICAgIHN0YXR1cwogICAgICAgICAgICAgIC4uLiBvbiBWZXJpZnlCZW5lZmljaWFyeUNsb3NlTWF0Y2ggewogICAgICAgICAgICAgICAgX190eXBlbmFtZQogICAgICAgICAgICAgICAgbmFtZVN1Z2dlc3Rpb24KICAgICAgICAgICAgICAgIHN0YXR1cwogICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgICAgfQogICAgICAgIH0KICAgICAgfQogICAgfQogIH0KfQo%3D&tab=api), [`account`](https://explorer.swan.io?query=cXVlcnkgTXlRdWVyeSB7CiAgYWNjb3VudChhY2NvdW50SWQ6ICIiKSB7CiAgICB0cmFuc2FjdGlvbnMgewogICAgICBlZGdlcyB7CiAgICAgICAgbm9kZSB7CiAgICAgICAgICAuLi4gb24gU0VQQUNyZWRpdFRyYW5zZmVyVHJhbnNhY3Rpb24gewogICAgICAgICAgICBpZAogICAgICAgICAgICBiZW5lZmljaWFyeVZlcmlmaWNhdGlvblJlc3VsdCB7CiAgICAgICAgICAgICAgc3RhdHVzCiAgICAgICAgICAgICAgLi4uIG9uIFZlcmlmeUJlbmVmaWNpYXJ5Q2xvc2VNYXRjaCB7CiAgICAgICAgICAgICAgICBfX3R5cGVuYW1lCiAgICAgICAgICAgICAgICBuYW1lU3VnZ2VzdGlvbgogICAgICAgICAgICAgICAgc3RhdHVzCiAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgICB9CiAgICAgICAgfQogICAgICB9CiAgICB9CiAgfQp9Cg%3D%3D&tab=api), and [`accounts`](https://explorer.swan.io?query=cXVlcnkgTXlRdWVyeSB7CiAgYWNjb3VudHMgewogICAgZWRnZXMgewogICAgICBub2RlIHsKICAgICAgICB0cmFuc2FjdGlvbnMgewogICAgICAgICAgZWRnZXMgewogICAgICAgICAgICBub2RlIHsKICAgICAgICAgICAgICAuLi4gb24gU0VQQUNyZWRpdFRyYW5zZmVyVHJhbnNhY3Rpb24gewogICAgICAgICAgICAgICAgaWQKICAgICAgICAgICAgICAgIGJlbmVmaWNpYXJ5VmVyaWZpY2F0aW9uUmVzdWx0IHsKICAgICAgICAgICAgICAgICAgc3RhdHVzCiAgICAgICAgICAgICAgICAgIC4uLiBvbiBWZXJpZnlCZW5lZmljaWFyeUNsb3NlTWF0Y2ggewogICAgICAgICAgICAgICAgICAgIF9fdHlwZW5hbWUKICAgICAgICAgICAgICAgICAgICBuYW1lU3VnZ2VzdGlvbgogICAgICAgICAgICAgICAgICAgIHN0YXR1cwogICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgIC4uLiBvbiBWZXJpZnlCZW5lZmljaWFyeU1hdGNoIHsKICAgICAgICAgICAgICAgICAgICBfX3R5cGVuYW1lCiAgICAgICAgICAgICAgICAgICAgc3RhdHVzCiAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgLi4uIG9uIFZlcmlmeUJlbmVmaWNpYXJ5Tm9NYXRjaCB7CiAgICAgICAgICAgICAgICAgICAgX190eXBlbmFtZQogICAgICAgICAgICAgICAgICAgIHN0YXR1cwogICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgIC4uLiBvbiBWZXJpZnlCZW5lZmljaWFyeU5vdFBvc3NpYmxlIHsKICAgICAgICAgICAgICAgICAgICBfX3R5cGVuYW1lCiAgICAgICAgICAgICAgICAgICAgc3RhdHVzCiAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICAgIH0KICAgICAgICB9CiAgICAgICAgfQogICAgICB9CiAgICB9CiAgfQp9Cg%3D%3D&tab=api) queries.
+You can retrieve the beneficiary verification result from a <Term id="transactions">transaction</Term> by using the `beneficiaryVerificationResult` field, available in the `transaction`, `transactions`, [`standingOrder`](https://explorer.swan.io?query=cXVlcnkgTXlRdWVyeSB7CiAgc3RhbmRpbmdPcmRlcihzdGFuZGluZ09yZGVySWQ6ICIiKSB7CiAgICB0cmFuc2FjdGlvbnMgewogICAgICBlZGdlcyB7CiAgICAgICAgbm9kZSB7CiAgICAgICAgICAuLi4gb24gU0VQQUNyZWRpdFRyYW5zZmVyVHJhbnNhY3Rpb24gewogICAgICAgICAgICBpZAogICAgICAgICAgICBiZW5lZmljaWFyeVZlcmlmaWNhdGlvblJlc3VsdCB7CiAgICAgICAgICAgICAgLi4uIG9uIFZlcmlmeUJlbmVmaWNpYXJ5Q2xvc2VNYXRjaCB7CiAgICAgICAgICAgICAgICBfX3R5cGVuYW1lCiAgICAgICAgICAgICAgICBuYW1lU3VnZ2VzdGlvbgogICAgICAgICAgICAgICAgc3RhdHVzCiAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgICB9CiAgICAgICAgfQogICAgICB9CiAgICB9CiAgfQp9Cg%3D%3D&tab=api), [`trustedBeneficiary`](https://explorer.swan.io?query=cXVlcnkgTXlRdWVyeSB7CiAgdHJ1c3RlZEJlbmVmaWNpYXJ5KGlkOiAiIikgewogICAgdHJhbnNhY3Rpb25zIHsKICAgICAgZWRnZXMgewogICAgICAgIG5vZGUgewogICAgICAgICAgLi4uIG9uIFNFUEFDcmVkaXRUcmFuc2ZlclRyYW5zYWN0aW9uIHsKICAgICAgICAgICAgaWQKICAgICAgICAgICAgYmVuZWZpY2lhcnlWZXJpZmljYXRpb25SZXN1bHQgewogICAgICAgICAgICAgIHN0YXR1cwogICAgICAgICAgICAgIC4uLiBvbiBWZXJpZnlCZW5lZmljaWFyeUNsb3NlTWF0Y2ggewogICAgICAgICAgICAgICAgX190eXBlbmFtZQogICAgICAgICAgICAgICAgbmFtZVN1Z2dlc3Rpb24KICAgICAgICAgICAgICAgIHN0YXR1cwogICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgICAgfQogICAgICAgIH0KICAgICAgfQogICAgfQogIH0KfQo%3D&tab=api), [`account`](https://explorer.swan.io?query=cXVlcnkgTXlRdWVyeSB7CiAgYWNjb3VudChhY2NvdW50SWQ6ICIiKSB7CiAgICB0cmFuc2FjdGlvbnMgewogICAgICBlZGdlcyB7CiAgICAgICAgbm9kZSB7CiAgICAgICAgICAuLi4gb24gU0VQQUNyZWRpdFRyYW5zZmVyVHJhbnNhY3Rpb24gewogICAgICAgICAgICBpZAogICAgICAgICAgICBiZW5lZmljaWFyeVZlcmlmaWNhdGlvblJlc3VsdCB7CiAgICAgICAgICAgICAgc3RhdHVzCiAgICAgICAgICAgICAgLi4uIG9uIFZlcmlmeUJlbmVmaWNpYXJ5Q2xvc2VNYXRjaCB7CiAgICAgICAgICAgICAgICBfX3R5cGVuYW1lCiAgICAgICAgICAgICAgICBuYW1lU3VnZ2VzdGlvbgogICAgICAgICAgICAgICAgc3RhdHVzCiAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgICB9CiAgICAgICAgfQogICAgICB9CiAgICB9CiAgfQp9Cg%3D%3D&tab=api), and [`accounts`](https://explorer.swan.io?query=cXVlcnkgTXlRdWVyeSB7CiAgYWNjb3VudHMgewogICAgZWRnZXMgewogICAgICBub2RlIHsKICAgICAgICB0cmFuc2FjdGlvbnMgewogICAgICAgICAgZWRnZXMgewogICAgICAgICAgICBub2RlIHsKICAgICAgICAgICAgICAuLi4gb24gU0VQQUNyZWRpdFRyYW5zZmVyVHJhbnNhY3Rpb24gewogICAgICAgICAgICAgICAgaWQKICAgICAgICAgICAgICAgIGJlbmVmaWNpYXJ5VmVyaWZpY2F0aW9uUmVzdWx0IHsKICAgICAgICAgICAgICAgICAgc3RhdHVzCiAgICAgICAgICAgICAgICAgIC4uLiBvbiBWZXJpZnlCZW5lZmljaWFyeUNsb3NlTWF0Y2ggewogICAgICAgICAgICAgICAgICAgIF9fdHlwZW5hbWUKICAgICAgICAgICAgICAgICAgICBuYW1lU3VnZ2VzdGlvbgogICAgICAgICAgICAgICAgICAgIHN0YXR1cwogICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgIC4uLiBvbiBWZXJpZnlCZW5lZmljaWFyeU1hdGNoIHsKICAgICAgICAgICAgICAgICAgICBfX3R5cGVuYW1lCiAgICAgICAgICAgICAgICAgICAgc3RhdHVzCiAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgLi4uIG9uIFZlcmlmeUJlbmVmaWNpYXJ5Tm9NYXRjaCB7CiAgICAgICAgICAgICAgICAgICAgX190eXBlbmFtZQogICAgICAgICAgICAgICAgICAgIHN0YXR1cwogICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgIC4uLiBvbiBWZXJpZnlCZW5lZmljaWFyeU5vdFBvc3NpYmxlIHsKICAgICAgICAgICAgICAgICAgICBfX3R5cGVuYW1lCiAgICAgICAgICAgICAgICAgICAgc3RhdHVzCiAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICAgIH0KICAgICAgICB9CiAgICAgICAgfQogICAgICB9CiAgICB9CiAgfQp9Cg%3D%3D&tab=api) queries.
 Call the `transaction` query with the `beneficiaryVerificationResult` field on the `SEPACreditTransferTransaction` inline fragment.
 For close matches, use the `VerifyBeneficiaryCloseMatch` inline fragment to retrieve the `nameSuggestion` field containing the correct name returned by the receiving bank.
 

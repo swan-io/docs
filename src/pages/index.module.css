@@ -99,7 +99,16 @@
   align-items: center;
   gap: 14px;
   padding: 68px 24px 124px;
-  background: linear-gradient(135deg, #5332a6 0%, #6a4bc0 46%, #8e73d8 100%);
+  /* One dial for how vivid the hero is: 1 is the full brand purple (#5332a6
+     to #8e73d8). It scales the saturation of the gradient and of the three
+     lights; hue and lightness stay, so the white title reads the same. */
+  --hero-saturation: 0.7;
+  background: linear-gradient(
+    135deg,
+    hsl(257 calc(53.7% * var(--hero-saturation)) 42.4%) 0%,
+    hsl(256 calc(48.1% * var(--hero-saturation)) 52.4%) 46%,
+    hsl(256 calc(56.4% * var(--hero-saturation)) 64.9%) 100%
+  );
   text-align: center;
 }
 /* a soft light under the pointer */
@@ -128,6 +137,47 @@
   line-height: 1.6;
   color: rgba(255, 255, 255, 0.86);
 }
+/* the title arrives word by word, then a line draws under "build" */
+.word {
+  display: inline-block;
+  animation: word 0.75s var(--hp-ease) calc(0.1s + var(--i) * 0.075s) backwards;
+}
+.underlined {
+  position: relative;
+  display: inline-block;
+}
+.underline {
+  position: absolute;
+  left: -3%;
+  bottom: -0.13em;
+  width: 106%;
+  height: 0.26em;
+  overflow: visible;
+  pointer-events: none;
+}
+.underline path {
+  fill: none;
+  stroke: hsl(11 calc(100% * var(--hero-saturation)) 82%);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: vgDraw 0.7s cubic-bezier(0.6, 0, 0.2, 1) 0.95s backwards;
+}
+.hero > p {
+  animation: fade 0.7s ease 0.6s backwards;
+}
+@keyframes word {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em);
+    filter: blur(8px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
 
 /* three slow lights and a dot grid behind the title */
 .mesh {
@@ -148,14 +198,14 @@
   top: -190px;
   width: 440px;
   height: 440px;
-  background: rgba(196, 172, 255, 0.5);
+  background: hsl(257 calc(100% * var(--hero-saturation)) 83.7% / 0.5);
 }
 .mesh i:nth-child(2) {
   right: -70px;
   top: -150px;
   width: 400px;
   height: 400px;
-  background: rgba(255, 160, 138, 0.44);
+  background: hsl(11 calc(100% * var(--hero-saturation)) 77.1% / 0.44);
   animation-name: meshB;
   animation-duration: 21s;
 }
@@ -164,7 +214,7 @@
   bottom: -230px;
   width: 480px;
   height: 320px;
-  background: rgba(52, 24, 140, 0.55);
+  background: hsl(254.5 calc(70.7% * var(--hero-saturation)) 32.2% / 0.55);
   animation-name: meshC;
   animation-duration: 25s;
 }
@@ -198,6 +248,7 @@
 
 /* the search field: a button that opens the site search */
 .search {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -214,7 +265,7 @@
   text-align: left;
   cursor: text;
   box-shadow: 0 22px 46px -20px rgba(28, 10, 80, 0.7);
-  transition: box-shadow 0.2s;
+  transition: box-shadow 0.2s, scale 0.2s var(--hp-ease);
 }
 .search:hover,
 .search:focus-visible {
@@ -259,6 +310,81 @@
   font-size: 12px;
   color: var(--ifm-color-primary-light);
 }
+/* a light circles the field: one dot moved by transform, inside a wrapper
+   masked down to a 3px border, so it costs nothing while the page is at rest */
+.ring {
+  position: absolute;
+  inset: -3px;
+  padding: 3px;
+  overflow: hidden;
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.3);
+  pointer-events: none;
+  container-type: size;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.ring i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 300px;
+  height: 300px;
+  margin: -150px 0 0 -150px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fff 0,
+    #fff 22%,
+    hsl(11 calc(100% * var(--hero-saturation)) 86%) 46%,
+    hsl(257 calc(100% * var(--hero-saturation)) 86% / 0.5) 72%,
+    transparent
+  );
+  animation: orbit 6.5s linear infinite;
+  will-change: transform;
+}
+/* and a soft glow breathes behind it */
+.search::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 0 46px 8px hsl(11 calc(100% * var(--hero-saturation)) 86% / 0.4), 0 0 110px 26px hsl(257 calc(100% * var(--hero-saturation)) 88% / 0.34);
+  animation: breathe 3.8s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.paused .ring i,
+.paused .search::after {
+  animation-play-state: paused;
+}
+/* the four sides of the field, timed by their length */
+@keyframes orbit {
+  0% {
+    transform: translate(0, 0);
+  }
+  45.8% {
+    transform: translate(100cqw, 0);
+  }
+  50% {
+    transform: translate(100cqw, 100cqh);
+  }
+  95.8% {
+    transform: translate(0, 100cqh);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes breathe {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
 
 /* Changelog and API Reference */
 .pills {
@@ -283,7 +409,7 @@
   line-height: 1;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
-  transition: border-color 0.2s, background 0.2s, transform 0.2s var(--hp-ease);
+  transition: border-color 0.2s, background 0.2s, transform 0.2s var(--hp-ease), scale 0.2s var(--hp-ease);
 }
 .pill:hover {
   border-color: rgba(255, 255, 255, 0.45);
@@ -371,6 +497,7 @@
   font-weight: 600;
   color: var(--ifm-color-primary);
   white-space: nowrap;
+  transition: scale 0.2s var(--hp-ease);
 }
 
 /* ---------- Get started: a card that overlaps the hero ---------- */
@@ -406,6 +533,7 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  container-type: inline-size;
 }
 /* the rail between the first and the last stop */
 .path::before {
@@ -417,6 +545,59 @@
   height: 2px;
   border-radius: 2px;
   background: color-mix(in srgb, var(--ifm-color-primary) 20%, transparent);
+  transform-origin: 0 50%;
+  animation: rail 1s var(--hp-ease) 0.3s backwards;
+}
+/* the rail fills up to the stop under the pointer */
+.path::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: calc(50% / var(--n));
+  right: calc(50% / var(--n));
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ifm-color-primary);
+  transform: scaleX(calc(var(--at, 0) / (var(--n) - 1)));
+  transform-origin: 0 50%;
+  transition: transform 0.5s var(--hp-ease);
+}
+/* now and then a light runs along the rail */
+.path li:first-child::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: calc(50% / var(--n));
+  width: 120px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--ifm-color-primary), transparent);
+  opacity: 0;
+  animation: pulse 6s ease-in-out 2.2s infinite;
+  pointer-events: none;
+}
+.lit li:first-child::before {
+  animation: none;
+}
+@keyframes rail {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes pulse {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  5%,
+  27% {
+    opacity: 1;
+  }
+  32%,
+  100% {
+    opacity: 0;
+    transform: translateX(calc(100cqw - 100cqw / var(--n) - 120px));
+  }
 }
 .step {
   position: relative;
@@ -445,9 +626,20 @@
   font-weight: 600;
   line-height: 1;
   box-shadow: 0 0 0 4px #fff;
-  transition: transform 0.25s var(--hp-ease), box-shadow 0.25s;
+  transition: transform 0.25s var(--hp-ease), box-shadow 0.25s, background 0.25s, color 0.25s, scale 0.2s var(--hp-ease);
+  animation: dot 0.55s var(--hp-ease) calc(0.4s + var(--i) * 0.17s) backwards;
 }
-.step:hover .stepDot {
+@keyframes dot {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  60% {
+    transform: scale(1.2);
+  }
+}
+.step:hover .stepDot,
+.at .stepDot {
   transform: scale(1.14);
   box-shadow: 0 0 0 4px #fff, 0 0 0 9px color-mix(in srgb, var(--ifm-color-primary) 16%, transparent);
 }
@@ -457,9 +649,26 @@
   line-height: 1.3;
   text-wrap: balance;
   transition: color 0.2s;
+  animation: label 0.5s ease calc(0.5s + var(--i) * 0.17s) backwards;
 }
-.step:hover .stepTitle {
+@keyframes label {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.step:hover .stepTitle,
+.at .stepTitle {
   color: var(--ifm-color-primary);
+}
+/* the stops after the one under the pointer go hollow */
+.ahead .stepDot {
+  background: #fff;
+  color: var(--ifm-color-primary);
+  box-shadow: 0 0 0 4px #fff, inset 0 0 0 1.5px color-mix(in srgb, var(--ifm-color-primary) 45%, transparent);
+}
+.ahead .stepTitle {
+  color: var(--hp-ink-2);
 }
 
 /* ---------- Browse by product ---------- */
@@ -467,11 +676,13 @@
   margin-bottom: 16px;
 }
 .grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -481,7 +692,9 @@
   background: #fff;
   box-shadow: var(--hp-shadow);
   color: var(--hp-ink);
-  transition: transform 0.3s var(--hp-ease), box-shadow 0.3s, border-color 0.3s;
+  transition: transform 0.3s var(--hp-ease), box-shadow 0.3s, border-color 0.3s, scale 0.2s var(--hp-ease);
+  /* the four cards rise one after the other when the page opens */
+  animation: rise 0.6s var(--hp-ease) calc(0.32s + var(--i) * 0.09s) backwards;
 }
 .card:hover {
   border-color: #d9cff1;
@@ -509,6 +722,52 @@
   font-size: 14px;
   line-height: 1.5;
   color: var(--hp-ink-2);
+}
+/* a light under the pointer: every card knows where the pointer is (--cx,
+   --cy), so the light crosses from one border to the next */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: radial-gradient(
+    280px circle at var(--cx, -600px) var(--cy, -600px),
+    var(--pc, var(--ifm-color-primary)),
+    color-mix(in srgb, var(--pc, var(--ifm-color-primary)) 40%, transparent) 45%,
+    transparent 74%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: radial-gradient(360px circle at var(--cx, -600px) var(--cy, -600px), color-mix(in srgb, var(--pc, var(--ifm-color-primary)) 13%, transparent), transparent 68%);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.grid:hover .card::before,
+.card:hover::after {
+  opacity: 1;
+}
+/* with a mouse, the card leans toward the pointer */
+@media (hover: hover) and (pointer: fine) {
+  .card {
+    transition: transform 0.22s var(--hp-ease), box-shadow 0.3s, border-color 0.3s, scale 0.2s var(--hp-ease);
+  }
+  .card:hover {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-5px);
+  }
 }
 
 /* the drawings */
@@ -685,49 +944,113 @@
     transform: scale(1.14);
   }
 }
-/* a drawing moves while its card is pointed at */
-.card:hover .vgBars rect {
+/* a drawing moves while its card is pointed at, or when its turn comes */
+:is(.card:hover, .playing) .vgBars rect {
   animation: vgBar 0.7s var(--hp-ease) backwards;
 }
-.card:hover .vgBars rect:nth-child(2) {
+:is(.card:hover, .playing) .vgBars rect:nth-child(2) {
   animation-delay: 0.06s;
 }
-.card:hover .vgBars rect:nth-child(3) {
+:is(.card:hover, .playing) .vgBars rect:nth-child(3) {
   animation-delay: 0.12s;
 }
-.card:hover .vgBars rect:nth-child(4) {
+:is(.card:hover, .playing) .vgBars rect:nth-child(4) {
   animation-delay: 0.18s;
 }
-.card:hover .vgBars rect:nth-child(5) {
+:is(.card:hover, .playing) .vgBars rect:nth-child(5) {
   animation-delay: 0.24s;
 }
-.card:hover .vgLine {
+:is(.card:hover, .playing) .vgLine {
   animation: vgDraw 0.9s ease 0.25s backwards;
 }
-.card:hover .vgFront {
+:is(.card:hover, .playing) .vgFront {
   transform: rotate(-7deg) translate(-5px, 1px);
 }
-.card:hover .vgBack {
+:is(.card:hover, .playing) .vgBack {
   transform: rotate(9deg) translate(9px, -3px);
 }
-.card:hover .vgFlow {
+:is(.card:hover, .playing) .vgFlow {
   animation: vgDash 0.8s linear infinite;
 }
-.card:hover .vgCoin {
+:is(.card:hover, .playing) .vgCoin {
   animation: vgCoin 1.5s ease-in-out infinite;
 }
-.card:hover .vgScan {
+:is(.card:hover, .playing) .vgScan {
   animation: vgScan 1.8s ease-in-out infinite;
 }
-.card:hover .vgCheck {
+:is(.card:hover, .playing) .vgCheck {
   animation: vgDraw 0.45s ease 0.2s backwards;
 }
-.card:hover .vgBadge {
+:is(.card:hover, .playing) .vgBadge {
   animation: vgPop 0.45s var(--hp-ease);
+}
+
+/* ---------- One tone per product ----------
+   Each card carries its tone in --pc (set in index.js). The whole drawing
+   takes it: ground, dots, fills, strokes, and the arrow of the title. */
+.card .drawing {
+  border-bottom-color: color-mix(in srgb, var(--pc) 13%, #fff);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--pc) 5%, #fff), color-mix(in srgb, var(--pc) 15%, #fff));
+}
+.card .drawing::before {
+  background-image: radial-gradient(color-mix(in srgb, var(--pc) 22%, transparent) 1px, transparent 1px);
+}
+.card .vgBrand,
+.card .vgCoin,
+.card .vgScan,
+.card .vgBars rect:last-child {
+  fill: var(--pc);
+}
+.card .vgBrandStroke,
+.card .vgLine {
+  stroke: var(--pc);
+}
+.card .vgCard {
+  stroke: color-mix(in srgb, var(--pc) 28%, #fff);
+}
+.card .vgSoft {
+  fill: color-mix(in srgb, var(--pc) 24%, #fff);
+}
+.card .vgSoftFill {
+  fill: color-mix(in srgb, var(--pc) 32%, #fff);
+}
+.card .vgFlow {
+  stroke: color-mix(in srgb, var(--pc) 70%, #fff);
+}
+.card .vgBars rect {
+  fill: color-mix(in srgb, var(--pc) 52%, #fff);
+}
+.card .cardHead .arrow {
+  color: var(--pc);
+}
+.card:hover {
+  border-color: color-mix(in srgb, var(--pc) 34%, #fff);
+  box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--pc) 32%, transparent), 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+/* ---------- Press feedback: what can be selected gives a little ---------- */
+.search:active,
+.pill:active,
+.more:active,
+.dev :global(.ia-side__row):active {
+  scale: 0.975;
+  transition-duration: 0.08s;
+}
+.card:active {
+  scale: 0.975;
+  box-shadow: var(--hp-shadow);
+  transition-duration: 0.08s;
+}
+.step:active .stepDot {
+  scale: 0.86;
+  transition-duration: 0.08s;
 }
 
 /* ---------- Developer resources: a dark band ---------- */
 .dev {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -773,9 +1096,143 @@
   box-shadow: none;
   color: #fff;
 }
-.dev :global(.ia-side__row):hover :global(.ia-side__ic) {
+.dev :global(.ia-side__row):hover :global(.ia-side__ic),
+.dev .toolOn :global(.ia-side__ic) {
   background: var(--ifm-color-primary);
   color: #fff;
+}
+/* a soft light under the pointer (--mx, --my), and an arrow on the row it is over */
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(150, 118, 240, 0.34), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+.dev:hover .glow {
+  opacity: 1;
+}
+.dev :global(.ia-side__row) {
+  transition: background 0.2s, color 0.2s, scale 0.2s var(--hp-ease);
+}
+.dev :global(.ia-side__row)::after {
+  content: "→";
+  margin-left: auto;
+  padding-right: 4px;
+  font-weight: 500;
+  color: #cdbdfa;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.2s, transform 0.25s var(--hp-ease);
+}
+.dev :global(.ia-side__row):is(:hover, :focus-visible)::after {
+  opacity: 1;
+  transform: none;
+}
+/* each tool icon has its own small move: under the pointer, on focus, and
+   once when the band comes into view (.toolOn, set in index.js) */
+.dev :global(.ia-side__ic) {
+  overflow: hidden;
+  transition: background 0.25s, color 0.25s;
+}
+.dev :global(.ia-side__row):nth-child(1):is(:hover, :focus-visible, .toolOn) polyline:first-child {
+  animation: open-right 0.6s var(--hp-ease);
+}
+.dev :global(.ia-side__row):nth-child(1):is(:hover, :focus-visible, .toolOn) polyline:last-child {
+  animation: open-left 0.6s var(--hp-ease);
+}
+.dev :global(.ia-side__row):nth-child(2):is(:hover, :focus-visible, .toolOn) svg {
+  animation: fly 0.7s var(--hp-ease);
+}
+.dev :global(.ia-side__row):nth-child(3):is(:hover, :focus-visible, .toolOn) svg {
+  animation: plug 0.6s var(--hp-ease);
+}
+.dev :global(.ia-side__row):nth-child(4):is(:hover, :focus-visible, .toolOn) polyline {
+  stroke-dasharray: 64;
+  animation: trace 0.8s ease-out;
+}
+.dev :global(.ia-side__row):nth-child(5):is(:hover, :focus-visible, .toolOn) svg {
+  transform-origin: 50% 85%;
+  animation: shake 0.55s ease-in-out;
+}
+.dev :global(.ia-side__row):nth-child(6):is(:hover, :focus-visible, .toolOn) path:nth-child(-n + 2) {
+  stroke-dasharray: 9;
+  animation: tick 0.35s ease-out both;
+}
+.dev :global(.ia-side__row):nth-child(6):is(:hover, :focus-visible, .toolOn) path:nth-child(1) {
+  animation-delay: 0.2s;
+}
+@keyframes open-right {
+  40% {
+    transform: translateX(2.5px);
+  }
+}
+@keyframes open-left {
+  40% {
+    transform: translateX(-2.5px);
+  }
+}
+@keyframes fly {
+  40% {
+    opacity: 0;
+    transform: translate(14px, -14px);
+  }
+  41% {
+    opacity: 0;
+    transform: translate(-14px, 14px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes plug {
+  30% {
+    transform: translateY(-3px);
+  }
+  60% {
+    transform: translateY(2px);
+  }
+}
+@keyframes trace {
+  from {
+    stroke-dashoffset: 64;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes shake {
+  20% {
+    transform: rotate(-9deg);
+  }
+  45% {
+    transform: rotate(8deg);
+  }
+  70% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes tick {
+  from {
+    stroke-dashoffset: 9;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- Parts under the first screen rise in when they are reached ---------- */
+.page .reveal {
+  opacity: 0;
+  transform: translateY(20px);
+}
+.page .revealed {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s ease var(--rd, 0s), transform 0.75s var(--hp-ease) var(--rd, 0s);
 }
 
 /* ---------- Footer ---------- */
@@ -822,7 +1279,9 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
-  .path::before {
+  .path::before,
+  .path::after,
+  .path li:first-child::before {
     display: none;
   }
   .step {
@@ -894,16 +1353,63 @@
   }
 }
 
+@media (max-width: 600px) {
+  .tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 6px;
+  }
+  .dev :global(.ia-side__d) {
+    display: none;
+  }
+  .dev :global(.ia-side__row) {
+    padding: 8px 6px;
+  }
+  .dev :global(.ia-side__row)::after {
+    display: none;
+  }
+  .dev :global(.ia-side__t) {
+    font-size: 13.5px;
+    line-height: 1.3;
+  }
+  .drawing {
+    height: 92px;
+  }
+  .cardText {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero,
   .body > *,
   .mesh i,
   .dot::after,
   .searchText i::after,
-  .drawing * {
+  .drawing *,
+  .word,
+  .underline path,
+  .hero > p,
+  .ring i,
+  .search::after,
+  .path::before,
+  .path li:first-child::before,
+  .stepDot,
+  .stepTitle,
+  .card,
+  .dev :global(.ia-side__row) * {
     animation: none !important;
+  }
+  .page :active {
+    scale: none !important;
   }
   .page * {
     transition: none !important;
+  }
+  .ring i {
+    transform: translate(70cqw, 0);
+  }
+  .card:hover {
+    transform: translateY(-5px);
   }
 }

@@ -21,11 +21,13 @@ const STEPS = [
   { title: "Run your operations", to: "/get-started/partner-operations" },
 ];
 
+// `tone` colours the product's drawing, arrow, and card light: four close
+// tones of violet, the brand violet first.
 const PRODUCTS = [
-  { key: "accounts", title: "Accounts", to: "/accounts", text: "Accounts, IBANs, memberships, funding" },
-  { key: "cards", title: "Cards", to: "/cards", text: "Virtual, physical, and digital debit cards" },
-  { key: "payments", title: "Payments", to: "/payments", text: "Transfers, direct debits, card payments, and merchant acquiring" },
-  { key: "users", title: "Users", to: "/users", text: "Identification, consent, verification" },
+  { key: "accounts", title: "Accounts", to: "/accounts", text: "Accounts, IBANs, memberships, funding", tone: "var(--ifm-color-primary)" },
+  { key: "cards", title: "Cards", to: "/cards", text: "Virtual, physical, and digital debit cards", tone: "#843dae" },
+  { key: "payments", title: "Payments", to: "/payments", text: "Transfers, direct debits, card payments, and merchant acquiring", tone: "#4e47c2" },
+  { key: "users", title: "Users", to: "/users", text: "Identification, consent, verification", tone: "#3859c7" },
 ];
 
 // The same six rows as the "Tools and lookups" band of /build.
@@ -37,6 +39,12 @@ const TOOLS = [
   { to: "/build/errors-rejections", icon: "errors", title: "Errors and rejections", text: "Typed rejections and GraphQL errors" },
   { to: "/build/integration-checklist", icon: "checklist", title: "Integration checklist", text: "Main recommendations in one list" },
 ];
+
+// The title, one word at a time: the words rise in turn when the page opens.
+// The last word, "build?", is written in the hero, with its underline.
+const TITLE_WORDS = ["What", "would", "you", "like", "to"];
+
+const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // What the search field types out, one after the other.
 const SEARCH_WORDS = ["country coverage", "onboarding", "merchant payments", "webhook events", "SEPA Direct Debit"];
@@ -163,7 +171,7 @@ function Drawing({ name }) {
   );
 }
 
-// A soft light follows the pointer on the hero and on the Get started card.
+// A soft light follows the pointer on the hero, the Get started card, and the dark band.
 function trackPointer(e) {
   const el = e.currentTarget;
   const box = el.getBoundingClientRect();
@@ -183,7 +191,7 @@ function SearchField() {
 
   // Type real page names in the field, unless the reader asked for less motion.
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    if (lessMotion()) return undefined;
     let timer;
     let word = 0;
     const erase = (n) => {
@@ -209,8 +217,59 @@ function SearchField() {
     if (button) button.click();
   };
 
+  // Type anywhere on the page: the search window opens with what was typed.
+  // The window loads on demand, so the letters typed while it loads are kept
+  // and handed to its field as soon as the field exists.
+  useEffect(() => {
+    let kept = "";
+    let poll;
+    const hand = () => {
+      const input = document.querySelector(".DocSearch-Input");
+      if (!input) return false;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, kept);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus();
+      kept = "";
+      return true;
+    };
+    const onKey = (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || e.key === "/") return;
+      if (!kept && e.key === " ") return;
+      const el = e.target;
+      if (el instanceof Element && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      if (!kept && document.querySelector(".DocSearch-Modal")) return;
+      const button = document.querySelector(".DocSearch-Button");
+      if (!button) return;
+      e.preventDefault();
+      if (kept) {
+        kept += e.key;
+        return;
+      }
+      kept = e.key;
+      button.click();
+      let tries = 0;
+      clearInterval(poll);
+      poll = setInterval(() => {
+        tries += 1;
+        if (hand() || tries > 100) {
+          clearInterval(poll);
+          kept = "";
+        }
+      }, 50);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      clearInterval(poll);
+    };
+  }, []);
+
   return (
     <button className={s.search} type="button" onClick={open} aria-label="Search Swan documentation">
+      {/* the light that circles the field */}
+      <span className={s.ring} aria-hidden="true">
+        <i />
+      </span>
       <Icon name="search" />
       <span className={s.searchText}>
         {typed === null ? (
@@ -247,7 +306,24 @@ function Hero() {
         <i />
         <i />
       </div>
-      <h1>What would you like to build?</h1>
+      <h1>
+        {TITLE_WORDS.map((word, i) => (
+          <React.Fragment key={word}>
+            <span className={s.word} style={{ "--i": i }}>
+              {word}
+            </span>{" "}
+          </React.Fragment>
+        ))}
+        <span className={s.word} style={{ "--i": TITLE_WORDS.length }}>
+          <span className={s.underlined}>
+            build
+            <svg className={s.underline} viewBox="0 0 130 14" preserveAspectRatio="none" aria-hidden="true">
+              <path pathLength="1" d="M3 9C30 3 78 2 127 6" />
+            </svg>
+          </span>
+          ?
+        </span>
+      </h1>
       <p>Learn how Swan works, set up an integration, or find a guide for a day-to-day task.</p>
       <SearchField />
       <div className={s.pills}>
@@ -271,7 +347,7 @@ function SectionHead({ eyebrow, title, to }) {
   return (
     <div className={s.head}>
       <div>
-        <span className={s.eyebrow}>{eyebrow}</span>
+        {eyebrow ? <span className={s.eyebrow}>{eyebrow}</span> : null}
         <h2>
           <Link to={to}>{title}</Link>
         </h2>
@@ -284,13 +360,23 @@ function SectionHead({ eyebrow, title, to }) {
 }
 
 function GetStarted() {
+  // The stop under the pointer or the keyboard: the rail fills up to it and
+  // the stops after it go hollow. -1 is the path at rest.
+  const [at, setAt] = useState(-1);
+
   return (
     <section className={s.start} onPointerMove={trackPointer}>
-      <SectionHead eyebrow="New to Swan?" title="Get started" to="/get-started" />
-      <ol className={s.path} style={{ "--n": STEPS.length }}>
+      <SectionHead title="Get started" to="/get-started" />
+      <ol className={clsx(s.path, at >= 0 && s.lit)} style={{ "--n": STEPS.length, "--at": Math.max(0, at) }} onPointerLeave={() => setAt(-1)}>
         {STEPS.map((step, i) => (
-          <li key={step.to}>
-            <Link className={s.step} to={step.to}>
+          <li key={step.to} style={{ "--i": i }}>
+            <Link
+              className={clsx(s.step, at >= 0 && i > at && s.ahead, i === at && s.at)}
+              to={step.to}
+              onPointerEnter={() => setAt(i)}
+              onFocus={() => setAt(i)}
+              onBlur={() => setAt(-1)}
+            >
               <span className={s.stepDot}>{i + 1}</span>
               <span className={s.stepTitle}>{step.title}</span>
             </Link>
@@ -302,12 +388,69 @@ function GetStarted() {
 }
 
 function Products() {
+  const grid = useRef(null);
+  const held = useRef(false);
+  const pointer = useRef(null);
+  const frame = useRef(0);
+  const [playing, setPlaying] = useState(-1);
+
+  // The four drawings play in turn. They rest while the pointer is on the
+  // cards (the card under it plays), while the cards are out of the window,
+  // and they never start for a reader who asked for less motion.
+  useEffect(() => {
+    const el = grid.current;
+    if (!el || lessMotion()) return undefined;
+    let seen = true;
+    const watcher = "IntersectionObserver" in window ? new IntersectionObserver(([entry]) => (seen = entry.isIntersecting)) : null;
+    if (watcher) watcher.observe(el);
+    const turn = () => {
+      if (!held.current && seen && !document.hidden) setPlaying((n) => (n + 1) % PRODUCTS.length);
+    };
+    const first = setTimeout(turn, 1200);
+    const timer = setInterval(turn, 2600);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+      if (watcher) watcher.disconnect();
+    };
+  }, []);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  // Tell every card where the pointer is, at most once a frame: the light
+  // then crosses from one card border to the next, and the card under the
+  // pointer leans toward it.
+  const light = (e) => {
+    pointer.current = { x: e.clientX, y: e.clientY };
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const el = grid.current;
+      if (!el) return;
+      const box = el.getBoundingClientRect();
+      const lean = !lessMotion();
+      for (const card of el.children) {
+        const x = pointer.current.x - box.left - card.offsetLeft;
+        const y = pointer.current.y - box.top - card.offsetTop;
+        card.style.setProperty("--cx", `${x}px`);
+        card.style.setProperty("--cy", `${y}px`);
+        if (lean && x >= 0 && y >= 0 && x <= card.offsetWidth && y <= card.offsetHeight) {
+          card.style.setProperty("--rx", `${((0.5 - y / card.offsetHeight) * 7).toFixed(2)}deg`);
+          card.style.setProperty("--ry", `${((x / card.offsetWidth - 0.5) * 7).toFixed(2)}deg`);
+        }
+      }
+    });
+  };
+  const hold = () => {
+    held.current = true;
+    setPlaying(-1);
+  };
+
   return (
     <section className={s.products}>
       <h2>Browse by product</h2>
-      <div className={s.grid}>
-        {PRODUCTS.map((product) => (
-          <Link className={s.card} to={product.to} key={product.key}>
+      <div className={s.grid} ref={grid} onPointerMove={light} onPointerEnter={hold} onPointerLeave={() => (held.current = false)}>
+        {PRODUCTS.map((product, i) => (
+          <Link className={clsx(s.card, i === playing && s.playing)} style={{ "--i": i, "--pc": product.tone }} to={product.to} key={product.key}>
             <Drawing name={product.key} />
             <span className={s.cardHead}>
               <b>{product.title}</b>
@@ -322,8 +465,35 @@ function Products() {
 }
 
 function DeveloperResources() {
+  const ref = useRef(null);
+
+  // The six icons play one after the other, once, when the band comes into
+  // view. After that each plays under the pointer or the keyboard.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !("IntersectionObserver" in window) || lessMotion()) return undefined;
+    const timers = [];
+    const watcher = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        watcher.disconnect();
+        el.querySelectorAll(".ia-side__row").forEach((row, i) => {
+          timers.push(setTimeout(() => row.classList.add(s.toolOn), 700 + i * 150));
+          timers.push(setTimeout(() => row.classList.remove(s.toolOn), 1600 + i * 150));
+        });
+      },
+      { threshold: 0.5 },
+    );
+    watcher.observe(el);
+    return () => {
+      watcher.disconnect();
+      timers.forEach(clearTimeout);
+    };
+  }, []);
+
   return (
-    <section className={s.dev}>
+    <section className={s.dev} ref={ref} onPointerMove={trackPointer}>
+      <span className={s.glow} aria-hidden="true" />
       <SectionHead eyebrow="Building with the API?" title="Developer resources" to="/build" />
       <div className={s.tools}>
         {TOOLS.map((tool) => (
@@ -336,12 +506,54 @@ function DeveloperResources() {
   );
 }
 
+// The parts that start under the first screen rise in the first time they
+// are reached. What is already on screen when the page opens is left alone,
+// so nothing blinks, and nothing is hidden without script or with less motion.
+function useReveal(ref) {
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || !("IntersectionObserver" in window) || lessMotion()) return undefined;
+    const items = [];
+    const timers = [];
+    const add = (el, delay) => {
+      if (!el || el.getBoundingClientRect().top < window.innerHeight - 60) return;
+      el.style.setProperty("--rd", `${delay}s`);
+      el.classList.add(s.reveal);
+      items.push(el);
+    };
+    add(root.querySelector(`.${s.products} h2`), 0);
+    root.querySelectorAll(`.${s.card}`).forEach((el, i) => add(el, i * 0.09));
+    add(root.querySelector(`.${s.dev}`), 0);
+    root.querySelectorAll(`.${s.dev} .ia-side__row`).forEach((el, i) => add(el, 0.25 + i * 0.05));
+    const watcher = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          watcher.unobserve(el);
+          el.classList.add(s.revealed);
+          timers.push(setTimeout(() => el.classList.remove(s.reveal, s.revealed), 1600));
+        }),
+      { threshold: 0.2 },
+    );
+    items.forEach((el) => watcher.observe(el));
+    return () => {
+      watcher.disconnect();
+      timers.forEach(clearTimeout);
+      items.forEach((el) => el.classList.remove(s.reveal, s.revealed));
+    };
+  }, [ref]);
+}
+
 export default function Home() {
+  const body = useRef(null);
+  useReveal(body);
+
   return (
     <Layout description="Discover the features that power Swan. Unlock your integration's full potential with Swan's comprehensive documentation.">
       <main className={s.page}>
         <Hero />
-        <div className={s.body}>
+        <div className={s.body} ref={body}>
           <GetStarted />
           <Products />
           <DeveloperResources />

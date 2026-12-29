@@ -22,17 +22,18 @@ Follow the guides to add [one membership](/accounts/guides/memberships/add-one) 
 
 Add a new card for an existing account member by calling the `addCard` mutation.
 This mutation can only be called on behalf of an account member with the `canManageCards` permission.
-When you do this, make sure you're authenticated with a [user access token](/build/authentication/user-access-tokens#tokens-user) in the name of the account member.
+Make sure you're authenticated with a [user access token](/build/authentication/user-access-tokens#tokens-user) in the name of the account member.
 
 The new card is created with the status `ConsentPending`.
-A `consentUrl` is returned which invites the user to start <Term id="sca">Strong Customer Authentication</Term> with Swan.
-After the user completes the Strong Customer Authentication process, the new card changes to `Enabled` status.
+The mutation returns a `consentUrl`, which invites the user to start <Term id="sca">Strong Customer Authentication</Term> with Swan.
+After the user completes the Strong Customer Authentication process, the new card's status changes to `Enabled`.
 
 In the mutation, you can use the `cardProductId` field (optional) to choose which card design the user receives.
 If you don't use this field, they receive your default card product design.
 
 :::info Users can add virtual cards
-Users with the `canManageCards` permission can add their own virtual card directly from Swan's Web Banking interface, and they can use the virtual card immediately.
+Users with the `canManageCards` permission can add their own virtual card directly from Swan's Web Banking interface.
+They can use the card immediately.
 :::
 
 <span id="mutation" className="ia-old-id" />
@@ -101,19 +102,19 @@ import Environments from '../../../_shared/partials/_environments.mdx';
 
 ## Add multiple virtual cards {#add-multiple}
 
-Add multiple cards to different existing account members by calling the `addCards` mutation.
+Add multiple cards for different existing account members by calling the `addCards` mutation.
 It works nearly the same way as `addCard` with two additional features:
 
-1. Add the physical card at the same time you add the virtual card by using the `physicalCard` field in the `addCards` mutation, plus entering a delivery address.
-1. Configure the spending limit when adding the card with the `spendingLimit` field in the `addCards` mutation.
+1. Add the physical card at the same time as the virtual card: use the `physicalCard` field in the `addCards` mutation and enter a delivery address.
+1. Configure the spending limit when you add the card: use the `spendingLimit` field in the `addCards` mutation.
 
-The new card is created with the `ConsentPending` status.
-A `consentUrl` is returned which invites the user to start Strong Customer Authentication with Swan.
-After the user completes the Strong Customer Authentication process, the new card changes to `Processing` status.
+The new cards are created with the status `ConsentPending`.
+The mutation returns a `consentUrl`, which invites the user to start Strong Customer Authentication with Swan.
+After the user completes the Strong Customer Authentication process, the new cards' status changes to `Processing`.
 
-The cards are created asynchronously and then change to the `Enabled` status.
+The cards are created asynchronously, and their status then changes to `Enabled`.
 
-Depending on how many cards you're creating, it can take up to several minutes to complete the process.
+Depending on how many cards you're creating, the process can take up to several minutes.
 For performance reasons, you can create up to 200 cards per API call.
 
 :::tip Expense management
@@ -249,7 +250,7 @@ mutation AddMultipleCards {
 When configuring the `spendingLimit` field, use the `mode` field to choose between [rolling and calendar periods](/cards/concepts/spending-limits#limits-periods).
 If you don't specify a mode, the limit defaults to rolling.
 
-The following example sets a calendar-based monthly limit that resets on the 1st of each month at midnight (hour 0):
+The following example sets a calendar-based monthly limit that resets on the first day of each month at midnight (hour 0):
 
 <a href="https://explorer.swan.io?query=bXV0YXRpb24gQWRkQ2FyZHNXaXRoQ2FsZW5kYXJMaW1pdCB7CiAgYWRkQ2FyZHMoCiAgICBpbnB1dDogewogICAgICBjYXJkczogWwogICAgICAgIHsKICAgICAgICAgIGFjY291bnRNZW1iZXJzaGlwSWQ6ICIkWU9VUl9BQ0NPVU5UX01FTUJFUlNISVBfSUQiCiAgICAgICAgICB3aXRoZHJhd2FsOiB0cnVlCiAgICAgICAgICBpbnRlcm5hdGlvbmFsOiB0cnVlCiAgICAgICAgICBub25NYWluQ3VycmVuY3lUcmFuc2FjdGlvbnM6IHRydWUKICAgICAgICAgIGVDb21tZXJjZTogdHJ1ZQogICAgICAgICAgc3BlbmRpbmdMaW1pdDogewogICAgICAgICAgICBwZXJpb2Q6IE1vbnRobHkKICAgICAgICAgICAgYW1vdW50OiB7IHZhbHVlOiAiMTAwMCIsIGN1cnJlbmN5OiAiRVVSIiB9CiAgICAgICAgICAgIG1vZGU6IHsKICAgICAgICAgICAgICBjYWxlbmRhcjogewogICAgICAgICAgICAgICAgbW9udGhseTogeyBzdGFydERheTogMSwgc3RhcnRIb3VyOiAwIH0KICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICAgIH0KICAgICAgICB9CiAgICAgIF0KICAgICAgY29uc2VudFJlZGlyZWN0VXJsOiAiJFlPVVJfUkVESVJFQ1RfVVJMIgogICAgfQogICkgewogICAgLi4uIG9uIEFkZENhcmRzU3VjY2Vzc1BheWxvYWQgewogICAgICBfX3R5cGVuYW1lCiAgICAgIGNhcmRzIHsKICAgICAgICBpZAogICAgICAgIHNwZW5kaW5nTGltaXRzIHsKICAgICAgICAgIHBlcmlvZAogICAgICAgICAgYW1vdW50IHsKICAgICAgICAgICAgdmFsdWUKICAgICAgICAgICAgY3VycmVuY3kKICAgICAgICAgIH0KICAgICAgICB9CiAgICAgIH0KICAgIH0KICB9Cn0K&tab=api" className="explorer-badge">Open in API Explorer</a>
 
@@ -320,24 +321,26 @@ The following guides cover settings, spending limits, and allowing your cardhold
 
 Add a new single-use virtual card for an existing account member by calling the [`addSingleUseVirtualCard`](https://api-reference.swan.io/mutations/add-single-use-virtual-card/) mutation.
 
-This mutation can be called on behalf of any account member with the permission `canManageCards`.
-The permission `canManageAccountMembership` is optional.
+This mutation can be called on behalf of any account member with the `canManageCards` permission.
+The `canManageAccountMembership` permission is optional.
 Learn more about [permissions and card management](/accounts/reference/memberships/membership-permissions#permissions-cards).
 
-When you do this, make sure you're authenticated with a user access token using the name of the card's account member.
-The new card is created with the `ConsentPending` status and a `consentUrl` is returned which invites the user to start the Strong Customer Authentication with Swan.
-After the user completes the Strong Customer Authentication process, the new card changes to `Enabled` status.
+Make sure you're authenticated with a user access token in the name of the card's account member.
+The new card is created with the status `ConsentPending`.
+The mutation returns a `consentUrl`, which invites the user to start Strong Customer Authentication with Swan.
+After the user completes the Strong Customer Authentication process, the new card's status changes to `Enabled`.
 
-Single-use virtual cards can't be physically printed, nor can they be added to digital wallets (Apple or Google).
+Single-use virtual cards can't be physically printed or added to digital wallets (Apple or Google).
 
 ### Add multiple single-use virtual cards {#add-suv-multiple}
 
 Add new single-use virtual cards for existing account members by calling the [`addSingleUseVirtualCards`](https://api-reference.swan.io/mutations/add-single-use-virtual-cards/) mutation.
 
 :::info Single-use virtual cards and server-to-server consent
-If you want to issue single-use virtual cards without having direct human interaction to consent and reveal card numbers, you must be the account holder (not available for end-users) and have [server-to-server consent](/users/guides/consent/implement-s2s) implemented.
+To issue single-use virtual cards without direct human interaction to consent and reveal card numbers, you must be the account holder and have [server-to-server consent](/users/guides/consent/implement-s2s) implemented.
+This option isn't available for end users.
 
 For both the single-use virtual card mutations (`addSingleUseVirtualCard` and `addSingleUseVirtualCards`), the `SuccessForProjectOwnerPayload` returns a card with the status `ConsentPending`.
 The status changes to `Enabled` after the consent is validated.
-It's recommended to verify the card status before using it.
+It's recommended to verify the card status before using the card.
 :::

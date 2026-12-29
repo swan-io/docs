@@ -51,8 +51,8 @@ module.exports = annotateAudience(annotate({
     cat("Become a partner", [
       doc("get-started/become-a-partner/country-coverage", "Country coverage"),
       doc("get-started/become-a-partner/restricted-businesses", "Restricted businesses"),
-      doc("get-started/become-a-partner/licence-regulatory-status", "Licence and regulatory status"),
-      doc("get-started/become-a-partner/orias-registration", "ORIAS registration"),
+      doc("get-started/become-a-partner/licence-regulatory-status", "License and regulatory status"),
+      doc("get-started/become-a-partner/orias-registration", "Orias registration"),
       doc("get-started/become-a-partner/brand-communication", "Brand and communication rules"),
       cat("Protections", [
         doc("get-started/become-a-partner/protections/data-protection", "Data protection (GDPR)"),

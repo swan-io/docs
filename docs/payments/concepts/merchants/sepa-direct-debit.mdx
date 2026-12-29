@@ -29,7 +29,7 @@ Merchant direct debit payments follow the shared [merchant payment object](/paym
 
 ### Payment object statuses {#payments-statuses}
 
-SEPA Direct Debit payments never use `Authorized`, and refunds and disputes cover the full amount. The [merchant statuses](/payments/concepts/merchants/statuses#payments-statuses-by-method) page has the machine and the table by method.
+SEPA Direct Debit payments never use `Authorized`, and refunds and disputes cover the full amount. The [merchant statuses](/payments/concepts/merchants/statuses#payments-statuses-by-method) page has the status machine and the table by method.
 
 ### Payment object balances {#payments-balances}
 
@@ -43,7 +43,8 @@ The [SEPA Direct Debit scheme table](/payments/reference/schemes#sdd) compares e
 
 ## SEPA Creditor Identifier (SCI) {#sci}
 
-A SEPA Creditor Identifier (SCI) is the reference code that identifies a creditor on the SEPA Direct Debit scheme, so banks can route transactions to the right creditor.
+A SEPA Creditor Identifier (SCI) is the reference code that identifies a creditor on the SEPA Direct Debit scheme.
+With the SCI, banks can route transactions to the right creditor.
 Merchants using Swan's SCI share it; a merchant can also use their own (see [SCI options](#sci-options)).
 
 SCIs are composed of several elements, including:
@@ -53,12 +54,13 @@ SCIs are composed of several elements, including:
 1. Creditor business activity code
 1. National identification feature
 
-For example, `FR12ABC0123456789` is an SCI from France (`FR`) with the check number `12`, and the business activity code `ABC`, ending with the national identification feature that changes country to country (`0123456789`).
+For example, `FR12ABC0123456789` is an SCI from France (`FR`) with the checksum `12` and the business activity code `ABC`.
+It ends with the national identification feature (`0123456789`), which changes from country to country.
 
 ### SCI options {#sci-options}
 
-Swan provides an SCI, and merchants can use their own instead; both meet SCI requirements.
-The SCI decides the name shown: with Swan's SCI, **Swan** appears on the debtor's transaction history and in dispute exchanges between banks; with the merchant's own SCI, the **merchant's name** appears instead. The [statement display](/payments/concepts/merchants/payments#statement-display-sdd) table summarizes both.
+Merchants can use Swan's SCI or their own. Both meet SCI requirements.
+The SCI decides the name shown. With Swan's SCI, **Swan** appears on the debtor's transaction history and in dispute exchanges between banks. With the merchant's own SCI, the **merchant's name** appears instead. The [statement display](/payments/concepts/merchants/payments#statement-display-sdd) table summarizes both.
 
 Merchants can **change their SCI** from Swan's to a personal SCI.
 [Update the payment method](/payments/guides/merchants/online/sdd/update) by calling the `requestMerchantPaymentMethodsUpdate` mutation.
@@ -77,7 +79,7 @@ If a merchant in France doesn't have an SCI yet, Swan can help them get one: sub
 
 ## Rolling reserve {#rolling-reserve}
 
-[Rolling reserve](/payments/concepts/merchants/payments#rolling-reserve) applies to SEPA Direct Debit. By default, the Core scheme's reserve is determined by a <Term id="merchant-profile">merchant profile</Term> risk assessment, and the B2B scheme holds 100% of the payment over 3 business days.
+[Rolling reserve](/payments/concepts/merchants/payments#rolling-reserve) applies to SEPA Direct Debit. By default, a <Term id="merchant-profile">merchant profile</Term> risk assessment determines the reserve for the Core scheme. For the B2B scheme, the default reserve is 100% of the payment over 3 business days.
 
 ## Payment amount limit {#payment-limit}
 
@@ -86,7 +88,7 @@ Swan may apply a [payment amount limit](/payments/concepts/merchants/payments#pa
 ## Canceling payments {#canceling}
 
 Merchants can cancel SEPA Direct Debit payments using the [`cancelMerchantPayment`](https://api-reference.swan.io/mutations/cancel-merchant-payment/) mutation.
-To understand if a payment is cancelable, check its `availableToCancel` balance.
+To see if a payment is cancelable, check its `availableToCancel` balance.
 Only the full amount can be canceled.
 If you pass `amount`, it must equal the payment amount; a lower amount returns `MerchantPaymentNotPartiallyCancellableRejection`.
 

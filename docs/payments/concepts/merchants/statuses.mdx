@@ -100,7 +100,7 @@ style U fill:#dfedf2,stroke:#4d8296, stroke-width:3px
 |---|---|
 | `PendingReview` | The payment method is under review by Swan.<br /><br />**Next steps**: If the request doesn't meet Swan's requirements or is considered a risk, the status moves to `Rejected`. If Swan needs more information, it moves to `WaitingForInformation`. Otherwise, it moves to `Enabled`. |
 | `WaitingForInformation` | More information is needed before Swan can review the payment method. The `verificationRequirements` list shows what the Partner must provide to trigger a new review. [Provide the missing information](/payments/guides/merchants/missing-information), then request a new review with the `requestSupportingDocumentCollectionReview` mutation.<br /><br />**Next steps**: After all required information is submitted, the status returns to `PendingReview` for a new review. |
-| `Enabled` | The payment method is active. Use `Enabled` payment methods to accept payments. Updates to payment methods can only occur when they're `Enabled`.<br /><br />**Next steps**: Swan can move the payment method to `Suspended` for review. You can move it to `Disabled` with the `disableMerchantPaymentMethod` mutation. When the account moves to `Closing`, Swan moves the payment method to `Disabled`. |
+| `Enabled` | The payment method is active. Use `Enabled` payment methods to accept payments. Payment methods can only be updated when they're `Enabled`.<br /><br />**Next steps**: Swan can move the payment method to `Suspended` for review. You can move it to `Disabled` with the `disableMerchantPaymentMethod` mutation. When the account moves to `Closing`, Swan moves the payment method to `Disabled`. |
 | `Suspended` | **Swan** assigns this status when the merchant's use of the payment method needs a review. The payment method can't be `Enabled` again until the review is complete.<br /><br />**Next steps**: After the review, the status returns to `Enabled` or moves to `Rejected`. You can also move it to `Disabled`. |
 | `Rejected` | **Swan** assigns this **final status** when a payment method's risk is too high, or for other risk-related reasons. |
 | `Disabled` | **You** set this final status using the `disableMerchantPaymentMethod` mutation. Swan also sets it when the account moves to `Closing`. |
@@ -116,14 +116,14 @@ A merchant payment method can be rejected for the following reasons, available i
 | `UnsupportedPaymentMethod` | The Partner isn't allowed to request this payment method. |
 | `UnsupportedMerchantProfile` | The merchant profile isn't supported for this payment method. |
 | `UnsupportedActivity` | The activity is prohibited or the NACE code isn't supported. |
-| `ContractualCriteriaNotFulfilled` | The request doesn't meet the contractual criterion agreed upon with the Partner. |
+| `ContractualCriteriaNotFulfilled` | The request doesn't meet the contractual criteria agreed upon with the Partner. |
 | `SuspiciousBehavior` | The request was rejected due to alerts related to suspicious processing behavior. |
 | `GenericRejection` | The request was rejected for a reason not covered by other categories. |
 | `SwanTechnicalErrorOccurred` | An error occurred on Swan's side. |
 
 ## Merchant payment statuses {#payments-statuses}
 
-The [merchant payment object](/payments/concepts/merchants/payments) has distinct statuses to follow a payment's lifecycle. Which statuses each method uses is in the [table by payment method](#payments-statuses-by-method).
+The [merchant payment object](/payments/concepts/merchants/payments) has distinct statuses to follow a payment's lifecycle. The [table by payment method](#payments-statuses-by-method) shows which statuses each method uses.
 
 ```mermaid
 %%{ init: { 'flowchart': { 'curve': 'linear' } } }%%
@@ -162,7 +162,7 @@ flowchart LR
 | `Authorized` | Applies only to card payments. The payment has been authorized by the customer's bank. The funds are guaranteed but not yet captured.<br /><br />**Next steps**: The payment moves to `Captured`, or to `Canceled` if the authorization is voided. |
 | `Canceled` | The merchant canceled the payment before capture. Funds can no longer be captured. This is a final status. |
 | `Rejected` | The payment was rejected by Swan or another participant in the payment scheme before the funds were captured. This is a final status. |
-| `Captured` | The funds are captured (card payments) or the debit is processed (all other methods) and debited from the customer's account. This can be the final status of a successful payment.<br /><br />**Next steps**: The customer can dispute the payment (`Disputed` or `PartiallyDisputed`), depending on the payment method. Refunds don't change the status: they show in the payment's [balances](/payments/concepts/merchants/payments#balances) (`totalRefunded`) and as new transactions. |
+| `Captured` | The funds are captured (card payments) or the debit is processed (all other methods), and the funds are debited from the customer's account. This can be the final status of a successful payment.<br /><br />**Next steps**: The customer can dispute the payment (`Disputed` or `PartiallyDisputed`), depending on the payment method. Refunds don't change the status: they show in the payment's [balances](/payments/concepts/merchants/payments#balances) (`totalRefunded`) and as new transactions. |
 | `Disputed` | The customer disputed the payment with their bank for the full amount. This is a final status. |
 | `PartiallyDisputed` | The customer disputed only part of the payment with their bank.<br /><br />**Next steps**: A further chargeback can move the payment to `Disputed`. |
 

@@ -17,23 +17,23 @@ related:
 
 ## About French checks for merchants {#about}
 
-Merchants can accept <Term id="payments">payments</Term> using French checks if the debtor's bank is located in **mainland France** and the following **territories**: Guadeloupe, French Guiana, Martinique, Mayotte, Reunion, Saint Martin, and Saint Barthelemy.
+Merchants can accept <Term id="payments">payments</Term> using French checks if the debtor's bank is in **mainland France** or one of the following **territories**: Guadeloupe, French Guiana, Martinique, Mayotte, Reunion, Saint Martin, and Saint Barthelemy.
 New Caledonia, French Polynesia, and Wallis and Futuna aren't currently supported.
 
 Checks must be **unique**: a different CMC7 code and RLMC key for each check.
 
 :::caution Beneficiary name
 The beneficiary name on the check must match the **account holder name** or the **<Term id="merchant-profile">merchant profile</Term> name** exactly.
-If these do not match, the check will be rejected with one of the following reasons: `BeneficiaryMismatch` or `BeneficiaryMissingOrIncorrect`.
+If they don't match, the check is rejected with the reason `BeneficiaryMismatch` or `BeneficiaryMissingOrIncorrect`.
 
 :::
 
-On the **back of the check**, the merchant must write their Swan account number as well as provide their signature.
+On the **back of the check**, the merchant must write their Swan account number and sign.
 
 
 ## Required API fields {#fields}
 
-When declaring checks with the API, there are five mandatory API fields:
+When you declare a check with the API, five fields are mandatory:
 
 1. `amount`: monetary amount of the check. It can't exceed €10,000: checks above this amount are refused at initiation.
 1. `currency`: `EUR` (only euros are supported).
@@ -51,7 +51,7 @@ Merchant check payments follow the shared [merchant payment object](/payments/co
 
 ### Check transaction types {#payments-transaction-types}
 
-There are **two transaction types** for merchant check payments.
+Merchant check payments have **two transaction types**.
 
 | Transaction type | Explanation | Impacted [account balance](/accounts/concepts/account/balances) |
 | :--- | :--- | :--- |
@@ -94,11 +94,11 @@ Swan may also set a lower per-method [`paymentAmountLimit`](/payments/concepts/m
 ## Canceling payments {#canceling}
 
 Merchants can cancel check payments using the [`cancelMerchantPayment`](https://api-reference.swan.io/mutations/cancel-merchant-payment/) mutation.
-To understand if a payment is cancelable, check its `availableToCancel` balance.
+To see if a payment is cancelable, check its `availableToCancel` balance.
 Only the full amount can be canceled.
 If you pass `amount`, it must equal the payment amount; a lower amount returns `MerchantPaymentNotPartiallyCancellableRejection`.
 
-Checks can be canceled while the `CheckIn` transaction is `Upcoming`, that is, until Swan's check provider receives the check; the exact window depends on postal delays. A canceled check never affects the account balance.
+Checks can be canceled while the `CheckIn` transaction is `Upcoming`, that is, until Swan's check provider receives the check. The exact window depends on postal delays. A canceled check never affects the account balance.
 
 ## Settlement date and booked time {#settlement}
 
@@ -119,15 +119,16 @@ Swan's check provider rejects a check and **mails it back** to the account holde
 
 A rejected or canceled check can be declared again: **create a new `CheckIn` transaction before resending it**. A check resent without a new `CheckIn` stays rejected and is mailed back again.
 
-Additionally, all checks not received by Swan's check provider within 30 days of being declared will be automatically `Rejected`.
+If Swan's check provider doesn't receive a check within 30 days of its declaration, the check is automatically `Rejected`.
 
 The [check rejection reasons](/payments/reference/merchant-rejection-reasons#checks-rejected) list each code and the resolution to share with your merchant.
 
 ### Returned {#returned}
 
-Checks can be returned up to 10 business days after the transaction is `Booked`, and this window can be extended to 90 calendar days based on the reason for return.
-Checks aren't mailed back to the merchant.
+Checks can be returned up to 10 business days after the transaction is `Booked`.
+Depending on the return reason, this window can be extended to 90 calendar days.
+Returned checks aren't mailed back to the merchant.
 
 The [check return reasons](/payments/reference/merchant-rejection-reasons#checks-returned) list each code.
 
-Because the merchant's account was already credited, Swan automatically creates a `CheckInReturn` transaction that debits it; the original `CheckIn` stays `Booked`.
+Because the merchant's account was already credited, Swan automatically creates a `CheckInReturn` transaction that debits it. The original `CheckIn` stays `Booked`.

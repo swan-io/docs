@@ -24,7 +24,7 @@ import AisDefinition from '../../../_shared/definitions/_ais.mdx';
 
 ## AIS flow {#flow}
 
-This diagram shows the full AIS sequence, from the moment the user connects their Swan account to the software application receiving the account data.
+This diagram shows the full AIS sequence. It starts when the user connects their Swan account and ends when the software application receives the account data.
 
 ```mermaid
 sequenceDiagram
@@ -85,9 +85,8 @@ The phone number is Swan's unique [user](/users/concepts/user) identifier, so au
 
 - **Option 1, try with the correct phone number**: authenticate again using the phone number linked to the Swan account.
 - **Option 2, transfer accounts to the personal phone number**:
-    1. If the personal phone number is already linked to another Swan user, that user must first be deactivated to free the number (see the [`deactivateUser` mutation preconditions](/users/guides/user-operations/deactivate)).
-    1. The user linked to the professional phone number (and to the accounts) then changes their phone number to the personal one at [link.swan.io/edit-phone](https://link.swan.io/edit-phone).
-    1. Once complete, the accounts are accessible using the personal phone number.
+    1. If the personal phone number is already linked to another Swan user, that user must first be deactivated to free the number. Refer to the [`deactivateUser` mutation preconditions](/users/guides/user-operations/deactivate).
+    1. The user linked to the professional phone number (and to the accounts) then changes their phone number to the personal one at [link.swan.io/edit-phone](https://link.swan.io/edit-phone). Once the change is complete, the accounts are accessible using the personal phone number.
 
 For complex cases involving multi-project users, submit a [Partner Support Request form](https://partner-support.swan.io/hc/en-gb/requests/new).
 
@@ -96,7 +95,7 @@ For complex cases involving multi-project users, submit a [Partner Support Reque
 :::note Change on 12 November 2026
 Since 12 November 2026, `extra.additional_information` returns the transaction's `originTransactionId` instead of its `paymentId`. The Payment ID isn't available through AIS.
 
-If your integration still relies on the `paymentId`, submit a [Partner support request](https://partner-support.swan.io/hc/en-gb/requests/new) so we can help you adapt it.
+If your integration still relies on the `paymentId`, submit a [Partner Support Request form](https://partner-support.swan.io/hc/en-gb/requests/new) so we can help you adapt it.
 :::
 
 This table maps Swan's internal transaction fields to the external fields exposed through Salt Edge, following the <Term id="berlin-group">Berlin Group</Term> standard.
@@ -109,7 +108,7 @@ This table maps Swan's internal transaction fields to the external fields expose
 | `statusInfo.bookingDate` | `booking_date` | Optional. Date in `YYYY-MM-DD` format. |
 | `statusInfo.status` | `status` | Only `Booked` and `Pending` transactions are exposed. `Rejected` transactions aren't served through AIS. |
 | `statusInfo.valueDate` when `Booked`, otherwise `updatedAt` | `value_date` | Date in `YYYY-MM-DD` format. When the transaction isn't booked, this refers to the `updatedAt` date. |
-| `label` | `remittance_information.unstructured` | Transaction label or description. Swan defaults to something like `Transfer to/from X` if the input was empty when initiating a SEPA Credit Transfer. |
+| `label` | `remittance_information.unstructured` | Transaction label or description. Swan defaults to something like `Transfer to/from X` if the input was empty when a SEPA Credit Transfer was initiated. |
 | `reference` | `remittance_information.structured` | Structured payment reference. |
 | `originTransactionId` | `extra.additional_information` | ID of the origin transaction linked to this transaction, not the Payment ID. Accounting tools, such as DATEV in Germany, use it to link a fee transaction back to the transaction that generated it. |
 | For SCTs: `creditor.name`. Else if user is on the credit side: `account.holder.info.name`. Else: `counterparty`. | `creditor_details.name` | Creditor or recipient name. |
@@ -120,8 +119,8 @@ This table maps Swan's internal transaction fields to the external fields expose
 | `debtor.currency` | `debtor_details.account.currency` | Optional. Only served when the user is on the debit side. |
 
 :::note Why rejected transactions aren't served
-Rejected transactions were never actually debited or credited.
-They represent failed payment attempts rather than completed financial movements, so they are excluded from AIS data.
+Rejected transactions were never debited or credited.
+They represent failed payment attempts, not completed financial movements, so they're excluded from AIS data.
 :::
 
 :::caution Reconciliation: don't use `value_date` for pending transactions

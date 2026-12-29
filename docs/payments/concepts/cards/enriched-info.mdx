@@ -19,7 +19,7 @@ You can retrieve this information with the API and view it on your Dashboard by 
 
 Enrichment applies to card transactions only, and to every card transaction since Swan's beginning.
 
-Swan enriches card transactions with the following data (as availability allows):
+Swan enriches card transactions with the following data, when available:
 
 | API | Description | Example |
 | --- | --- | --- |
@@ -36,28 +36,28 @@ Swan enriches card transactions with the following data (as availability allows)
 
 In the API and on your Dashboard, `enrichedTransactionInfo` doesn't override the existing merchant information received during the classic transaction flow. 
 
-If `enrichedMerchantName` is empty in production, the standard `merchantName` from the card scheme should be displayed. Your own web banking interface should implement this same fallback logic.
+If `enrichedMerchantName` is empty in Live, the standard `merchantName` from the card scheme should be displayed. Your own banking interface should implement this same fallback logic.
 
 In Swan's Web Banking interface, enriched information appears automatically in the History list and overrides the merchant name when available.
 
-The following image is sample enriched information as displayed on the Dashboard:
+The following image shows sample enriched information on the Dashboard:
 
 ![Example of enriched card transaction information on the Dashboard](../../../images/payments/cards/card-enriched-dashboard.png)
 
 ## Carbon footprint calculation {#carbon-footprint}
 
-Swan calculates a transaction's carbon footprint based on the amount spent and the merchant's business category. The calculation maps to official [Statistical Classification of Economic Activities (NACE)](https://ec.europa.eu/eurostat/web/nace) European Union categories, using published carbon footprint data from [Eurostat air emissions intensities by NACE Rev. 2 activity](https://ec.europa.eu/eurostat/databrowser/view/env_ac_aeint_r2/default/table?lang=en).
+Swan calculates a transaction's carbon footprint based on the amount spent and the merchant's business category. The calculation maps to the European Union's official [Statistical Classification of Economic Activities (NACE)](https://ec.europa.eu/eurostat/web/nace) categories. It uses published carbon footprint data from [Eurostat air emissions intensities by NACE Rev. 2 activity](https://ec.europa.eu/eurostat/databrowser/view/env_ac_aeint_r2/default/table?lang=en).
 
 [Triple](https://www.jointriple.com/) provides the calculation. It covers all CO2 equivalents, uses the latest Eurostat ratios (2023 data as of April 2025), and doesn't yet vary by merchant country.
 
-The API returns `carbonFootprint` in micrograms of CO2 equivalent; the Dashboard displays the same value in grams.
+The API returns `carbonFootprint` in micrograms of CO2 equivalent. The Dashboard displays the same value in grams.
 
 ## Webhooks and enriched info {#enriched-webhooks}
 
 Swan obtains enriched transaction information **asynchronously** to avoid processing delays and technical timeouts.
 The information is usually received within seconds after a card transaction is created.
 
-Anytime enriched information is received, Swan triggers the `Transaction.Enriched` webhook.
+Whenever Swan receives enriched information, it triggers the `Transaction.Enriched` webhook.
 In the `Transaction.Enriched` webhook notification, the resource ID is the transaction ID.
 
 If enriched information is received when a transaction's status changes, the `Transaction.Enriched` webhook is triggered after the `Transaction.Pending` webhook.

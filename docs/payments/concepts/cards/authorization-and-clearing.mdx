@@ -17,17 +17,20 @@ related:
 
 ## How it works {#authorization-clearing}
 
-Processing a card <Term id="payments">payment</Term> takes two steps: the <Term id="merchants">merchant</Term> gets an **authorization**, then **clears** the payment, usually one to three days later, depending on the merchant.
+Processing a card <Term id="payments">payment</Term> takes two steps: the <Term id="merchants">merchant</Term> gets an **authorization**, then **clears** the payment.
+Clearing usually happens one to three days later, depending on the merchant.
 Some merchants don't follow this classic flow: refer to [card payment examples](/payments/concepts/cards/payment-examples) for eight worked flows, from a taxi ride to an in-flight purchase.
 
 ## Authorization {#authorization}
 
-When a Swan cardholder initiates a payment, the merchant asks Swan, as well as Mastercard, for a payment **authorization**.
+When a Swan cardholder initiates a payment, the merchant asks Swan and Mastercard for a payment **authorization**.
 An authorization is permission from the cardholder's issuing institution to debit the account.
-If the account's `Available` balance doesn't cover the requested amount, Swan can accept a **partial authorization** for the available amount: a €110 fuel preauthorization against a €55 `Available` balance is authorized for €55.
+If the account's `Available` balance doesn't cover the requested amount, Swan can accept a **partial authorization** for the available amount.
+For example, a €110 fuel preauthorization against a €55 `Available` balance is authorized for €55.
 
-Authorizations occur predominantly online, requiring the merchant to be connected to the internet and card network.
-Some points of sale can't complete an online authorization, such as parking kiosks, toll booths, in-flight purchases, or during a network failure, and accept **offline authorizations** instead.
+Most authorizations happen online, which requires the merchant to be connected to the internet and the card network.
+Some points of sale can't complete an online authorization, and they accept **offline authorizations** instead.
+This happens, for example, at parking kiosks and toll booths, for in-flight purchases, or during a network failure.
 All linked card <Term id="transactions">transactions</Term> (authorizations, debits, refunds, and chargebacks) share the same Payment ID.
 
 ### Authorization transactions {#authorization-transactions}
@@ -36,10 +39,10 @@ Any time an authorization is requested, a `CardOutAuthorization` transaction is 
 Swan **shares the authorization decision** with you through [payment control](/build/events/payment-control).
 Therefore, the Partner (you), Swan, and Mastercard all work together to accept (authorize) or reject all card transactions.
 
-When an authorization is **accepted** by Swan, Mastercard, **and** you, the transaction is created with the status `Pending`.
-The account's `Available` balance and the <Term id="cards">card</Term>'s spending limit follow the authorization: they're updated when it's accepted, debited, released, or expires.
+When Swan, Mastercard, **and** you **accept** an authorization, the transaction is created with the status `Pending`.
+The account's `Available` balance and the <Term id="cards">card</Term>'s spending limit follow the authorization: they're updated when it's accepted, debited, or released, or when it expires.
 
-If an authorization is **refused** by Swan, Mastercard, **or** you, the transaction is created with the status `Rejected`.
+If Swan, Mastercard, **or** you **refuse** an authorization, the transaction is created with the status `Rejected`.
 The `reasonCode` explains why the authorization was refused.
 
 ### Expiration {#authorization-expiration}
@@ -47,7 +50,7 @@ The `reasonCode` explains why the authorization was refused.
 At Swan, authorizations are valid for 10 days, and preauthorizations are valid for 30 days.
 After the validity period, the balance that hasn't been debited is `Released`.
 
-At gas stations and automated fuel dispensers (merchant category codes 5541 and 5542), Swan releases the remaining preauthorized amount **immediately** when it receives a partial capture, without waiting for an authorization advice from the acquirer. The funds aren't blocked for the rest of the validity period.
+At gas stations and automated fuel dispensers (merchant category codes 5541 and 5542), Swan releases the remaining preauthorized amount **immediately** when it receives a partial capture. Swan doesn't wait for an authorization advice from the acquirer, and the funds aren't blocked for the rest of the validity period.
 
 Find an authorization's expiry date with the `pendingEndDate` attribute of the [PendingTransactionStatusInfo](https://api-reference.swan.io/objects/pending-transaction-status-info/) object.
 
@@ -61,7 +64,8 @@ Authorizations without debit, debits without authorizations, and multiple debits
 
 ### Partial and exceeding debits {#clearing-partial-exceeding}
 
-In situations where **only part of an authorized amount is debited** (for example, when only part of an order can be fulfilled), Swan updates the initial transaction to reflect the reduced `Pending` amount.
+When **only part of an authorized amount is debited**, Swan updates the initial transaction to reflect the reduced `Pending` amount.
+This happens, for example, when only part of an order can be fulfilled.
 Users can have several partial debits, as in the [online shopping example](/payments/concepts/cards/payment-examples#example-online-shopping).
 
 If the debit amount **exceeds the amount initially authorized**, Swan links both transactions under the same payment.
@@ -72,10 +76,11 @@ This also applies if a debit occurs after the authorization expires.
 When a merchant requests a debit on a card, Swan receives the information asynchronously and creates a new `CardOutDebit` transaction with the [status `Booked`](/payments/concepts/cards/statuses#statuses).
 
 When a debit transaction is linked to an authorization, the corresponding `Pending` `CardOutAuthorization` transaction is updated with the remaining amount to be debited.
-If the updated authorization amount is equal to or less than zero, the status changes to `Released`; otherwise, the status remains `Pending`.
+If the updated authorization amount is equal to or less than zero, the status changes to `Released`.
+Otherwise, the status remains `Pending`.
 
 :::note Request the release of a deposit
-Cardholders can ask Swan to release the authorized amount early with proper documentation.
+With proper documentation, cardholders can ask Swan to release the authorized amount early.
 Share the [Swan Support Center article](https://support.swan.io/hc/en-150/articles/21980237261469) to guide them through the process.
 :::
 
@@ -83,7 +88,7 @@ Share the [Swan Support Center article](https://support.swan.io/hc/en-150/articl
 
 When a merchant requests a credit on a card, Swan receives the information asynchronously and creates a new `CardOutCredit` transaction with the status `Booked`.
 
-If the credit request is to reverse a previous debit transaction, a new `CardOutDebitReversal` transaction is created linked to the original debit payment.
+If the credit request reverses a previous debit transaction, a new `CardOutDebitReversal` transaction is created and linked to the original debit payment.
 If the merchant correctly references the original debit authorization, both transactions share the original `paymentId`.
 This common ID improves transaction tracking and simplifies reconciliation.
 
@@ -94,7 +99,7 @@ Capture is the merchant's side of clearing. You might encounter the following ca
 | Capture type | Explanation | Example |
 | --- | --- | --- |
 | **Standard capture** | The merchant captures the authorized amount. | A customer authorizes a €70 purchase, and the merchant captures €70. |
-| **Over capture** | The merchant attempts to take more funds from the customer than the original authorization amount. | The cardholder makes a transaction for $100 `USD`. Therefore, the authorized amount is €100 `EUR`. Currency exchange fluctuates, so the merchant captures €110 instead of €100. |
+| **Over capture** | The merchant attempts to take more funds from the customer than the original authorization amount. | The cardholder makes a transaction for $100, which is authorized for €100. The exchange rate fluctuates, so the merchant captures €110 instead of €100. |
 | **Forced capture** | The merchant forces a transaction without the authorization code from the card issuer. Merchants might attempt forced capture if they don't receive a response from the card issuer. | The merchant doesn't receive authorization for a €15 in-flight purchase, but processes the capture anyway. |
 | **Late capture** | The merchant captures a transaction after the authorization expires. This is a type of forced capture. | The merchant captures a €35 transaction 12 days after the transaction was made. The transaction authorization expired, but the merchant captures the €35 anyway. |
-| **Partial capture** | The merchant only captures a portion of the authorized amount. | A customer purchases €400 worth of goods online, but some items are on back order. The merchant only captures €300, the amount for the goods they actually shipped to the customer. The €100 remains in `Pending`. |
+| **Partial capture** | The merchant only captures a portion of the authorized amount. | A customer purchases €400 worth of goods online, but some items are on back order. The merchant only captures €300, the amount for the goods they shipped to the customer. The remaining €100 stays `Pending`. |

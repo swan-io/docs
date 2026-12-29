@@ -32,10 +32,12 @@ The `CardTransactionCategory` enum has the following values:
 - `eCommerce`: Online transactions without 3-D Secure <Term id="consent">consent</Term>.
 - `eCommerceWith3DS`: Online transactions with 3-D Secure consent.
 - `Withdrawal`: ATM withdrawals.
-- **Other**: Transactions that don't fit the above categories, including non-standard merchant flows and technical retries.
+- `Other`: Transactions that don't fit the other categories, including non-standard merchant flows and technical retries.
 
 Card transactions move through their own [card transaction statuses](/payments/concepts/cards/statuses).
-When a card payment is rejected, the account isn't charged, and the `reason` in the rejected transaction's `statusInfo` explains why: refer to the [card rejection reasons](/payments/reference/card-rejection-reasons) for the common codes and resolutions to share with your users.
+When a card payment is rejected, the account isn't charged.
+The `reason` in the rejected transaction's `statusInfo` explains why the payment was rejected.
+Refer to the [card rejection reasons](/payments/reference/card-rejection-reasons) for the common codes and resolutions to share with your users.
 
 :::info Netherlands Maestro fallback
 <MaestroLink />
@@ -43,7 +45,8 @@ When a card payment is rejected, the account isn't charged, and the `reason` in 
 
 ## Processing card payments {#processing}
 
-Card payments are first [authorized, then cleared](/payments/concepts/cards/authorization-and-clearing): the authorization reserves funds as a `Pending` transaction, and the clearing debits them a few days later, with several capture types and merchant flows.
+Card payments are first [authorized, then cleared](/payments/concepts/cards/authorization-and-clearing).
+The authorization reserves funds as a `Pending` transaction, and the clearing debits them a few days later, with several capture types and merchant flows.
 Online payments may also require [3-D Secure](/payments/concepts/cards/3ds) authentication before the authorization is accepted.
 After the transaction is created, Swan adds [enriched transaction information](/payments/concepts/cards/enriched-info) about the merchant.
 
@@ -55,7 +58,8 @@ Refer to [contactless payments](/cards/concepts/physical#contactless) in the phy
 ## Fraud and card transactions {#fraud}
 
 When a cardholder is a victim of fraud, they must declare it to Swan.
-If, after an internal investigation, the chargeback is admissible, Swan creates a new `InternalCreditTransferIn` credit transaction with the [status `Booked`](/payments/concepts/cards/statuses#statuses), which impacts the [account's booked balance](/accounts/concepts/account/balances).
+If the chargeback is admissible after an internal investigation, Swan creates a new `InternalCreditTransferIn` credit transaction with the [status `Booked`](/payments/concepts/cards/statuses#statuses).
+This transaction impacts the [account's booked balance](/accounts/concepts/account/balances).
 The chargeback transaction is linked to the same payment as the initial card transaction.
 
 At the slightest suspicion of fraud, [block eCommerce payments on the card product](/cards/guides/lifecycle/update/using-the-api#guide), then block or cancel the affected cards.

@@ -29,8 +29,8 @@ Consider a cardholder using a taxi app:
 1. The cardholder orders a taxi on the app.
 1. The merchant requests an authorization of €50 to verify that the cardholder can cover the cost of the trip.
 1. About 1-3 days after the trip:
-    - The taxi company debits the account €37,50, creating a second transaction with the status `Booked`.
-    - The remainder of the total authorized amount after the `Booked` transaction is €12,50.
+    - The taxi company debits €37.50 from the account, creating a second transaction with the status `Booked`.
+    - The remainder of the total authorized amount after the `Booked` transaction is €12.50.
 1. 10 days after the trip, the remaining authorization amount is released.
 
 <a href={require("../../../images/payments/cards/auth-example-taxi.png").default} target="_blank">
@@ -45,15 +45,15 @@ Consider a cardholder using a taxi app:
 
 **Gas station** | Preauthorization + authorization + debit clearing
 
-Automated fuel dispensers make a preauthorization request to check if the card is valid and has enough money.
+Automated fuel dispensers request a preauthorization to check if the card is valid and has enough money.
 
 Consider a cardholder filling up their gas tank:
 
 1. The cardholder enters their card in the gas station's point of sale.
 1. The merchant requests a preauthorization of €110.
 1. The cardholder fills their vehicle.
-1. The merchant authorizes the exact amount (€56,23) that was used and releases the preauthorization.
-1. A few days later, the merchant debits the account the exact amount (€56,23) and the authorization is released.
+1. The merchant authorizes the exact amount (€56.23) that was used and releases the preauthorization.
+1. A few days later, the merchant debits the exact amount (€56.23) from the account, and the authorization is released.
 
 A partial capture at a fuel merchant releases the rest [immediately](/payments/concepts/cards/authorization-and-clearing#authorization-expiration), without waiting for the preauthorization to expire.
 
@@ -73,14 +73,14 @@ This flow can also be used for hotel bookings that are made in advance, but not 
 
 **Online shopping** | Multiple debit authorizations + debit clearing
 
-When ordering multiple packages online from a reseller-type website, it's common to authorize multiple debits at once.
+When a cardholder orders multiple packages online from a reseller-type website, it's common to authorize multiple debits at once.
 
 Consider a cardholder ordering two items fulfilled by different sellers:
 
 1. The cardholder orders two packages online.
-1. The merchant requests an authorization for the total amount (€83,98).
-1. The merchant debits the amount corresponding to the first package (€30,99) when the cardholder receives the package, which updates the authorization.
-1. The merchant debits the remaining amount (€52,99) when the second package is received. The authorization goes to €0 and is released.
+1. The merchant requests an authorization for the total amount (€83.98).
+1. The merchant debits the amount corresponding to the first package (€30.99) when the cardholder receives the package. This debit updates the authorization.
+1. The merchant debits the remaining amount (€52.99) when the second package is received. The authorization goes to €0 and is released.
 
 <a href={require("../../../images/payments/cards/auth-example-packages.png").default} target="_blank">
 <img src={require("../../../images/payments/cards/auth-example-packages.png").default} alt="Multiple debit authorizations at one time example using online shopping" />
@@ -94,15 +94,15 @@ Consider a cardholder ordering two items fulfilled by different sellers:
 
 **Online return** | Authorization + debit clearing + refund
 
-The most straightforward is for the merchant to refund the debit transaction (debit reversal).
+The most straightforward option is for the merchant to refund the debit transaction (debit reversal).
 The merchant must be able to link the refund to the debit.
 
 Consider a cardholder who orders and returns a package, all online:
 
 1. The cardholder orders a package online.
-1. The merchant requests an authorization for the amount (€23,98).
-1. When the cardholder receives the package, the merchant debits the account the amount (€23,98) and the authorization is released.
-1. The cardholder returns the package, and the merchant reverses the debit on the account (€23,98).
+1. The merchant requests an authorization for the amount (€23.98).
+1. When the cardholder receives the package, the merchant debits the amount (€23.98) from the account, and the authorization is released.
+1. The cardholder returns the package, and the merchant reverses the debit on the account (€23.98).
 
 <a href={require("../../../images/payments/cards/auth-example-online-return.png").default} target="_blank">
 <img src={require("../../../images/payments/cards/auth-example-online-return.png").default} alt="Authorization, debit, and refund using online shopping returns" />
@@ -116,7 +116,7 @@ Consider a cardholder who orders and returns a package, all online:
 
 **In-store return** | Authorization + debit clearing + refund
 
-When items are returned in-store, they can be hard to link back to the debit.
+When items are returned in-store, the refund can be hard to link back to the debit.
 When a merchant needs to refund a customer but can't connect the refund transaction to the original debit, they create a new credit transaction.
 
 Refer to [clearing a credit transaction](/payments/concepts/cards/authorization-and-clearing#clearing-credit) for how refunds are linked to the original payment.
@@ -124,9 +124,9 @@ Refer to [clearing a credit transaction](/payments/concepts/cards/authorization-
 Consider a cardholder buying then returning an item in-store:
 
 1. The cardholder buys an item in-store.
-1. The merchant requests an authorization for the amount (€39,99).
-1. A few days later, the merchant debits the account of the amount (€39,99) and the authorization is released.
-1. Within the merchant's return window, the cardholder returns the item and the merchant credits the account of the amount (€39,99).
+1. The merchant requests an authorization for the amount (€39.99).
+1. A few days later, the merchant debits the amount (€39.99) from the account, and the authorization is released.
+1. Within the merchant's return window, the cardholder returns the item, and the merchant credits the amount (€39.99) to the account.
 
 <a href={require("../../../images/payments/cards/auth-example-instore-return.png").default} target="_blank">
 <img src={require("../../../images/payments/cards/auth-example-instore-return.png").default} alt="Authorization, debit, and refund using in-store shopping returns" />
@@ -145,7 +145,7 @@ To cancel a transaction, some merchants release the authorization to free up the
 Consider a cardholder placing an online order, then canceling it before the order ships:
 
 1. The cardholder orders a package online.
-1. The merchant requests an authorization for the amount (€23,98).
+1. The merchant requests an authorization for the amount (€23.98).
 1. The cardholder cancels the order before it ships, and the merchant releases the authorization.
 
 <a href={require("../../../images/payments/cards/auth-example-canceled.png").default} target="_blank">
@@ -160,7 +160,7 @@ Consider a cardholder placing an online order, then canceling it before the orde
 
 **Booking a hotel** | Multiple authorizations + debit clearing
 
-When booking a hotel room, the hotel performs a preauthorization request to confirm the card is valid and to reserve all or part of the funds.
+When a cardholder books a hotel room, the hotel requests a preauthorization to confirm the card is valid and to reserve all or part of the funds.
 
 Consider a cardholder reserving a hotel room online:
 
@@ -168,7 +168,7 @@ Consider a cardholder reserving a hotel room online:
 1. The hotel requests a preauthorization of €300.
 1. When the cardholder arrives at the hotel, they ask to add breakfast to their booking.
 1. The hotel releases the first preauthorization and requests a second of €350.
-1. A few days later, the hotel debits the account the exact amount (€350) and the second preauthorization is released.
+1. A few days later, the hotel debits the exact amount (€350) from the account, and the second preauthorization is released.
 
 <a href={require("../../../images/payments/cards/auth-example-hotel.png").default} target="_blank">
 <img src={require("../../../images/payments/cards/auth-example-hotel.png").default} alt="Multiple authorizations and debit example using booking a hotel" />
@@ -188,7 +188,7 @@ But the cardholder can dispute the debit.
 Consider a cardholder making a purchase on an airplane (such as food or duty-free items):
 
 1. The cardholder uses their card to initiate a €100 purchase.
-1. When the merchant connects to the internet, they don't perform an authorization, but instead debit the amount directly.
+1. When the merchant connects to the internet, they debit the amount directly, without an authorization.
 
 <a href={require("../../../images/payments/cards/auth-example-airplane.png").default} target="_blank">
 <img src={require("../../../images/payments/cards/auth-example-airplane.png").default} alt="Debit only example using purchasing offline on an airplane" />

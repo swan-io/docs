@@ -14,14 +14,14 @@ related:
 <p className="ia-lede">Server-to-server (S2S) consent bypasses direct user intervention, making bulk actions that your integrations might require easier to execute.</p>
 
 If you have thousands of operations waiting for consent, requiring consent directly from the user could become a blocker.
-For example, you might consider using server-to-server consent to generate single-use virtual cards to pay merchants, perform batch payments, and refund transfers.
+For example, you might use server-to-server consent to generate single-use virtual cards to pay merchants, perform batch payments, and refund transfers.
 
 <Term id="sca">Strong Customer Authentication</Term> normally requires human interaction, but Swan makes an exception for your own accounts: you can approve <Term id="sensitive-operation">sensitive operations</Term> with S2S consent.
 Your implementation requires Swan's approval.
 
 Many sensitive operations are eligible for server-to-server consent.
-Some operations allow you to view highly sensitive information and, therefore, aren't eligible for server-to-server consent.
-The [list of sensitive operations](/users/reference/sensitive-operations) indicates which operations are eligible for server-to-server consent in its **Server-to-server** column.
+Some operations let you view highly sensitive information, so they aren't eligible.
+The **Server-to-server** column in the [list of sensitive operations](/users/reference/sensitive-operations) shows which operations are eligible.
 
 Learn more in the [guide to implement server-to-server consent](/users/guides/consent/implement-s2s).
 
@@ -33,7 +33,7 @@ Swan only accepts keys that meet the following requirements:
 - ECDSA with a reputed strong curve (such as p-256)
 - Exported in JWK format
 
-You'll install the public key on your Dashboard, and it will be used to verify the server signature for all S2S operations.
+You install the public key on your Dashboard, and Swan uses it to verify the server signature for all S2S operations.
 You're required to keep the corresponding private key secure on your side.
 
 import ReplaceKeys from '../../partials/_s2s-replace-key.mdx';
@@ -46,17 +46,17 @@ For security and regulatory purposes, server-to-server consent is bound to a pro
 You can't apply S2S consent configured in one project to operations in another project.
 Instead, implement S2S consent in both projects independently.
 
-The keys, both public and private, are attributed to the project's legal representative.
+The keys, both public and private, are linked to the project's legal representative.
 Only the legal representative can perform operations with server-to-server consent.
 With consent, you can also impersonate the legal representative with a project access token.
 
-Any operation required to set up or modify S2S consent (such as installing the public key or adding IP addresses) must be consented to by the legal representative using Strong Customer Authentication.
+The legal representative must consent through Strong Customer Authentication to any operation required to set up or modify S2S consent, such as installing the public key or adding IP addresses.
 
 ## Sequence diagram {#s2s-diagram}
 
 To trigger the S2S sequence, your user sends you a request.
 
-*Note that the diagram doesn't illustrate how you communicate with your user.*
+The diagram doesn't show how you communicate with your user.
 
 ```mermaid
 sequenceDiagram

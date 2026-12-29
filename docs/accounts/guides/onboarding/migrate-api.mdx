@@ -24,8 +24,6 @@ To avoid disruption, migrate to the current API before 31 December 2026.
 
 ## What's changing {#changes}
 
-The current API introduces changes across naming, input structure, data requirements, response types, and registry data handling.
-
 Review the full comparison on the [account onboarding enhancements](/preview/new-onboarding) page, which covers:
 
 - Mutation and query renames (for example, `onboardIndividualAccountHolder` becomes `createIndividualAccountHolderOnboarding`)
@@ -110,7 +108,7 @@ Refer to the [individual](/accounts/guides/onboarding/individual/create) and [co
 The current API collects additional data for risk assessment and compliance.
 Some fields that were optional or didn't exist in the previous API are now required.
 
-Check the field reference resource pages for the complete list of requirements by country:
+Check the onboarding fields pages for the complete list of requirements by country:
 
 - [Individual onboarding fields](/accounts/reference/onboarding/individual-onboarding-fields)
 - [Company onboarding fields](/accounts/reference/onboarding/company-onboarding-fields)
@@ -123,7 +121,7 @@ The current API returns typed responses instead of the generic `Onboarding` type
 
 - Individual mutations return `IndividualAccountHolderOnboarding`.
 - Company mutations return `CompanyAccountHolderOnboarding`.
-- The `onboardingUrl` field is only returned in the create or update mutation response when the **Public links** toggle is enabled in the Dashboard. The previous API returned the URL regardless of the toggle, so enable it under **Settings** > **Onboarding** > **Onboarding links** before going live if you rely on sharing public links.
+- The `onboardingUrl` field is only returned in the create or update mutation response when the **Public links** toggle is enabled in the Dashboard. The previous API returned the URL regardless of the toggle. If you rely on sharing public links, enable the toggle under **Settings** > **Onboarding** > **Onboarding links** before going live.
 - The `finalizeAccountHolderOnboarding` mutation returns a `FinalizeAccountHolderOnboardingPayload`. On success, the payload contains a `FinalizeAccountHolderOnboardingSuccessPayload` with an `onboarding` field of type `AccountHolderOnboarding` (union).
 
 Update your response parsing to handle the new type names and field structure.
@@ -160,7 +158,7 @@ The migration doesn't affect in-progress onboardings created with the previous A
 
 - Continue to update and finalize them using the previous mutations.
 - They don't need to be recreated with the current API.
-- Once finalized, any future onboardings should use the current API.
+- Once the in-progress onboardings are finalized, any future onboardings should use the current API.
 
 After 31 December 2026, the deprecated mutations are removed and you can't update or finalize onboardings started with the previous API.
 
@@ -187,4 +185,4 @@ Before going live with the current API, validate the following scenarios in Sand
 - Test public onboarding mutations if you use public onboarding links.
 - Confirm that [webhook payloads](/build/events/webhooks#event-handling-info) for `Onboarding.Created` and `Onboarding.Updated` still match your expectations.
 - Verify error handling for new rejection types (`OnboardingNotFoundRejection`, `OnboardingAlreadyFinalizedRejection`, `OnboardingNotReadyForFinalizationRejection`).
-- If you use Swan's no-code onboarding interface, confirm the mutation response returns `onboardingUrl`, which Swan returns only when **Public links** is enabled in your Dashboard.
+- If you use Swan's no-code onboarding interface, confirm the mutation response returns `onboardingUrl`. Swan returns it only when **Public links** is enabled in your Dashboard.

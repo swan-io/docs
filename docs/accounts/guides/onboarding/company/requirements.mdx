@@ -20,7 +20,7 @@ Company onboarding information can be submitted with the API or through Swan's o
 
 | Method | Details |
 | --- | --- |
-| Onboarding form | The onboarding form collects:<br /><br /><ol><li>User's email address.</li><li>Legal information about the organization, including the company name, registration number, VAT number (optional), and address, as well as details about the organization's activity and expected monthly volume.</li><li>Information about the company's related individuals (ultimate beneficial owners (UBOs) and legal representatives).</li><li>Information about the company's related companies (legal entity representatives, if applicable).</li><li>Required documents to verify your organization. You might not see this step in your onboarding process.</li><li>User [signs up](/users/concepts/user/sign-up) for Swan.</li></ol>You can also customize this form to better meet your needs. Review Swan's [open source documentation](https://swan-io.github.io/swan-partner-frontend/specs/onboarding/company/), then use the [Partner Support Request form](https://supportform.swan.io/) for more information. |
+| Onboarding form | The onboarding form collects:<br /><br /><ol><li>User's email address.</li><li>Legal information about the organization, including the company name, registration number, VAT number (optional), and address, as well as details about the organization's activity and expected monthly volume.</li><li>Information about the company's related individuals: ultimate beneficial owners (UBOs) and legal representatives.</li><li>Information about the company's related companies (legal entity representatives, if applicable).</li><li>Required documents to verify your organization. You might not see this step in your onboarding process.</li><li>User [signs up](/users/concepts/user/sign-up) for Swan.</li></ol>You can also customize this form to better meet your needs. Review Swan's [open source documentation](https://swan-io.github.io/swan-partner-frontend/specs/onboarding/company/), then use the [Partner Support Request form](https://supportform.swan.io/) for more information. |
 | API | The API collects the same information as the onboarding form. Review the requirements explained on this page thoroughly, then follow the guide to [create a company onboarding link](/accounts/guides/onboarding/company/create). |
 
 ### Expected monthly volume {#monthly-volume}
@@ -38,7 +38,7 @@ If you design your own form, offer the following ranges:
 
 ### Related individuals {#related-individuals}
 
-The new API uses the `company.relatedIndividuals` array to represent all individuals connected to the company. Each individual has a `type` that determines their role:
+The current API uses the `company.relatedIndividuals` array to represent all individuals connected to the company. Each individual has a `type` that determines their role:
 
 - `LegalRepresentative`: the individual represents the company legally.
 - `UltimateBeneficialOwner`: the individual holds ownership or control over the company (25% or more of the company's value, directly or indirectly).
@@ -46,7 +46,7 @@ The new API uses the `company.relatedIndividuals` array to represent all individ
 
 :::caution Finalization requirements
 At least one <Term id="legal-representative">legal representative</Term> and one <Term id="ubo">UBO</Term> are required to finalize a company onboarding.
-The same individual can fulfill both roles by using the `LegalRepresentativeAndUltimateBeneficialOwner` type.
+The same individual can fulfill both roles: in that case, use the `LegalRepresentativeAndUltimateBeneficialOwner` type.
 :::
 
 ### Related companies {#related-companies}
@@ -63,7 +63,7 @@ For companies located in France, use the `companyInfoRegistryData` query to retr
 The query doesn't return UBOs or individual legal representatives. Collect them from your user and send them in `company.relatedIndividuals`.
 
 :::caution No auto-population
-The new API doesn't auto-populate fields. You must call `companyInfoRegistryData` and pass the results to the `createCompanyAccountHolderOnboarding` or `updateCompanyAccountHolderOnboarding` mutation to pre-fill company fields.
+The current API doesn't auto-populate fields. You must call `companyInfoRegistryData` and pass the results to the `createCompanyAccountHolderOnboarding` or `updateCompanyAccountHolderOnboarding` mutation to pre-fill company fields.
 :::
 
 ## Identification recommendations {#identification-recommendations}
@@ -79,7 +79,7 @@ import CountryReqs from '../partials/_country-reqs.mdx';
 <CountryReqs thisAccountType="company" thatAccountType="individual" />
 
 For company accounts, use the `createCompanyAccountHolderOnboarding` mutation.
-For a complete list of fields, country-specific requirements, and conditional rules, refer to the [company onboarding field reference resource](/accounts/reference/onboarding/company-onboarding-fields).
+For a complete list of fields, country-specific requirements, and conditional rules, refer to [company onboarding fields](/accounts/reference/onboarding/company-onboarding-fields).
 
 ## User flow diagrams {#diagrams}
 

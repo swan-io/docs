@@ -12,7 +12,9 @@ import { useNavbarMobileSidebar } from "@docusaurus/theme-common/internal";
 //   opening on keyboard focus, Escape to close, and one surface that glides
 //   from panel to panel and follows a panel that changes size (NavSurface).
 //   Under a product panel the surface is in two parts, the list and the
-//   sub-panel beside the pointed row, drawn as one shape;
+//   sub-panel beside the pointed row, drawn as one shape. From a closed bar
+//   the line under the label opens into the panel, and a closing panel goes
+//   back into the line;
 // - phone: a short main list, then one section that slides in (MobileSection).
 // Styles: src/css/ia-topnav.css.
 
@@ -21,6 +23,10 @@ const CLOSE_GRACE = 220; // ms a panel stays once the pointer left: a diagonal m
 const BLUR_GRACE = 60; // ms after focus left: focus landing on the next item glides, not blinks
 const EDGE = 8; // px kept between a panel and the edge of the window
 const JOIN = 10; // px: the overlap of the two parts of a split surface, and the radius of its inner corners (ia-topnav.css)
+const IN_MS = 250; // ms: the line under the label opens into the panel (ia-topnav.css: .is-in, ia-tn-line-in)
+const OUT_MS = 180; // ms: the panel closes back into the line (ia-topnav.css: .is-out, ia-tn-line-out)
+// A reader who asks for less motion gets an instant panel.
+const still = () => typeof window === "undefined" || !window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export const norm = (s) => {
   let r = String(s || "").trim();
@@ -181,6 +187,10 @@ export function NavSurface({ mobile }) {
   const below = useRef(null); // the inner corner under it
   const ink = useRef(null);
   const wasOpen = useRef(false);
+  const last = useRef(null); // the id before this one
+  const closing = useRef(null); // the item whose panel is on its way out
+  const tIn = useRef(0);
+  const tOut = useRef(0);
 
   const place = (jump) => {
     const g = gl.current;
@@ -245,15 +255,120 @@ export function NavSurface({ mobile }) {
     k.classList.toggle("is-open", !trigger.classList.contains("dev-trigger"));
   };
 
+  // Where the line under a label is: on the bar (for the surface) and as a
+  // box inside the panel (for the content, which the same box uncovers).
+  const measure = (pid) => {
+    const g = gl.current;
+    const bar = g && g.closest(".navbar");
+    const item = bar && pid ? bar.querySelector(`.ia-tn[data-tn="${pid}"]`) : null;
+    const panel = item ? item.querySelector(".ia-tn__panel") : null;
+    const trigger = item ? item.querySelector(".ia-tn__trigger") : null;
+    if (!panel || !trigger) return null;
+    const b = bar.getBoundingClientRect();
+    const a = panel.getBoundingClientRect();
+    const l = trigger.getBoundingClientRect();
+    const list = panel.querySelector(".ia-tn-sl");
+    const w = list ? list.getBoundingClientRect().width : a.width;
+    panel.style.setProperty("--tn-ll", `${Math.max(0, l.left - a.left)}px`);
+    panel.style.setProperty("--tn-lr", `${Math.max(0, a.right - l.right)}px`);
+    // The room right of the list (the sub-panel's): the box never crosses it.
+    panel.style.setProperty("--tn-lr1", `${Math.max(0, a.width - w)}px`);
+    return { panel, x: l.left - b.left, y: a.top - b.top, w: l.width, inkY: l.bottom - b.top + 1 };
+  };
+
+  const endIntro = () => {
+    clearTimeout(tIn.current);
+    const g = gl.current;
+    if (!g) return;
+    g.classList.remove("is-in");
+    const bar = g.closest(".navbar");
+    const p = bar && bar.querySelector(".ia-tn__panel.is-in");
+    if (p) p.classList.remove("is-in");
+  };
+  // From a closed bar: the surface starts as the line under the label and
+  // opens into the panel, and the line itself draws from its middle.
+  const intro = () => {
+    const g = gl.current;
+    const k = ink.current;
+    const m = g && k ? measure(id) : null;
+    if (!m) return;
+    const end = [g.style.transform, g.style.width, g.style.height, k.style.transform, k.style.width];
+    [g, k].forEach((e) => e.classList.add("no-anim"));
+    g.style.transform = `translate(${m.x}px, ${m.y}px)`;
+    g.style.width = `${m.w}px`;
+    g.style.height = "2px";
+    k.style.transform = `translate(${m.x + m.w / 2}px, ${m.inkY}px)`;
+    k.style.width = "0px";
+    void g.offsetWidth; // apply the start before the transition comes back
+    [g, k].forEach((e) => e.classList.remove("no-anim"));
+    g.classList.add("is-in");
+    [g.style.transform, g.style.width, g.style.height, k.style.transform, k.style.width] = end;
+    m.panel.classList.add("is-in");
+    tIn.current = setTimeout(endIntro, IN_MS + 80);
+  };
+
+  const endOutro = () => {
+    clearTimeout(tOut.current);
+    const item = closing.current;
+    if (!item) return;
+    closing.current = null;
+    item.classList.remove("is-closing");
+    const g = gl.current;
+    const k = ink.current;
+    if (!g || !k) return;
+    g.classList.add("no-anim");
+    g.classList.remove("is-open", "is-out");
+    void g.offsetWidth;
+    g.classList.remove("no-anim");
+    k.classList.remove("is-open"); // the line fades last
+  };
+  // Closing: the panel stays drawn (`is-closing`, ia-topnav.css) while the
+  // surface goes back into the line. False when there is nothing to close.
+  const outro = (pid) => {
+    endIntro();
+    const g = gl.current;
+    const bar = g && g.closest(".navbar");
+    const item = bar ? bar.querySelector(`.ia-tn[data-tn="${pid}"]`) : null;
+    if (!item) return false;
+    item.classList.add("is-closing"); // first: a hidden panel has no size to measure
+    const m = measure(pid);
+    if (!m) {
+      item.classList.remove("is-closing");
+      return false;
+    }
+    closing.current = item;
+    [gl2.current, above.current, below.current].forEach((e) => e && e.classList.remove("is-open"));
+    g.classList.add("is-out");
+    g.style.transform = `translate(${m.x}px, ${m.y}px)`;
+    g.style.width = `${m.w}px`;
+    g.style.height = "2px";
+    tOut.current = setTimeout(endOutro, OUT_MS + 30);
+    return true;
+  };
+
   useIsomorphicLayoutEffect(() => {
-    // Opening from closed: appear in place. Switching: glide.
-    place(!wasOpen.current);
+    // Opening from closed: the line opens into the panel. Switching: glide.
+    // Closing: back into the line. With less motion, all three are instant.
+    endOutro();
+    const prev = last.current;
+    last.current = id;
+    const move = !still();
+    if (!(move && !id && prev && outro(prev))) place(!wasOpen.current);
+    if (move && id && !wasOpen.current) intro();
     wasOpen.current = !!id;
     surface = id ? place : null;
     return () => {
       surface = null;
     };
   }, [id]);
+
+  useEffect(
+    () => () => {
+      clearTimeout(tIn.current);
+      clearTimeout(tOut.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!id) return undefined;

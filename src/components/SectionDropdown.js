@@ -187,10 +187,16 @@ function ProductPanel({ label, to, data, pathname, open }) {
     setAt(ri);
   };
 
-  // Every opening starts from the list alone.
+  // Every opening starts from the list alone. On the way out the sub-panel
+  // stays for the time the panel takes to close (NavSurface, topnav/index.js).
   useEffect(() => {
-    if (!open) pick(null);
-    return () => clearTimeout(hold.current);
+    let t = 0;
+    if (open) pick(null);
+    else t = setTimeout(() => pick(null), 240);
+    return () => {
+      clearTimeout(t);
+      clearTimeout(hold.current);
+    };
   }, [open]);
 
   // One tint marks the open topic and glides from row to row.

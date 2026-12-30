@@ -4,7 +4,8 @@
    DevelopersDropdown: the product panel (a plain list, each topic
    once, and a sub-panel beside the pointed topic, as tall as what
    it holds), the hover that forgives, the one surface that glides
-   between panels, and the phone menu (a short list, then one
+   between panels, opens from the line under a label, and closes
+   back into it, and the phone menu (a short list, then one
    section). Colours come from the --ifm-* tokens.
    ============================================================ */
 
@@ -67,7 +68,8 @@
    right-hand item made the whole page scroll sideways. No fade on "display"
    (allow-discrete, @starting-style): the CSS minifier of the production
    build drops such a block with three warnings, so the fade only ever ran
-   in `yarn start`. The rows rise in on open and the surface closes itself. */
+   in `yarn start`. The rows rise in on open, and a closing panel stays drawn
+   under `is-closing` (set by NavSurface) for the time it takes to close. */
 .ia-tn:not(.dropdown--show) > .ia-tn__panel { display: none; }
 
 /* ---------- desktop: a bar that fits from 997px up ---------- */
@@ -133,8 +135,49 @@
 }
 .ia-tn-gl.is-open,
 .ia-tn-ink.is-open { opacity: 1; }
-.ia-tn-gl.no-anim,
-.ia-tn-ink.no-anim { transition: opacity 0.18s; }
+.ia-tn-gl.no-anim { transition: none; }
+.ia-tn-ink.no-anim { transition: opacity 0.12s; }
+
+/* From a closed bar, the line under the label opens into the panel (0.25s);
+   a closing panel goes back into the line (0.18s), and the line fades last.
+   NavSurface moves the surface (topnav/index.js, IN_MS and OUT_MS: keep the
+   durations level with these) and the same box uncovers the content:
+   --tn-ll and --tn-lr place the line inside the panel, --tn-lr1 is the room
+   right of the list, which the box never crosses. */
+.ia-tn-gl.is-in {
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ia-tn-gl.is-out {
+  transition:
+    transform 0.18s cubic-bezier(0.5, 0, 0.9, 0.55),
+    width 0.18s cubic-bezier(0.5, 0, 0.9, 0.55),
+    height 0.18s cubic-bezier(0.5, 0, 0.9, 0.55);
+}
+@keyframes ia-tn-line-in {
+  from { clip-path: inset(0 var(--tn-lr, 0px) calc(100% - 2px) var(--tn-ll, 0px)); }
+  to { clip-path: inset(0 var(--tn-lr1, 0px) 0 0); }
+}
+@keyframes ia-tn-line-out {
+  from { clip-path: inset(0 var(--tn-lr1, 0px) 0 0); }
+  to { clip-path: inset(0 var(--tn-lr, 0px) calc(100% - 2px) var(--tn-ll, 0px)); }
+}
+@keyframes ia-tn-leave {
+  to { opacity: 0; }
+}
+.navbar .ia-tn__panel.is-in { animation: ia-tn-line-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.navbar .ia-tn.is-closing > .ia-tn__panel {
+  display: block;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: none;
+  transition: none;
+  animation: ia-tn-line-out 0.18s cubic-bezier(0.5, 0, 0.9, 0.55) both;
+}
+.navbar .ia-tn.is-closing > .ia-tn__panel * { pointer-events: none; }
+.navbar .ia-tn.is-closing .ia-tn-pane { animation: ia-tn-leave 0.09s ease both; }
 
 /* Under a product panel the surface is in two parts: the list, and the
    sub-panel beside the pointed topic, as tall as what it holds. One shadow
@@ -752,5 +795,8 @@ a.ia-tn-sec__h.is-here b { color: var(--ifm-color-primary); }
   .ia-mnav__pane,
   .ia-macc__b { transition: none !important; }
   .ia-tn__panel .ia-tn-st,
+  .navbar .ia-tn__panel.is-in,
+  .navbar .ia-tn.is-closing > .ia-tn__panel,
+  .navbar .ia-tn.is-closing .ia-tn-pane,
   .ia-tn-sp.has-pane > .ia-tn-pane { animation: none !important; }
 }

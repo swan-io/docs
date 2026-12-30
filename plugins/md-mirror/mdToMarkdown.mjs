@@ -488,7 +488,7 @@ function renderElement(node, ctx) {
     const r = transformInline(node.children, ctx);
     return { inline: [emphasis(r.nodes)], blocks: r.blocks };
   }
-  if (name === "code") return { inline: [inlineCode(mdToString(node))], blocks: [] };
+  if (name === "code") return { inline: [inlineCode(codeText(node, ctx))], blocks: [] };
   if (name === "span") {
     const r = transformInline(node.children, ctx);
     return { inline: r.nodes, blocks: r.blocks };
@@ -544,12 +544,73 @@ function renderAnchor(node, ctx) {
   return { inline: [link(href, label)], blocks: r.blocks };
 }
 
+// Text of a <code> element, with a `{props.x}` inside it resolved (any other
+// expression stays as its source).
+function codeText(node, ctx) {
+  return (node.children ?? [])
+    .map((c) => {
+      if (c.type === "mdxTextExpression" || c.type === "mdxFlowExpression")
+        return String(propValue(c.value, ctx) ?? c.value ?? "");
+      return c.children ? codeText(c, ctx) : mdToString(c);
+    })
+    .join("");
+}
+
+// The items are collected as descendants: MDX parses an `<li>` that sits on
+// one line, and every element inside a table cell, as an inline element
+// wrapped in a paragraph, not as a flow child of the list.
 function renderHtmlList(node, ctx) {
   const ordered = node.name === "ol";
-  const items = (node.children ?? [])
-    .filter((c) => c.type === "mdxJsxFlowElement" && c.name === "li")
-    .map((li) => ({ type: "listItem", spread: false, children: transformChildrenAuto(li.children, ctx) }));
+  const items = descendantsNamed(node, new Set(["li"]), new Set(["ul", "ol"])).map((li) => ({
+    type: "listItem",
+    spread: false,
+    children: transformChildrenAuto(li.children, ctx),
+  }));
   return { type: "list", ordered, spread: false, children: items };
+}
+
+// A table cell takes inline nodes only, and a block left in one is dropped
+// without a warning. Write block content the way the sources write it in a
+// cell: a paragraph as its content, a list as an inline HTML list
+// (<ul><li>item</li></ul>, nesting kept), and <br><br> between two paragraphs.
+// A code block or a table cannot sit in a cell and is left out.
+function cellInline(blocks) {
+  const out = [];
+  let afterText = false;
+  for (const b of blocks ?? []) {
+    if (b.type === "blockquote") {
+      const inner = cellInline(b.children);
+      if (!inner.length) continue;
+      if (afterText) out.push(html("<br><br>"));
+      out.push(...inner);
+      afterText = true;
+    } else if (b.type === "paragraph" || b.type === "heading") {
+      const inner = oneLine(b.children);
+      if (!inner.length) continue;
+      if (afterText) out.push(html("<br><br>"));
+      out.push(...inner);
+      afterText = true;
+    } else if (b.type === "list") {
+      const tag = b.ordered ? "ol" : "ul";
+      out.push(html(`<${tag}>`));
+      for (const li of b.children ?? []) out.push(html("<li>"), ...cellInline(li.children), html("</li>"));
+      out.push(html(`</${tag}>`));
+      afterText = false;
+    } else if (b.type === "html") {
+      out.push(b);
+    }
+  }
+  return out;
+}
+
+// Inline nodes on one line: a row of a GFM table cannot hold a line ending.
+function oneLine(nodes) {
+  return (nodes ?? []).map((n) => {
+    if (n.type === "break") return html("<br>");
+    if (n.type === "text" || n.type === "inlineCode")
+      return { ...n, value: n.value.replace(/[ \t]*\r?\n[ \t]*/g, " ") };
+    return n.children ? { ...n, children: oneLine(n.children) } : n;
+  });
 }
 
 // Collect descendant JSX elements (flow OR inline) whose name is in `names`,
@@ -665,7 +726,9 @@ function transformInline(nodes, ctx) {
       case "mdxJsxFlowElement": {
         const r = renderElement(n, ctx);
         out.push(...r.inline);
-        blocks.push(...r.blocks);
+        // In a table cell a block is written in place, as inline nodes.
+        if (ctx.inTableCell) out.push(...cellInline(r.blocks));
+        else blocks.push(...r.blocks);
         break;
       }
       case "text":
@@ -837,6 +900,10 @@ function transformBlock(node, ctx) {
     case "paragraph":
     case "heading": {
       const r = transformInline(node.children, ctx);
+      // A paragraph that held only block elements (a list written on one
+      // line) leaves no text: emit the blocks alone, not an empty paragraph.
+      if (node.type === "paragraph" && r.blocks.length && !mdToString({ children: r.nodes }).trim() && !r.nodes.some((n) => n.type === "image" || n.type === "html"))
+        return r.blocks;
       return [{ ...node, children: r.nodes }, ...r.blocks];
     }
     case "blockquote":

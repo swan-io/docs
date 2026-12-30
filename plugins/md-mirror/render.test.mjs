@@ -292,6 +292,140 @@ describe("frontmatter passthrough", () => {
   });
 });
 
+describe("HTML lists", () => {
+  const cell = (content) => `| Method | Explanation |\n| --- | --- |\n| Email | ${content} |`;
+
+  it("keeps a list written in a Markdown table cell, as an inline HTML list", () => {
+    const out = render(cell("<ul><li>a</li><li>b with a [link](/x) and `code`</li></ul>"));
+    expect(out).toContain("| <ul><li>a</li><li>b with a [link](/x) and `code`</li></ul> |");
+  });
+
+  it("keeps the order of a sentence, a list, and what follows in a cell", () => {
+    const out = render(cell("Sentence first.<ul><li>a</li></ul>Then more."));
+    expect(out).toContain("| Sentence first.<ul><li>a</li></ul>Then more. |");
+  });
+
+  it("keeps a nested list in a cell", () => {
+    const out = render(cell("<ul><li>For example:<ul><li>one</li><li>two</li></ul></li><li>three</li></ul>"));
+    expect(out).toContain("<ul><li>For example:<ul><li>one</li><li>two</li></ul></li><li>three</li></ul>");
+  });
+
+  it("keeps an ordered list in an HTML table cell", () => {
+    const out = render(
+      [
+        "<table>",
+        "<tr>",
+        "<td>Immediate closure<br />2 emails</td>",
+        "<td><ol><li>**Immediately**: one.</li><li>two</li></ol></td>",
+        "</tr>",
+        "</table>",
+      ].join("\n")
+    );
+    expect(out).toContain("| Immediate closure<br>2 emails | <ol><li>**Immediately**: one.</li><li>two</li></ol> |");
+  });
+
+  it("renders a flow list whose items sit on one line each, with code and a prop inside", () => {
+    const out = renderWith('import Steps from \'./_steps.mdx\';\n\n<Steps paymentMethod="sepaDirectDebitCore" />', {
+      "/repo/docs/x/_steps.mdx": [
+        "<span>",
+        "<ol>",
+        "<li>Confirm you have a [token](/t).</li>",
+        "<li>Call the <code>requestX</code> mutation.</li>",
+        "<li>Set <code>activate</code> to <code>true</code> for <code>{props.paymentMethod}</code>.</li>",
+        "</ol>",
+        "<p>Swan then creates it.</p>",
+        "</span>",
+      ].join("\n"),
+    });
+    expect(out).toContain(
+      [
+        "1. Confirm you have a [token](/t).",
+        "2. Call the `requestX` mutation.",
+        "3. Set `activate` to `true` for `sepaDirectDebitCore`.",
+      ].join("\n")
+    );
+    expect(out.indexOf("3. Set")).toBeLessThan(out.indexOf("Swan then creates it."));
+  });
+
+  it("renders a flow list written on one line, and one with indented items", () => {
+    expect(render("Before.\n\n<ul><li>a</li><li>b</li></ul>")).toContain("Before.\n\n- a\n- b");
+    const out = render("<ul>\n    <li>Not a [**card language**](/c). It defaults to English.</li>\n    <li>Other.</li>\n</ul>");
+    expect(out).toContain("- Not a [**card language**](/c). It defaults to English.\n- Other.");
+  });
+
+  it("keeps an HTML list that follows the text of a Markdown list item", () => {
+    const out = render("- Item one <ul><li>sub a</li><li>sub b</li></ul>\n- Item two");
+    expect(out).toContain("  - sub a\n  - sub b");
+    expect(out).toContain("- Item two");
+  });
+
+  it("does not change a flow list whose items span several lines", () => {
+    const out = render(
+      [
+        "<ul>",
+        "  <li>",
+        "    First item with a [link](/x).",
+        "  </li>",
+        "  <li>",
+        "",
+        "    Second item.",
+        "",
+        "    - nested a",
+        "    - nested b",
+        "",
+        "  </li>",
+        "</ul>",
+      ].join("\n")
+    );
+    expect(out).toBe("- First item with a [link](/x).\n- Second item.\n  - nested a\n  - nested b\n");
+  });
+});
+
+describe("block content in a table cell", () => {
+  it("keeps a centered value in an HTML table cell", () => {
+    const out = render(
+      [
+        "<table>",
+        "  <tr>",
+        "    <td><center>1</center></td>",
+        "    <td>Created</td>",
+        "    <td><center>`WaitingForDocument`</center></td>",
+        "  </tr>",
+        "</table>",
+      ].join("\n")
+    );
+    expect(out).toContain("| 1 | Created | `WaitingForDocument` |");
+  });
+
+  it("renders a partial used in a cell on one line: its paragraph, then its list", () => {
+    const out = renderWith("import Uses from './_uses.mdx';\n\n| M | Use |\n| --- | --- |\n| `addCards` | <Uses /> |", {
+      "/repo/docs/x/_uses.mdx":
+        "<p>Add up to 200 cards. You can:</p>\n<ul><li>Add one card.</li><li>Add many cards. ∗</li></ul>",
+    });
+    expect(out).toContain(
+      "| Add up to 200 cards. You can: <ul><li>Add one card.</li><li>Add many cards. ∗</li></ul> |"
+    );
+  });
+
+  it("renders a definition partial used in a cell as its text, on one line", () => {
+    const out = renderWith(
+      "import V from '../_shared/definitions/_virtual.mdx';\n\n| Format | Description |\n| --- | --- |\n| Virtual | <V /> |",
+      { "/repo/docs/_shared/definitions/_virtual.mdx": "A virtual card exists only online.\nIt has no plastic.\n\nSecond paragraph." }
+    );
+    expect(out).toContain("| Virtual | A virtual card exists only online. It has no plastic.<br><br>Second paragraph. |");
+  });
+});
+
+describe("props inside code", () => {
+  it("resolves {props.x} inside a <code> element", () => {
+    const out = renderWith('import After from \'./_after.mdx\';\n\n<After mutation="viewCardNumbers" />', {
+      "/repo/docs/x/_after.mdx": "Set up during the <code>{props.mutation}</code> mutation.",
+    });
+    expect(out).toContain("Set up during the `viewCardNumbers` mutation.");
+    expect(out).not.toContain("props.");
+  });
+});
+
 describe("mockup components", () => {
   it("emits a TODO marker instead of leaking JSX", () => {
     const out = render("<ConceptsGrid items={[]} />");

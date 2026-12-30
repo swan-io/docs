@@ -44,7 +44,7 @@ flowchart LR
 | Account membership status | Explanation |
 |---|---|
 | `ConsentPending` | An account membership request was sent using the `addAccountMembership` mutation and is waiting for the inviter's <Term id="consent">consent</Term>.<br/><br/>Memberships with the status `ConsentPending` can't be updated. If there's an error in the invited account member's information, cancel the invitation and add a new account membership with the `addAccountMembership` mutation.<br/><br/>**Next steps**:<ul><li>If the inviter consents, the status moves to `InvitationSent`.</li><li>The account membership status moves to `Disabled` if the inviter opens the consent flow but doesn't consent, or if the consent request expires before the inviter consents.</li><li>If a membership is `Disabled` because of expired consent, querying `AccountMembershipDisabledStatusInfo` shows the reason as `InvitationExpired`.</li></ul><br/>Subscribe to the `AccountMembership.Disabled` webhook to get notified when a membership moves to `Disabled`. |
-| `InvitationSent` | An invitation was sent to the invited account member.<br/><br/>**Next steps**:<ul><li>If the invited account member accepts the invitation and provides personal information that matches the information Swan already has about them, the status moves to `Enabled`.</li><li>If the invited account member accepts the invitation, but provides personal information that doesn't match the information Swan already has about them, the status moves to `BindingUserError`.</li><li>If the invited account member declines the membership, the status moves to `Disabled`.</li></ul> |
+| `InvitationSent` | The account member is invited. With Swan's Web Banking interface, the invitation email is sent automatically. With an API integration, you [send the invitation notification](/accounts/guides/memberships/resend-invitation).<br/><br/>**Next steps**:<ul><li>If the invited account member accepts the invitation and provides personal information that matches the information Swan already has about them, the status moves to `Enabled`.</li><li>If the invited account member accepts the invitation, but provides personal information that doesn't match the information Swan already has about them, the status moves to `BindingUserError`.</li><li>If the invited account member declines the membership, the status moves to `Disabled`.</li></ul> |
 | `Enabled` | All user information matches, the account member has been awarded the correct [identification level](/users/concepts/identifications/levels-processes), and the account member can use their account membership and corresponding permissions.<br/><br/>**Next steps**: The membership can be `Suspended` (temporarily) or `Disabled` (permanently). |
 | `BindingUserError` | The personal information you submitted about the invited account member doesn't match the information they provide during the [sign-up process](/users/concepts/user/sign-up). The [mismatch must be solved](#binding-errors) before continuing.<br/><br/>**Next steps**: When the mismatch is solved, the status moves to `Enabled`. The membership can also be `Disabled`. |
 | `Suspended` | Account membership is suspended and not available for use.<br/><br/>Account memberships can be suspended for various reasons, including a request from you or the account's <Term id="legal-representative">legal representative</Term>, or a Swan action in the case of suspicious activity.<br/><br/>**Next steps**:<ul><li>Restore the account membership's previous status with the API.</li><li>Cancel the account membership with the API.</li></ul> |
@@ -56,7 +56,7 @@ For the sequence of API calls that adds a membership and binds the invitee to it
 
 The account membership status can be `BindingUserError` for several reasons, including the following scenarios:
 
-- The information you submitted about the invited account member doesn't match the information they provided when [signing up for an account](/users/concepts/user/sign-up).
+- The information you submitted about the invited account member doesn't match the information they provided when [signing up for Swan](/users/concepts/user/sign-up).
 - The user hasn't completed [identification](/users/concepts/identifications).
 - If you [invited the account member](/accounts/concepts/memberships/inviting#invite) by verified email, the email you provided might not match the email they used to [sign up](/users/concepts/user/sign-up), or they might not have verified their email yet.
 
@@ -74,7 +74,7 @@ After an account member's status is `Enabled`, updating their personal details d
 If fraud is suspected, [suspend the membership](/accounts/guides/memberships/suspend).
 :::
 
-[Closing or closed accounts affect memberships](/accounts/concepts/memberships#closed): management and payments stop at `Closing`, and memberships are `Disabled` one year after `Closed`.
+[Closing or closed accounts affect memberships](/accounts/concepts/memberships#closed): management and payments stop at `Closing` (except payments to empty the account), and memberships are `Disabled` one year after `Closed`.
 
 ## Account administrator change statuses {#admin-change}
 

@@ -26,6 +26,8 @@
   --tb-head-line: color-mix(in srgb, var(--ifm-color-primary) 18%, #fff);
   --tb-hover: color-mix(in srgb, var(--ifm-color-primary) 7%, var(--ifm-background-surface-color));
   --tb-rule: color-mix(in srgb, var(--ifm-color-primary) 40%, #fff);
+  --tb-group: color-mix(in srgb, var(--ifm-color-primary) 15%, #fff);
+  --tb-group-line: var(--tb-frame);
   --tb-surface: var(--ifm-background-surface-color);
   --tb-stripe: color-mix(in srgb, var(--ifm-color-primary) 3%, #fff);
   position: relative;
@@ -93,14 +95,28 @@
 }
 .ia-table table thead th code { font-size: 0.75rem; }
 
-/* A group row inside a table (a row with its own background) is a quiet band. */
-.ia-table table tr:not(thead > tr)[style*="background"] { background-color: #f6f5f9 !important; }
+/* A group row inside a table (a row with its own background) is a band in a
+   deeper lavender than the header row, and its label is the size of the rows
+   (the user's picks of 30 December 2026, group rows: `1C 2C 3B 4A 5B`).
+   !important beats the colour written in the page. The dark value of
+   --tb-group is in src/css/ia-dark.css. */
+.ia-table table tr:not(thead > tr)[style*="background"] { background-color: var(--tb-group) !important; }
 .ia-table table tr:not(thead > tr)[style*="background"] > td {
   padding-top: 0.45rem;
   padding-bottom: 0.45rem;
-  font-size: 0.8125rem;
   text-align: start !important;
 }
+/* The lines over and under the band are the frame's colour, stronger than a row
+   line, so the band divides the table (the user's ask of 30 December 2026). The
+   line under it is its own row line, recoloured. The line over it is a shadow
+   one pixel up, drawn over the line of the row before, as for the row under the
+   pointer. A header that follows the reader sits over that shadow, so the
+   header's own line is recoloured when the first row in view is a group row. */
+.ia-table table tr:not(thead > tr)[style*="background"] > td {
+  border-bottom-color: var(--tb-group-line);
+  box-shadow: 0 -1px 0 var(--tb-group-line);
+}
+.ia-table table thead:has(+ tbody > tr:nth-child(1 of :not([hidden]))[style*="background"]) > tr:last-child > th { border-bottom-color: var(--tb-group-line); }
 
 /* A list or a paragraph that ends a cell adds no space of its own under it:
    the cell's padding is the only space between its last line and the row's line. */
@@ -114,6 +130,17 @@
   color: var(--ia-ink);
   font-size: 0.84em;
   font-weight: 500;
+}
+/* An API name in the label of a group row is a chip, as in the header row (this
+   rule comes after the first column's, which would make it plain). Its tint is
+   see-through: the band shows under it, in light and in dark. */
+.ia-table table tr:not(thead > tr)[style*="background"] > td code {
+  padding: 0.15em 0.34em;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ifm-color-primary) 10%, transparent);
+  color: var(--ifm-color-primary-dark);
+  font-size: 0.92em;
+  font-weight: 600;
 }
 
 /* ---------- the row under the pointer: a tint, and a lavender line over and under it ----------
@@ -134,6 +161,8 @@
     box-shadow: 0 -1px 0 var(--tb-rule);
   }
   .ia-table table thead:has(+ tbody > tr:nth-child(1 of :not([hidden])):where(:not([style*="background"])):hover) > tr:last-child > th { border-bottom-color: var(--tb-rule); }
+  /* the row before a group row: its line under is the group row's line over */
+  .ia-table table tr:not(thead > tr):has(td):where(:not([style*="background"])):hover + tr[style*="background"] > td { box-shadow: 0 -1px 0 var(--tb-rule); }
 }
 
 /* ---------- a long table: the header row follows the reader ---------- */
@@ -141,6 +170,16 @@
   position: sticky;
   z-index: 2;
   top: var(--ifm-navbar-height);
+}
+/* A group row waits under the header row while its rows pass, and the next
+   group row takes its place. The script writes the header row's height on the
+   box (--tb-head-h, src/clientModules/tables.js). The band's colour is on the
+   row, so the cell takes it: a see-through cell would show the rows under it. */
+.ia-table[data-fits] table tr:not(thead > tr)[style*="background"] > td {
+  position: sticky;
+  z-index: 1;
+  top: calc(var(--ifm-navbar-height) + var(--tb-head-h, 0px));
+  background-color: inherit;
 }
 
 /* ---------- a wide table: the first column stays, the far edge fades ---------- */
@@ -184,6 +223,11 @@
   color: var(--ifm-color-primary-dark);
 }
 .ia-table table tr:not(thead > tr) > td code:active { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ifm-color-primary) 22%, #fff); }
+/* in a group row the band is lavender already: one step deeper, see-through */
+.ia-table table tr:not(thead > tr)[style*="background"] > td code:hover {
+  background-color: color-mix(in srgb, var(--ifm-color-primary) 20%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ifm-color-primary) 20%, transparent);
+}
 /* code inside a link is the link: it opens, it does not copy */
 .ia-table table tr:not(thead > tr) > td a code,
 .ia-table table tr:not(thead > tr) > td a code:is(:hover, :active) { cursor: pointer; box-shadow: none; background-color: transparent; color: inherit; }

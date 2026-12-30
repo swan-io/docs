@@ -1,0 +1,255 @@
+/* Dark mode (DOC-1834, 30 December 2026). The user's picks.
+   Round 1: Night background, Live 400 violet, soft white text, the same code
+   block as in light, quiet callouts, recoloured diagrams, framed screenshots.
+   Round 2: cards lit from the top, a top bar in the page's colour, two violets
+   (Live 300 for text, Live 400 for fills), outlined boxes in diagrams, thinner
+   text on a Mac, a deeper homepage hero, a cross-fade on a theme change, the
+   switch in the bottom-right corner (src/components/ThemeSwitch), and a first
+   visit that follows the reader's device.
+
+   Every rule sits under html[data-theme="dark"], so the light site is untouched.
+   The site already runs on variables almost everywhere: part 2 hands the dark
+   values to those variables, and parts 3 to 8 cover the few places that set a
+   fixed light colour.
+
+   Colours come from the Lake scales. A step is "darken N%" (the 500 value times
+   1 - N) or "lighten N%" (mixed with white).
+     Web Banking  800 #0f0e13 · 700 #17151c · 600 #1e1c26 · 500 #26232f
+     Gray         400 #8f8e91 · 300 #abaaad · 200 #c7c7c8 · 100 #e8e7e8
+     Live         900 #140d24 · 400 #8166c4 · 300 #a18cd3 · 200 #c0b3e1
+   The diagram colours of src/theme/Mermaid/index.js repeat these values: keep
+   the two in step. */
+
+/* ---------- 1. the palette ---------- */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --dk-page: #0f0e13;      /* behind everything */
+  --dk-card: #17151c;      /* the page card, the top bar, cards */
+  --dk-raise: #1e1c26;     /* menus, callouts, hovered rows */
+  --dk-line: #26232f;      /* hairlines */
+  --dk-line-2: #3b3944;    /* stronger lines, frames */
+  --dk-head: #ffffff;
+  --dk-text: #e8e7e8;
+  --dk-text-2: #abaaad;
+  --dk-text-3: #8f8e91;
+  /* Two violets. Text in violet (links, the active row, labels) is Live 300:
+     6.2:1 on the card. Solid fills (bars, dots, the reading line) and tints
+     are Live 400, which is 4.0:1 and too dark for small text. */
+  --dk-accent: #8166c4;
+  --dk-accent-text: #a18cd3;
+  --dk-on-accent: #ffffff; /* text on a solid accent fill */
+}
+
+/* ---------- 2. the palette, handed to the variables the site uses ---------- */
+html[data-theme="dark"] {
+  --ifm-background-color: var(--dk-page);
+  --ifm-background-surface-color: var(--dk-card);
+  --ifm-card-background-color: var(--dk-card);
+  /* the top bar is part of the page; once scrolled, ia-feel.css frosts it */
+  --ifm-navbar-background-color: var(--dk-page);
+  --ifm-dropdown-background-color: var(--dk-raise);
+  --ifm-footer-background-color: var(--dk-page);
+
+  --ifm-font-color-base: var(--dk-text);
+  --ifm-heading-color: var(--dk-head);
+  --ifm-color-content: var(--dk-text);
+  --ifm-color-content-secondary: var(--dk-text-2);
+  --ifm-color-emphasis-0: var(--dk-page);
+  --ifm-color-emphasis-100: var(--dk-raise);
+  --ifm-color-emphasis-200: var(--dk-line);
+  --ifm-color-emphasis-300: var(--dk-line-2);
+  --ifm-color-emphasis-400: #5c5a5f;
+  --ifm-color-emphasis-500: #737276;
+  --ifm-color-emphasis-600: var(--dk-text-3);
+  --ifm-color-emphasis-700: var(--dk-text-2);
+  --ifm-color-emphasis-800: #c7c7c8;
+  --ifm-color-emphasis-900: var(--dk-text);
+  --ifm-color-emphasis-1000: #ffffff;
+
+  /* On a dark page the "dark" steps of the accent must be easier to read, not
+     harder: they go toward white. The "light" steps sink toward the card. */
+  --ifm-color-primary: var(--dk-accent-text);
+  --ifm-color-primary-dark: color-mix(in srgb, var(--dk-accent-text) 88%, #fff);
+  --ifm-color-primary-darker: color-mix(in srgb, var(--dk-accent-text) 76%, #fff);
+  --ifm-color-primary-darkest: color-mix(in srgb, var(--dk-accent-text) 60%, #fff);
+  --ifm-color-primary-light: color-mix(in srgb, var(--dk-accent-text) 80%, var(--dk-card));
+  --ifm-color-primary-lighter: color-mix(in srgb, var(--dk-accent-text) 60%, var(--dk-card));
+  --ifm-color-primary-lightest: color-mix(in srgb, var(--dk-accent-text) 36%, var(--dk-card));
+  --ifm-link-color: var(--dk-accent-text);
+  --ifm-link-hover-color: #c0b3e1;
+  --ifm-navbar-link-color: var(--dk-text);
+  --ifm-navbar-link-hover-color: var(--dk-accent-text);
+  --ifm-menu-color: var(--dk-text-2);
+  --ifm-menu-color-active: var(--dk-accent-text);
+  --ifm-menu-color-background-active: color-mix(in srgb, var(--dk-accent) 13%, transparent);
+  --ifm-menu-color-background-hover: color-mix(in srgb, #fff 5%, transparent);
+  --ifm-hover-overlay: color-mix(in srgb, #fff 6%, transparent);
+  --ifm-toc-border-color: var(--dk-line);
+  --ifm-toc-link-color: var(--dk-text-2);
+  --ifm-table-border-color: var(--dk-line);
+  --ifm-hr-background-color: var(--dk-line);
+  --ifm-breadcrumb-color-active: var(--dk-head);
+  --ifm-tabs-color: var(--dk-text-2);
+  --ifm-code-background: color-mix(in srgb, var(--dk-accent) 12%, transparent);
+  --ifm-menu-link-sublist-icon-filter: invert(1) brightness(0.7);
+
+  /* the site's own */
+  --ia-ops: #a0c8d7;                                            /* Shakespeare, lighten 40% */
+  --ia-ops-soft: color-mix(in srgb, #60a3bc 18%, transparent);
+  --ia-type-ref: #f7ad6d;                                       /* Warning, lighten 20% */
+  --ic-tint-deep: color-mix(in srgb, var(--dk-accent) 24%, var(--dk-card));
+}
+
+/* The solid violet fills stay on Live 400 (the site writes them with the same
+   variable as violet text, so they are named here one by one). */
+html[data-theme="dark"] :is(.flowmap-lane__n, .flowmap--learning .flowmap-prow__dot, .is-tracing .flowmap-pill.is-on, .ia-side__row:hover .ia-side__ic, .ia-tn-ink, a.ia-tn-sec__h:hover .ia-tn-chip--key) { background-color: var(--dk-accent); }
+html[data-theme="dark"] .is-tracing .flowmap-pill.is-on { border-color: var(--dk-accent); }
+html[data-theme="dark"][data-ia-feel] .theme-doc-toc-desktop .table-of-contents::after,
+html[data-theme="dark"][data-ia-feel] .tabs-container > .tabs::after,
+html[data-theme="dark"][data-ia-feel].docs-doc-page .navbar::after { background: var(--dk-accent); }
+html[data-theme="dark"][data-ia-feel] .theme-doc-sidebar-container nav.menu::before { border-right-color: var(--dk-accent); }
+html[data-theme="dark"] :is(.dev-row.is-here, .ia-mnav__link.is-here) { box-shadow: inset -3px 0 0 var(--dk-accent); }
+html[data-theme="dark"] .tabs__item--active { border-bottom-color: var(--dk-accent); }
+html[data-theme="dark"] ::selection { background: color-mix(in srgb, var(--dk-accent) 55%, var(--dk-card)); color: #fff; }
+
+/* ---------- 3. the page and its shell ---------- */
+/* Light text on a dark page looks heavier than dark text on white: on a Mac
+   the browser can draw it with thinner strokes. No effect on Windows or Android. */
+html[data-theme="dark"] body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+html[data-theme="dark"] .markdown { letter-spacing: 0.004em; }
+html[data-theme="dark"] body {
+  background-color: var(--dk-page);
+  /* The light page has a lilac haze in a corner: the same idea, from the accent. */
+  background-image: radial-gradient(520px 360px at 100% 100%, color-mix(in srgb, var(--dk-accent) 11%, transparent), transparent 70%);
+  background-size: auto;
+  background-position: 0 0;
+}
+html[data-theme="dark"] .navbar { box-shadow: 0 1px var(--dk-line); }
+html[data-theme="dark"][data-ia-scrolled]:not(.plugin-pages) .navbar { box-shadow: 0 1px 0 var(--dk-line), 0 10px 28px -14px #000; }
+html[data-theme="dark"] .navbar__brand::after { border-right-color: var(--dk-line-2); }
+html[data-theme="dark"] .navbar__vr { background: var(--dk-line-2); }
+/* A card is lit from the top: a hairline around it, a faint highlight on its
+   upper edge, a faint sheen under that edge, and a deep soft shadow that lifts
+   it off the page. (--dk-lit is the part every card shares.) */
+html[data-theme="dark"] { --dk-lit: inset 0 1px 0 #ffffff14, 0 24px 48px -28px #000; }
+html[data-theme="dark"] :is(.theme-doc-markdown, [itemprop="blogPost"], .pagination-nav__link) { background-color: var(--dk-card); }
+html[data-theme="dark"] :is(.theme-doc-markdown, [itemprop="blogPost"], .pagination-nav__link, .theme-doc-breadcrumbs, .ia-page-card, .ia-lp) {
+  background-image: linear-gradient(180deg, #ffffff08, transparent 140px);
+  box-shadow: 0 0 0 1px var(--dk-line), var(--dk-lit);
+}
+html[data-theme="dark"] :is(.pagination-nav__link, .ia-page-card):hover { box-shadow: 0 0 0 1px var(--dk-line-2), var(--dk-lit); }
+html[data-theme="dark"] .tabs-container { box-shadow: none; }
+html[data-theme="dark"] .dev-ic { background: color-mix(in srgb, var(--dk-accent) 16%, transparent); }
+html[data-theme="dark"] :is(.flowmap-lane__n, .flowmap--learning .flowmap-prow__dot, .is-tracing .flowmap-pill.is-on, .ia-side__row:hover .ia-side__ic) { color: var(--dk-on-accent); }
+html[data-theme="dark"] .ia-tn-chip { color: var(--dk-text-2); }
+html[data-theme="dark"] .ia-tn-chip--key { background: var(--dk-raise); }
+html[data-theme="dark"] .ia-tn-surf.is-split { filter: drop-shadow(0 5px 20px #000000b3); }
+html[data-theme="dark"] :is([data-ia-tip]::after, .ia-feel-bubble) { background: var(--dk-text); color: var(--dk-page); }
+html[data-theme="dark"] .ia-feel-card { box-shadow: 0 0 0 1px var(--dk-line-2), 0 14px 34px -12px #000; }
+html[data-theme="dark"] .flowmap-model {
+  --fm-final-bg: color-mix(in srgb, #cca922 22%, var(--dk-card)); /* Sunglow */
+  --fm-final-line: #cca922;
+  --fm-final-ink: #ffe57f;
+}
+
+/* ---------- 4. tables ---------- */
+/* The frame, the header band, the stripes, and the hover lines are mixed with white on the light site. */
+html[data-theme="dark"] .ia-table {
+  --tb-frame: color-mix(in srgb, var(--dk-accent) 30%, var(--dk-card));
+  --tb-head: color-mix(in srgb, var(--dk-accent) 11%, var(--dk-card));
+  --tb-head-line: color-mix(in srgb, var(--dk-accent) 22%, var(--dk-card));
+  --tb-stripe: color-mix(in srgb, var(--dk-accent) 4%, var(--dk-card));
+  /* the lines over and under the row under the pointer (ia-tables.css, round 4 of the table picks) */
+  --tb-rule: color-mix(in srgb, var(--dk-accent) 55%, var(--dk-card));
+}
+html[data-theme="dark"] .ia-table table tr:not(thead > tr)[style*="background"] { background-color: var(--dk-raise); }
+html[data-theme="dark"] .ia-table table tr:not(thead > tr) > td code:hover {
+  background-color: color-mix(in srgb, var(--dk-accent) 18%, var(--dk-card));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dk-accent) 18%, var(--dk-card));
+}
+html[data-theme="dark"] .ia-table table tr:not(thead > tr) > td code:active,
+html[data-theme="dark"] main :is(p, li) > code:active { box-shadow: 0 0 0 2px color-mix(in srgb, var(--dk-accent) 34%, var(--dk-card)); }
+html[data-theme="dark"] .ia-table__filter input { background: var(--dk-page); color: var(--dk-text); }
+html[data-theme="dark"] .ia-table__filter input::placeholder { color: var(--dk-text-3); }
+html[data-theme="dark"]::highlight(ia-table-match) { background-color: color-mix(in srgb, var(--dk-accent) 45%, var(--dk-card)); }
+/* Field requirement pills: a dark tint of each colour, with its light step as ink. */
+html[data-theme="dark"] :is(.req, .sup) { background: color-mix(in srgb, #1fd286 16%, var(--dk-card)); color: #79e4b6; }
+html[data-theme="dark"] .opt { background: color-mix(in srgb, #f59949 18%, var(--dk-card)); color: #f9c292; }
+html[data-theme="dark"] .cnd { background: color-mix(in srgb, var(--dk-accent) 22%, var(--dk-card)); color: #c0b3e1; }
+html[data-theme="dark"] .na { background: var(--dk-raise); color: var(--dk-text-2); }
+html[data-theme="dark"] .unsup { background: color-mix(in srgb, #f12b43 18%, var(--dk-card)); color: #f7808e; }
+/* Do and Avoid: the pastel tints become dark tints of the same green and red,
+   and the label, the marks, and the hairline take the callouts' light steps. */
+html[data-theme="dark"] .ia-da__c--do {
+  --da-c: #79e4b6; --da-edge: #1fd286;
+  --da-tint: color-mix(in srgb, #1fd286 8%, var(--dk-card)); --da-tint-2: color-mix(in srgb, #1fd286 22%, var(--dk-card));
+}
+html[data-theme="dark"] .ia-da__c--no {
+  --da-c: #f7808e; --da-edge: #f12b43;
+  --da-tint: color-mix(in srgb, #f12b43 9%, var(--dk-card)); --da-tint-2: color-mix(in srgb, #f12b43 24%, var(--dk-card));
+}
+html[data-theme="dark"] .ia-da__c { --da-hair: color-mix(in srgb, var(--da-edge) 30%, var(--dk-card)); }
+@media (hover: hover) {
+  html[data-theme="dark"] .ia-da__c > ul > li:hover::after { background-color: var(--dk-card); }
+}
+
+/* ---------- 5. code blocks: the same block as in light ---------- */
+html[data-theme="dark"] { --docusaurus-highlighted-code-line-bg: #484d5b; }
+
+/* ---------- 6. callouts: one raised grey, colour on the bar and the title ---------- */
+html[data-theme="dark"] .alert--secondary { --dk-c: #8f8e91; --dk-c-ink: #c7c7c8; }
+html[data-theme="dark"] .alert--info      { --dk-c: #60a3bc; --dk-c-ink: #a0c8d7; }
+html[data-theme="dark"] .alert--success   { --dk-c: #1fd286; --dk-c-ink: #79e4b6; }
+html[data-theme="dark"] .alert--warning   { --dk-c: #f59949; --dk-c-ink: #f9c292; }
+html[data-theme="dark"] .alert--danger    { --dk-c: #f12b43; --dk-c-ink: #f7808e; }
+html[data-theme="dark"] .alert {
+  --ifm-alert-background-color: var(--dk-raise);
+  --ifm-alert-background-color-highlight: color-mix(in srgb, var(--dk-c) 20%, transparent);
+  --ifm-alert-foreground-color: var(--dk-text);
+  --ifm-alert-border-color: var(--dk-c);
+  box-shadow: none;
+}
+html[data-theme="dark"] .alert [class*="admonitionHeading"] { color: var(--dk-c-ink); }
+html[data-theme="dark"] .alert a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
+html[data-theme="dark"] .table-tip { box-shadow: none; }
+
+/* ---------- 7. diagrams and screenshots ---------- */
+/* Diagrams are drawn in the palette by src/theme/Mermaid/index.js; a box
+   coloured by hand becomes an outline in its own colour. */
+html[data-theme="dark"] .ia-mermaid-overlay__stage { background: var(--dk-card); box-shadow: 0 0 0 1px var(--dk-line-2), 0 8px 40px #000; }
+html[data-theme="dark"] .ia-mermaid__expand { box-shadow: 0 0 0 1px var(--dk-line-2); }
+/* Mermaid styles its tooltip from inside each diagram: only !important reaches it */
+html[data-theme="dark"] .mermaidTooltip { background: var(--dk-raise) !important; border-color: var(--dk-line-2) !important; color: var(--dk-text) !important; }
+/* Screenshots show light screens and stay light: rounded corners and a thin line frame them. */
+html[data-theme="dark"] .markdown img[class*="img_"] { border-radius: 8px; box-shadow: 0 0 0 1px var(--dk-line-2); }
+
+/* ---------- 8. overlays ---------- */
+html[data-theme="dark"] .modal-overlay { background-color: #000000a6; }
+html[data-theme="dark"] .modal-content { background: var(--dk-raise); box-shadow: 0 0 0 1px var(--dk-line-2), 0 2px 24px #000; }
+html[data-theme="dark"] :is(.modal-close, .modal-body) { color: var(--dk-text); }
+html[data-theme="dark"] .toast { box-shadow: 0 0 0 1px var(--dk-line-2), 0 4px 10px #000; }
+html[data-theme="dark"] .DocSearch {
+  --docsearch-primary-color: var(--dk-accent);
+  --docsearch-highlight-color: var(--dk-accent);
+  --docsearch-focus-color: var(--dk-accent);
+  --docsearch-background-color: var(--dk-card);
+  --docsearch-secondary-text-color: var(--dk-text-2);
+  --docsearch-subtle-color: var(--dk-line-2);
+  --docsearch-key-background: var(--dk-raise);
+  --docsearch-key-color: var(--dk-text-2);
+  --docsearch-text-color: var(--dk-text);
+  --docsearch-muted-color: var(--dk-text-3);
+  --docsearch-container-background: #000000b3;
+  --docsearch-modal-background: var(--dk-card);
+  --docsearch-modal-shadow: 0 0 0 1px var(--dk-line-2), 0 3px 24px #000;
+  --docsearch-searchbox-background: var(--dk-page);
+  --docsearch-searchbox-focus-background: var(--dk-page);
+  --docsearch-hit-color: var(--dk-text);
+  --docsearch-hit-background: var(--dk-raise);
+  --docsearch-hit-shadow: none;
+  --docsearch-key-gradient: none;
+  --docsearch-key-shadow: none;
+  --docsearch-footer-background: var(--dk-raise);
+  --docsearch-footer-shadow: 0 -1px 0 var(--dk-line);
+  --docsearch-logo-color: var(--dk-text-3);
+}

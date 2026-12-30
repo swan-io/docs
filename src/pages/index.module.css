@@ -7,6 +7,8 @@
   --hp-line: #ebedf0;
   --hp-ink: #1c1e21;
   --hp-ink-2: #606770;
+  /* the surface of the cards and the search field: dark mode changes it (see the end of the file) */
+  --hp-surface: #fff;
   --hp-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
   --hp-shadow-up: 0 10px 24px -8px rgba(98, 64, 181, 0.28), 0 2px 6px rgba(0, 0, 0, 0.05);
   --hp-ease: cubic-bezier(0.3, 0.7, 0.2, 1);
@@ -286,7 +288,7 @@
   padding: 0 18px;
   border: 1px solid transparent;
   border-radius: 14px;
-  background: #fff;
+  background: var(--hp-surface);
   color: var(--hp-ink-2);
   font: inherit;
   font-size: 15.5px;
@@ -556,7 +558,7 @@
   padding: 28px 32px;
   border: 1px solid #e7dff6;
   border-radius: 20px;
-  background: #fff;
+  background: var(--hp-surface);
   box-shadow: 0 28px 56px -28px rgba(98, 64, 181, 0.45), var(--hp-shadow);
   animation: rise var(--m-dur) var(--hp-ease) calc(0.7s * var(--m-k) + var(--m-beat-2)) backwards;
 }
@@ -661,7 +663,7 @@
   font-size: 13px;
   font-weight: 600;
   line-height: 1;
-  box-shadow: 0 0 0 4px #fff;
+  box-shadow: 0 0 0 4px var(--hp-surface);
   transition: transform 0.25s var(--hp-ease), box-shadow 0.25s, background 0.25s, color 0.25s, scale 0.2s var(--hp-ease);
   animation: dot 0.45s var(--hp-ease) calc(1s * var(--m-k) + var(--m-beat-2) + var(--i) * var(--m-gap)) backwards;
 }
@@ -680,13 +682,13 @@
 @keyframes blip {
   40% {
     transform: scale(1.16);
-    box-shadow: 0 0 0 4px #fff, 0 0 0 9px color-mix(in srgb, var(--ifm-color-primary) 16%, transparent);
+    box-shadow: 0 0 0 4px var(--hp-surface), 0 0 0 9px color-mix(in srgb, var(--ifm-color-primary) 16%, transparent);
   }
 }
 .step:hover .stepDot,
 .at .stepDot {
   transform: scale(1.14);
-  box-shadow: 0 0 0 4px #fff, 0 0 0 9px color-mix(in srgb, var(--ifm-color-primary) 16%, transparent);
+  box-shadow: 0 0 0 4px var(--hp-surface), 0 0 0 9px color-mix(in srgb, var(--ifm-color-primary) 16%, transparent);
 }
 .stepTitle {
   font-size: 16px;
@@ -708,9 +710,9 @@
 }
 /* the stops after the one under the pointer go hollow */
 .ahead .stepDot {
-  background: #fff;
+  background: var(--hp-surface);
   color: var(--ifm-color-primary);
-  box-shadow: 0 0 0 4px #fff, inset 0 0 0 1.5px color-mix(in srgb, var(--ifm-color-primary) 45%, transparent);
+  box-shadow: 0 0 0 4px var(--hp-surface), inset 0 0 0 1.5px color-mix(in srgb, var(--ifm-color-primary) 45%, transparent);
 }
 .ahead .stepTitle {
   color: var(--hp-ink-2);
@@ -735,7 +737,7 @@
   overflow: hidden;
   border: 1px solid var(--hp-line);
   border-radius: 18px;
-  background: #fff;
+  background: var(--hp-surface);
   box-shadow: var(--hp-shadow);
   color: var(--hp-ink);
   transition: transform 0.3s var(--hp-ease), box-shadow 0.3s, border-color 0.3s, scale 0.2s var(--hp-ease);
@@ -1482,4 +1484,95 @@
   .card:hover {
     transform: translateY(-5px);
   }
+}
+
+/* ---------- Dark mode (src/css/ia-dark.css holds the palette, --dk-*) ----------
+   The hero is the light hero two steps darker, and the developer band moves to
+   the palette's dark. The white surfaces take the card colour and are lit from
+   the top like every card (--dk-lit), the inks turn light, and each product
+   drawing mixes its tone with the card where it mixed with white. */
+:global(html[data-theme="dark"]) .page,
+:global(html[data-theme="dark"]) .foot {
+  --hp-lilac: var(--dk-raise);
+  --hp-line: var(--dk-line);
+  --hp-ink: var(--dk-head);
+  --hp-ink-2: var(--dk-text-2);
+  --hp-surface: var(--dk-card);
+  --hp-shadow: 0 0 0 0 transparent;
+  --hp-shadow-up: 0 10px 24px -8px #000;
+}
+:global(html[data-theme="dark"]) .hero {
+  background: linear-gradient(135deg, hsl(257 40% 19%) 0%, hsl(256 38% 27%) 46%, hsl(256 42% 38%) 100%);
+}
+:global(html[data-theme="dark"]) .mesh i {
+  opacity: 0.6;
+}
+:global(html[data-theme="dark"]) .search kbd {
+  color: var(--dk-text-3);
+}
+:global(html[data-theme="dark"]) .start {
+  border-color: var(--dk-line-2);
+  background-image: linear-gradient(180deg, #ffffff08, transparent 140px);
+  box-shadow: var(--dk-lit);
+}
+:global(html[data-theme="dark"]) .card {
+  box-shadow: var(--dk-lit);
+}
+/* the solid violet fills stay on Live 400 (see "Two violets" in ia-dark.css) */
+:global(html[data-theme="dark"]) .stepDot,
+:global(html[data-theme="dark"]) .path::after {
+  background: var(--dk-accent);
+}
+:global(html[data-theme="dark"]) .stepDot {
+  color: var(--dk-on-accent);
+}
+:global(html[data-theme="dark"]) .ahead .stepDot {
+  background: var(--hp-surface);
+}
+:global(html[data-theme="dark"]) .dev :global(.ia-side__row):hover :global(.ia-side__ic),
+:global(html[data-theme="dark"]) .dev .toolOn :global(.ia-side__ic) {
+  background: var(--dk-accent);
+}
+:global(html[data-theme="dark"]) .ahead .stepDot {
+  color: var(--ifm-color-primary-darkest);
+}
+:global(html[data-theme="dark"]) .card .drawing {
+  border-bottom-color: color-mix(in srgb, var(--pc) 22%, var(--dk-card));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--pc) 9%, var(--dk-card)), color-mix(in srgb, var(--pc) 24%, var(--dk-card)));
+}
+:global(html[data-theme="dark"]) .card .drawing::before {
+  background-image: radial-gradient(color-mix(in srgb, var(--pc) 45%, transparent) 1px, transparent 1px);
+}
+:global(html[data-theme="dark"]) .card .vgCard {
+  fill: var(--dk-raise);
+  stroke: color-mix(in srgb, var(--pc) 55%, var(--dk-card));
+}
+:global(html[data-theme="dark"]) .vgInk {
+  fill: var(--dk-text);
+}
+:global(html[data-theme="dark"]) .vgInkStroke {
+  stroke: var(--dk-text);
+}
+:global(html[data-theme="dark"]) .card .vgSoft {
+  fill: color-mix(in srgb, var(--pc) 38%, var(--dk-card));
+}
+:global(html[data-theme="dark"]) .card .vgSoftFill {
+  fill: color-mix(in srgb, var(--pc) 50%, var(--dk-card));
+}
+:global(html[data-theme="dark"]) .card :is(.vgBrand, .vgCoin, .vgScan, .vgBars rect:last-child) {
+  fill: color-mix(in srgb, var(--pc) 78%, #fff);
+}
+:global(html[data-theme="dark"]) .card :is(.vgBrandStroke, .vgLine) {
+  stroke: color-mix(in srgb, var(--pc) 70%, #fff);
+}
+:global(html[data-theme="dark"]) .card .cardHead .arrow {
+  color: color-mix(in srgb, var(--pc) 55%, #fff);
+}
+:global(html[data-theme="dark"]) .card:hover {
+  border-color: color-mix(in srgb, var(--pc) 70%, var(--dk-card));
+  box-shadow: inset 0 1px 0 #ffffff14, 0 10px 24px -8px color-mix(in srgb, var(--pc) 45%, transparent);
+}
+:global(html[data-theme="dark"]) .dev {
+  background: radial-gradient(760px 340px at 0 0, rgba(98, 64, 181, 0.42), transparent 70%), radial-gradient(520px 260px at 100% 100%, rgba(255, 150, 130, 0.08), transparent 70%), var(--dk-card);
+  box-shadow: 0 0 0 1px var(--dk-line), var(--dk-lit);
 }

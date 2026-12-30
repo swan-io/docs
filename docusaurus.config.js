@@ -16,10 +16,14 @@ module.exports = {
   projectName: "docs", // Usually your repo name.
 
   themeConfig: {
+    // Dark mode (src/css/ia-dark.css). A first visit follows the reader's
+    // device; once they use the switch (src/components/ThemeSwitch, in the
+    // bottom-right corner), their choice is kept in their browser and applied
+    // before the page is drawn.
     colorMode: {
       defaultMode: "light",
-      disableSwitch: true,
-      respectPrefersColorScheme: false,
+      disableSwitch: false,
+      respectPrefersColorScheme: true,
     },
     algolia: {
       appId: "PWGO6EETLK",
@@ -40,6 +44,7 @@ module.exports = {
       logo: {
         alt: "Swan",
         src: "img/logo-swan.svg",
+        srcDark: "img/logo-swan-dark.svg",
         width: 152,
       },
       items: [
@@ -96,7 +101,8 @@ module.exports = {
     // },
     prism: {
       theme: prism.themes.palenight,
-      darkTheme: prism.themes.oceanicNext,
+      // Code blocks are dark on the light site already: dark mode keeps the same block.
+      darkTheme: prism.themes.palenight,
     },
     metadata: [
       { name: "twitter:card", content: "summary_large_image" },
@@ -227,6 +233,7 @@ module.exports = {
             require.resolve("./src/css/ia-feel.css"),
             require.resolve("./src/css/ia-inline-code.css"),
             require.resolve("./src/css/ia-tables.css"),
+            require.resolve("./src/css/ia-dark.css"),
           ],
         },
       },

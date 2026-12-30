@@ -7,14 +7,111 @@
  * backdrop click. All styling lives in src/css/ia-shell.css (per the styles.css
  * guardrail); the render path mirrors the upstream component.
  */
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import ErrorBoundary from '@docusaurus/ErrorBoundary';
-import {ErrorBoundaryErrorMessageFallback} from '@docusaurus/theme-common';
+import {
+  ErrorBoundaryErrorMessageFallback,
+  useColorMode,
+} from '@docusaurus/theme-common';
 import {
   MermaidContainerClassName,
+  useMermaidConfig,
   useMermaidRenderResult,
 } from '@docusaurus/theme-mermaid/client';
 import DOMPurify from 'dompurify';
+
+// Dark mode (30 December 2026). Mermaid takes plain hex values, so the palette
+// of src/css/ia-dark.css is repeated here: keep the two in step.
+const DARK = {
+  card: '#17151c', // the page card
+  raise: '#1e1c26',
+  line: '#3b3944',
+  accent: '#8166c4',
+  text: '#e8e7e8',
+  muted: '#8f8e91',
+};
+const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+function rgb(hex) {
+  let h = hex.slice(1);
+  if (h.length === 3) h = h.replace(/./g, (c) => c + c);
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+}
+// `share` of colour a over colour b.
+function mix(a, b, share) {
+  const x = rgb(a);
+  const y = rgb(b);
+  return (
+    '#' +
+    x
+      .map((v, i) => Math.round(v * share + y[i] * (1 - share)).toString(16).padStart(2, '0'))
+      .join('')
+  );
+}
+const NODE = mix(DARK.accent, DARK.card, 0.15);
+const EDGE = mix(DARK.accent, DARK.card, 0.72);
+const NOTE = '#ffd32a'; // Sunglow
+const DARK_VARIABLES = {
+  darkMode: true,
+  background: DARK.card,
+  primaryColor: NODE,
+  primaryBorderColor: EDGE,
+  primaryTextColor: DARK.text,
+  secondaryColor: DARK.raise,
+  secondaryBorderColor: DARK.line,
+  secondaryTextColor: DARK.text,
+  tertiaryColor: DARK.raise,
+  tertiaryBorderColor: DARK.line,
+  tertiaryTextColor: DARK.text,
+  mainBkg: NODE,
+  nodeBorder: EDGE,
+  textColor: DARK.text,
+  titleColor: DARK.text,
+  lineColor: DARK.muted,
+  clusterBkg: DARK.raise,
+  clusterBorder: DARK.line,
+  edgeLabelBackground: DARK.card,
+  actorBkg: NODE,
+  actorBorder: EDGE,
+  actorTextColor: DARK.text,
+  actorLineColor: DARK.muted,
+  signalColor: DARK.muted,
+  signalTextColor: DARK.text,
+  labelBoxBkgColor: NODE,
+  labelBoxBorderColor: EDGE,
+  labelTextColor: DARK.text,
+  loopTextColor: DARK.text,
+  activationBkgColor: DARK.raise,
+  activationBorderColor: EDGE,
+  sequenceNumberColor: DARK.card,
+  noteBkgColor: mix(NOTE, DARK.card, 0.18),
+  noteBorderColor: mix(NOTE, DARK.card, 0.6),
+  noteTextColor: DARK.text,
+  labelColor: DARK.text,
+  altBackground: DARK.raise,
+};
+
+// A box coloured by hand (`style X fill:#fffdf4,stroke:#cca922` or a `classDef`)
+// has a light fill made for the light page. In dark mode the box becomes an
+// outline: the fill gives way to the card colour, the line keeps the box's own
+// colour (a little lighter, 1.5px unless a width is set), and a hand-set text
+// colour gives way to the page's. A box whose fill and line are the same colour
+// is a solid chip and stays as written.
+const STYLE_LINE = /^(\s*(?:style|classDef)\s+\S+\s+)(.*)$/gm;
+function recolour(text) {
+  return text.replace(STYLE_LINE, (whole, head, props) => {
+    const fill = /fill:\s*(#[0-9a-f]{3,6})\b/i.exec(props);
+    const stroke = /stroke:\s*(#[0-9a-f]{3,6})\b/i.exec(props);
+    if (!fill || !HEX.test(fill[1]) || (stroke && !HEX.test(stroke[1]))) return whole;
+    if (stroke && rgb(fill[1]).join() === rgb(stroke[1]).join()) return whole;
+    const ink = stroke ? stroke[1] : fill[1];
+    const line = `stroke:${mix(ink, '#ffffff', 0.72)}`;
+    let out = props.replace(fill[0], `fill:${DARK.card}`);
+    out = stroke ? out.replace(stroke[0], line) : `${out},${line}`;
+    if (!/stroke-width:/i.test(out)) out += ',stroke-width:1.5px';
+    out = out.replace(/(^|,)(\s*)color:\s*#[0-9a-f]{3,6}\b/i, `$1$2color:${DARK.text}`);
+    return head + out;
+  });
+}
 
 function ExpandIcon() {
   return (
@@ -135,7 +232,14 @@ function MermaidRenderResult({renderResult}) {
 }
 
 function MermaidRenderer({value}) {
-  const renderResult = useMermaidRenderResult({text: value});
+  const dark = useColorMode().colorMode === 'dark';
+  const siteConfig = useMermaidConfig();
+  const config = useMemo(
+    () => (dark ? {...siteConfig, theme: 'base', themeVariables: DARK_VARIABLES} : siteConfig),
+    [siteConfig, dark],
+  );
+  const text = useMemo(() => (dark ? recolour(value) : value), [value, dark]);
+  const renderResult = useMermaidRenderResult({text, config});
   if (renderResult === null) {
     return null;
   }

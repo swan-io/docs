@@ -46,7 +46,7 @@ Credit transfers move funds from a debtor to a creditor. Troubleshooting depends
 | Instant SEPA Credit Transfer | Euro transfer that processes immediately. | Completes in around 10 seconds. Runs 24/7, including weekends and SEPA closing days. Investigate any `Pending` status. |
 | SEPA Credit Transfer | Euro transfer within SEPA, sometimes called a regular transfer. | Settles within three to five business days. Not processed on weekends or SEPA TARGET closing days. |
 | Swan Internal Credit Transfer | Transfer between two Swan accounts. | Almost as quick as instant. Both accounts are on Swan, so there's no external bank to chase. Funds set aside following an administrative or judicial seizure can also appear as a Swan Internal Credit Transfer because they're moved to Swan's internal seizure account. |
-| International Credit Transfer | Transfer outside the SEPA zone, in a non-euro currency. | Typically up to 10 days depending on destination and rail. Can't have the status `Upcoming`. Creates a separate fee transaction. |
+| International Credit Transfer | Transfer outside the SEPA zone, in a non-euro currency or in euros over SWIFT. | Typically up to 10 business days depending on destination and rail. Can't have the status `Upcoming`. Creates a separate fee transaction. |
 
 :::caution Instant transfer limit
 
@@ -128,7 +128,7 @@ Check [status.swan.io](https://status.swan.io) for a known incident overlapping 
 | Direction | Transfer type | Status or visibility | What you do |
 | --- | --- | --- | --- |
 | Outgoing | Instant SEPA | `Booked`, beneficiary says not received | Direct your user to ask the beneficiary to check with their bank. Get written proof of non-receipt before contacting Swan. |
-| Outgoing | Instant SEPA | `Rejected` | Share the reason shown in the Dashboard, unless it's compliance-related. If a fallback was used, the transfer continues as a regular SEPA Credit Transfer. Otherwise funds return automatically. |
+| Outgoing | Instant SEPA | `Rejected` | Share the reason shown in the Dashboard, unless it's compliance-related. If a fallback was used, the transfer continues as a regular SEPA Credit Transfer. Otherwise, the funds never left the account, so there's nothing to return. |
 | Outgoing | Instant SEPA | `Pending` | Unusual for an instant transfer. Submit a Swan Support request with the transaction details. |
 | Outgoing | SEPA | `Booked`, beneficiary says not received | Wait three to five business days from submission. If it's still missing, get written proof of non-receipt. |
 | Outgoing | SEPA or International | `Pending` | If a review is indicated, wait. If a technical pending status persists past the next business day, submit a Swan Support request. |
@@ -272,7 +272,7 @@ If funds haven't returned after that time, submit a Swan Support request.
 
 ### If an incoming international transfer isn't visible {#incoming-international-missing}
 
-1. Confirm up to five business days have passed.
+1. Confirm five business days have passed.
 2. Direct your user to ask the sender for a SWIFT payment confirmation (an MT103).
 3. Check the sending and beneficiary details against the account.
 4. Submit a Swan Support request with the MT103 and the transfer details.
@@ -440,7 +440,7 @@ Submit a Swan Support request if:
 - A SEPA or International transfer is stuck in a technical pending status past the next business day.
 - A transfer has been `Pending` for several business days with no communication.
 - A `Booked` outgoing transfer hasn't been received and you have written proof of non-receipt.
-- A rejected transfer hasn't returned after 3 business days.
+- A rejected incoming transfer hasn't returned after three business days (SEPA) or 10 business days (International).
 - Your user needs a recall, or needs to return funds received by mistake.
 - You can't explain the response you received from Swan.
 

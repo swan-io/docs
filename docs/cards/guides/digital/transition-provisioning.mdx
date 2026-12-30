@@ -19,7 +19,7 @@ A card stuck with the [status `Pending`](/cards/concepts/digital/statuses) is th
 
 ## Retrieve the pending digital card {#pending-card}
 
-First, retrieve the `digitalCardId` of the digital card with the status `Pending`, and verify that the `walletId` is correctly identified for the pending card.
+First, retrieve the `digitalCardId` of the digital card with the status `Pending`. If the card has pending digital cards in both Apple Pay and Google Pay, add the `walletProviderName` filter to keep only one wallet.
 
 :::info Retrieving the `walletId`
 Apple Pay doesn't give access to the `walletId` for pending tokens.
@@ -28,12 +28,12 @@ Google Pay offers better support for retrieving pending card information.
 For Google Pay, make sure you're using the correct filters in your query to identify pending cards.
 :::
 
-<a href="https://explorer.swan.io?query=cXVlcnkgR2V0UGVuZGluZ0RpZ2l0YWxDYXJkIHsKICBjYXJkKGNhcmRJZDogIiRZT1VSX0NBUkRfSUQiKSB7CiAgICBkaWdpdGFsQ2FyZHMoZmlsdGVyczogeyB3YWxsZXRJZDogIiRZT1VSX1dBTExFVF9JRCIsIHN0YXR1czogIlBlbmRpbmciIH0pIHsKICAgICAgZWRnZXMgewogICAgICAgIG5vZGUgewogICAgICAgICAgLi4uIG9uIFBlbmRpbmdEaWdpdGFsQ2FyZCB7CiAgICAgICAgICAgIGlkCiAgICAgICAgICB9CiAgICAgICAgfQogICAgICB9CiAgICB9CiAgfQp9Cg%3D%3D&tab=api" className="explorer-badge">Open in API Explorer</a>
+<a href="https://explorer.swan.io?query=cXVlcnkgR2V0UGVuZGluZ0RpZ2l0YWxDYXJkIHsKICBjYXJkKGNhcmRJZDogIiRZT1VSX0NBUkRfSUQiKSB7CiAgICBkaWdpdGFsQ2FyZHMoZmlyc3Q6IDEwLCBmaWx0ZXJzOiB7IHN0YXR1czogIlBlbmRpbmciIH0pIHsKICAgICAgZWRnZXMgewogICAgICAgIG5vZGUgewogICAgICAgICAgLi4uIG9uIFBlbmRpbmdEaWdpdGFsQ2FyZCB7CiAgICAgICAgICAgIGlkCiAgICAgICAgICB9CiAgICAgICAgfQogICAgICB9CiAgICB9CiAgfQp9Cg%3D%3D&tab=api" className="explorer-badge">Open in API Explorer</a>
 
 ```graphql showLineNumbers
 query GetPendingDigitalCard {
   card(cardId: "$YOUR_CARD_ID") {
-    digitalCards(filters: { walletId: "$YOUR_WALLET_ID", status: "Pending" }) {
+    digitalCards(first: 10, filters: { status: "Pending" }) {
       edges {
         node {
           ... on PendingDigitalCard {
@@ -90,4 +90,4 @@ mutation ActivateDigitalCard {
 
 - **Manual provisioning**: Doesn't require additional app certification.
 - **In-app provisioning**: Using your app requires a certification process. Use the [Partner Support Request form](https://supportform.swan.io/) to get started.
-- **Reference implementation**: Swan's Banking app handles this process and can serve as a model for your integration.
+- **Reference implementation**: Swan's mobile app handles this process and can serve as a model for your integration.

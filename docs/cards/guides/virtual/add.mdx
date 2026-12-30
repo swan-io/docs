@@ -108,6 +108,9 @@ It works nearly the same way as `addCard` with two additional features:
 1. Add the physical card at the same time as the virtual card: use the `physicalCard` field in the `addCards` mutation and enter a delivery address.
 1. Configure the spending limit when you add the card: use the `spendingLimit` field in the `addCards` mutation.
 
+The mutation can only be called on behalf of an account member with the `canManageCards` permission.
+To add cards for other account members, they also need the `canManageAccountMembership` permission.
+
 The new cards are created with the status `ConsentPending`.
 The mutation returns a `consentUrl`, which invites the user to start Strong Customer Authentication with Swan.
 After the user completes the Strong Customer Authentication process, the new cards' status changes to `Processing`.
@@ -322,10 +325,10 @@ The following guides cover settings, spending limits, and allowing your cardhold
 Add a new single-use virtual card for an existing account member by calling the [`addSingleUseVirtualCard`](https://api-reference.swan.io/mutations/add-single-use-virtual-card/) mutation.
 
 This mutation can be called on behalf of any account member with the `canManageCards` permission.
-The `canManageAccountMembership` permission is optional.
+To add a card for another account member, they also need the `canManageAccountMembership` permission.
 Learn more about [permissions and card management](/accounts/reference/memberships/membership-permissions#permissions-cards).
 
-Make sure you're authenticated with a user access token in the name of the card's account member.
+Make sure you're authenticated with a user access token in the name of the account member who adds the card.
 The new card is created with the status `ConsentPending`.
 The mutation returns a `consentUrl`, which invites the user to start Strong Customer Authentication with Swan.
 After the user completes the Strong Customer Authentication process, the new card's status changes to `Enabled`.
@@ -340,7 +343,7 @@ Add new single-use virtual cards for existing account members by calling the [`a
 To issue single-use virtual cards without direct human interaction to consent and reveal card numbers, you must be the account holder and have [server-to-server consent](/users/guides/consent/implement-s2s) implemented.
 This option isn't available for end users.
 
-For both the single-use virtual card mutations (`addSingleUseVirtualCard` and `addSingleUseVirtualCards`), the `SuccessForProjectOwnerPayload` returns a card with the status `ConsentPending`.
+For both the single-use virtual card mutations (`addSingleUseVirtualCard` and `addSingleUseVirtualCards`), the success payload returns a card with the status `ConsentPending`.
 The status changes to `Enabled` after the consent is validated.
 It's recommended to verify the card status before using the card.
 :::

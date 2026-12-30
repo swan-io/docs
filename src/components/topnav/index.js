@@ -178,8 +178,12 @@ function fit(item, panel) {
 // label. Both move from item to item, so switching products reads as one
 // menu that changes, not as four menus that blink. Registered as the navbar
 // item type `custom-navSurface`; listed once in docusaurus.config.js.
+// With no panel open, the line rests under the label of the section the
+// reader is in, and glides to the next one when the section changes (doc
+// pages feel, part 14 in ia-feel.css).
 export function NavSurface({ mobile }) {
   const id = useStore(desk);
+  const { pathname } = useLocation();
   const surf = useRef(null);
   const gl = useRef(null);
   const gl2 = useRef(null); // the sub-panel's part of the surface
@@ -191,6 +195,52 @@ export function NavSurface({ mobile }) {
   const closing = useRef(null); // the item whose panel is on its way out
   const tIn = useRef(0);
   const tOut = useRef(0);
+  const drawn = useRef(false); // the line has been placed once
+
+  // Where the line rests: under the label of the current section. The
+  // Developer resources button is outlined and takes no line. "Get started"
+  // is a plain link with its own padding: the line goes under its text.
+  const home = () => {
+    const k = ink.current;
+    const bar = k && k.closest(".navbar");
+    const t = bar && bar.querySelector(
+      ".ia-tn > .ia-tn__trigger.navbar__link--active:not(.dev-trigger), .navbar__items > a.navbar__item.navbar__link--active",
+    );
+    if (!t || t.offsetParent === null) return null;
+    const b = bar.getBoundingClientRect();
+    const l = t.getBoundingClientRect();
+    if (t.classList.contains("ia-tn__trigger")) return { x: l.left - b.left, y: l.bottom - b.top + 1, w: l.width };
+    const c = getComputedStyle(t);
+    const pl = parseFloat(c.paddingLeft) || 0;
+    const pr = parseFloat(c.paddingRight) || 0;
+    const pb = parseFloat(c.paddingBottom) || 0;
+    return { x: l.left + pl - b.left, y: l.bottom - pb - b.top + 1, w: l.width - pl - pr };
+  };
+  // No panel is open: the line goes home. It glides there from the label it
+  // was under; it shows there at once when it was hidden, or on `jump`. A
+  // page outside every section has no home, and the line fades.
+  const rest = (jump) => {
+    const k = ink.current;
+    if (!k) return;
+    const h = home();
+    if (!h) {
+      k.classList.remove("is-open");
+      return;
+    }
+    const first = !drawn.current;
+    drawn.current = true;
+    const sudden = jump || !k.classList.contains("is-open");
+    if (sudden) k.classList.add("no-anim");
+    if (first) k.style.transition = "none"; // on a page that loads, the line is there with no fade
+    k.style.transform = `translate(${h.x}px, ${h.y}px)`;
+    k.style.width = `${h.w}px`;
+    k.classList.add("is-open");
+    if (sudden || first) {
+      void k.offsetWidth; // apply the position before the transition comes back
+      k.classList.remove("no-anim");
+      k.style.transition = "";
+    }
+  };
 
   const place = (jump) => {
     const g = gl.current;
@@ -205,7 +255,8 @@ export function NavSurface({ mobile }) {
     const panel = item ? item.querySelector(".ia-tn__panel") : null;
     const trigger = item ? item.querySelector(".ia-tn__trigger") : null;
     if (!panel || !trigger) {
-      all.forEach((e) => e.classList.remove("is-open"));
+      [g, g2, fa, fb].forEach((e) => e.classList.remove("is-open"));
+      rest(jump);
       return;
     }
     fit(item, panel);
@@ -244,15 +295,19 @@ export function NavSurface({ mobile }) {
     g.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px)`;
     g.style.width = `${w}px`;
     g.style.height = `${h}px`;
-    k.style.transform = `translate(${l.left - b.left}px, ${l.bottom - b.top + 1}px)`;
-    k.style.width = `${l.width}px`;
+    // The Developer resources button is outlined: its border says "open", and
+    // the line fades where it is.
+    const lined = !trigger.classList.contains("dev-trigger");
+    if (lined) {
+      k.style.transform = `translate(${l.left - b.left}px, ${l.bottom - b.top + 1}px)`;
+      k.style.width = `${l.width}px`;
+    }
     if (jump) {
       void g.offsetWidth; // apply the position before the transition comes back
       all.forEach((e) => e.classList.remove("no-anim"));
     }
     g.classList.add("is-open");
-    // The Developer resources button is outlined: its border says "open".
-    k.classList.toggle("is-open", !trigger.classList.contains("dev-trigger"));
+    k.classList.toggle("is-open", lined);
   };
 
   // Where the line under a label is: on the bar (for the surface) and as a
@@ -297,8 +352,10 @@ export function NavSurface({ mobile }) {
     g.style.transform = `translate(${m.x}px, ${m.y}px)`;
     g.style.width = `${m.w}px`;
     g.style.height = "2px";
-    k.style.transform = `translate(${m.x + m.w / 2}px, ${m.inkY}px)`;
-    k.style.width = "0px";
+    // The line comes from the section it rests under; with no such section it draws from its middle.
+    const h = home();
+    k.style.transform = h ? `translate(${h.x}px, ${h.y}px)` : `translate(${m.x + m.w / 2}px, ${m.inkY}px)`;
+    k.style.width = h ? `${h.w}px` : "0px";
     void g.offsetWidth; // apply the start before the transition comes back
     [g, k].forEach((e) => e.classList.remove("no-anim"));
     g.classList.add("is-in");
@@ -320,7 +377,7 @@ export function NavSurface({ mobile }) {
     g.classList.remove("is-open", "is-out");
     void g.offsetWidth;
     g.classList.remove("no-anim");
-    k.classList.remove("is-open"); // the line fades last
+    rest(false); // the line goes home last, or fades
   };
   // Closing: the panel stays drawn (`is-closing`, ia-topnav.css) while the
   // surface goes back into the line. False when there is nothing to close.
@@ -369,6 +426,24 @@ export function NavSurface({ mobile }) {
     },
     [],
   );
+
+  // The page changed with no panel open (a link in the text, a search
+  // result): the line glides to the new section. With a panel open, it goes
+  // there once the panel has closed (endOutro).
+  useIsomorphicLayoutEffect(() => {
+    if (!desk.get() && !closing.current) rest(false);
+  }, [pathname]);
+
+  // The labels moved (the window changed size, the fonts arrived): the line
+  // at rest follows at once.
+  useEffect(() => {
+    const again = () => {
+      if (!desk.get() && !closing.current) rest(true);
+    };
+    window.addEventListener("resize", again);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+    return () => window.removeEventListener("resize", again);
+  }, []);
 
   useEffect(() => {
     if (!id) return undefined;

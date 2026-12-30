@@ -9,17 +9,28 @@
      src/clientModules/docsFeel.js sets. That file also sets the positions the
      markers read (--ia-ink-*, --ia-toc-*, --ia-tab-*, --ia-read).
    - Motion is inside prefers-reduced-motion: no-preference. Without it the
-     markers still show where the reader is; they do not travel. */
+     markers still show where the reader is; they do not travel.
+   Round 2 (seamless, picked 30 December 2026) adds parts 13 to 26, under the
+   same rules: the page changes, the windows that open, the parts that change
+   size, and the keyboard's focus ring. A large surface (the search window, a
+   full-screen view) takes up to 0.24s. */
 :root {
   --ia-feel-ease: cubic-bezier(0.3, 0.7, 0.2, 1);
   --ia-feel-fast: 0.12s;
   --ia-feel-move: 0.18s;
 }
 
-/* ---------- 1. A new page settles in; the top bar and the sidebar stay put ---------- */
-@keyframes ia-feel-in { from { opacity: 0; transform: translateY(6px); } }
+/* ---------- 1. A new page settles in; the top bar and the sidebar stay put ----------
+   13. Out and in, one after the other (picked 30 December 2026): a copy of the
+   page that is left slides away the way the reader went (docsFeel.js plays
+   it), then the new page comes in from the other side. docsFeel.js sets the
+   distance and its sign (--ia-in-y), the time (--ia-in-t), and how long the
+   page waits for the old one to leave (--ia-in-d). The move outlasts the
+   fade, so the side the page comes from can be read. */
+@keyframes ia-feel-in { from { opacity: 0; transform: translateY(var(--ia-in-y, 6px)); } }
+@keyframes ia-feel-page { from { opacity: 0; transform: translateY(var(--ia-in-y, 6px)); } 45% { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) {
-  [data-ia-in] { animation: ia-feel-in 0.16s var(--ia-feel-ease) backwards; }
+  [data-ia-in] { animation: ia-feel-page var(--ia-in-t, 0.24s) var(--ia-feel-ease) var(--ia-in-d, 0s) backwards; }
 }
 
 /* ---------- 2. The sidebar marker slides to the current page ----------
@@ -177,3 +188,151 @@ html[data-ia-feel] .theme-doc-sidebar-menu .menu__link:active { background-color
   .ia-feel-bubble { animation: none; transform: translateY(-50%); }
   .ia-feel-card { transition: none; }
 }
+
+/* ==================== Round 2: seamless (parts 13 to 26) ====================
+   13 is with part 1. 14 (the top bar's line rests under the current section)
+   is in src/components/topnav and ia-topnav.css. 22 and 23 (the page under a
+   tab group, and a filtered table, glide to their new height) are played by
+   docsFeel.js and tables.js, with no rule here. */
+@keyframes ia-feel-row { from { opacity: 0; transform: translateY(var(--ia-rise, 5px)); } }
+@keyframes ia-feel-veil { from { opacity: 0; } }
+@keyframes ia-feel-veil-out { to { opacity: 0; } }
+
+/* ---------- 15. A new sidebar deals its rows; 21. so does a folder that opens ----------
+   docsFeel.js marks the rows and numbers them (--ia-i). A folder opens and
+   closes on the site's curve: the theme writes its own timing on the list,
+   so the three values are forced here. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-ia-row="side"] { animation: ia-feel-row 0.18s var(--ia-feel-ease) backwards; animation-delay: calc(var(--ia-i, 0) * 9ms); }
+  [data-ia-row="fold"] { animation: ia-feel-row 0.16s var(--ia-feel-ease) backwards; animation-delay: calc(20ms + var(--ia-i, 0) * 14ms); }
+  html[data-ia-feel] .theme-doc-sidebar-menu .menu__list {
+    transition-property: height !important; transition-duration: var(--ia-feel-move) !important; transition-timing-function: var(--ia-feel-ease) !important;
+  }
+  html[data-ia-feel] .theme-doc-sidebar-menu .menu__list-item--collapsed > .menu__list { transition-duration: 0.15s !important; }
+}
+
+/* ---------- 17. A slow page says it is coming ----------
+   Once a page has taken 200 ms, the one that leaves steps back and a line
+   runs under the top bar, in place of the theme's line at the very top of the
+   window. The reading line gives it the place for that time. With less
+   motion the theme's line stays, and the page still steps back. */
+html[data-ia-wait="on"] main[class*="docMainContainer"] > .container > .row { opacity: 0.4; }
+@keyframes ia-feel-wait { from { transform: scaleX(0.04); } to { transform: scaleX(0.86); } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-ia-feel] main[class*="docMainContainer"] > .container > .row { transition: opacity 0.15s; }
+  html[data-ia-feel] #nprogress { display: none; }
+  html[data-ia-wait] .navbar__inner::after {
+    content: ""; position: absolute; left: 0; bottom: -2px; width: 100%; height: 2px;
+    background: var(--ifm-color-primary); transform-origin: 0 50%; pointer-events: none;
+  }
+  html[data-ia-wait="on"] .navbar__inner::after { animation: ia-feel-wait 2.6s cubic-bezier(0.1, 0.7, 0.2, 1) both; }
+  html[data-ia-wait="long"] .navbar__inner::after { transform: scaleX(0.86); }
+  /* dark mode: a solid fill takes the darker violet, as the reading line does (ia-dark.css) */
+  html[data-theme="dark"][data-ia-wait] .navbar__inner::after { background: var(--dk-accent); }
+  html[data-ia-wait="done"] .navbar__inner::after { opacity: 0; transform: scaleX(1); transition: transform 0.16s ease-out, opacity 0.2s ease 0.14s; }
+  html[data-ia-wait].docs-doc-page .navbar::after { opacity: 0.2; }
+}
+
+/* ---------- 18. The search window opens from its button, and goes back to it ----------
+   docsFeel.js says where the button is (--ia-search-o). The search library
+   removes its window in one frame: the copy that goes back is docsFeel.js's
+   ([data-ia-out]). */
+@keyframes ia-feel-search-in { from { transform: scale(0.86); } }
+@keyframes ia-feel-search-out { to { transform: scale(0.92); } }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-ia-feel] .DocSearch-Container { animation: ia-feel-veil 0.14s ease-out backwards; }
+  html[data-ia-feel] .DocSearch-Container .DocSearch-Modal { transform-origin: var(--ia-search-o, 50% 0); animation: ia-feel-search-in 0.2s var(--ia-feel-ease) backwards; }
+  html[data-ia-feel] .DocSearch-Container[data-ia-out] { pointer-events: none; animation: ia-feel-veil-out 0.12s ease-in both; }
+  html[data-ia-feel] .DocSearch-Container[data-ia-out] .DocSearch-Modal { animation: ia-feel-search-out 0.12s ease-in both; }
+}
+
+/* ---------- 19. A diagram's full-screen view grows from the diagram; 20. so does a picture ----------
+   The view itself travels (src/theme/Mermaid for a diagram, docsFeel.js for a
+   picture): here the backdrop comes and goes with it. The larger view of a
+   picture takes the look of the diagram's (ia-shell.css). */
+@keyframes ia-feel-dim { from { background-color: transparent; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
+@keyframes ia-feel-dim-out { to { background-color: transparent; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
+html[data-ia-feel] .theme-doc-markdown img[data-ia-zoom] { cursor: zoom-in; }
+.ia-feel-zoom {
+  position: fixed; z-index: 1000; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.7); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); outline: none; cursor: zoom-out;
+}
+.ia-feel-zoom > img {
+  flex: none; max-width: none; border-radius: 8px; background: var(--ifm-background-color);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35); transform-origin: 0 0;
+}
+.ia-feel-zoom__close {
+  position: absolute; z-index: 1; top: 1rem; right: 1rem; display: inline-flex; align-items: center; justify-content: center;
+  width: 2.25rem; height: 2.25rem; padding: 0; border: none; border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55); color: #fff; cursor: pointer; transition: background 0.15s;
+}
+.ia-feel-zoom__close:hover { background: rgba(0, 0, 0, 0.78); }
+.ia-feel-zoom__close svg { display: block; width: 1.35rem; height: 1.35rem; }
+/* the flight is worked out from the stage's top left corner (src/theme/Mermaid) */
+.ia-mermaid-overlay__stage { transform-origin: 0 0; }
+:is(.ia-mermaid-overlay, .ia-feel-zoom)[data-out] { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ia-mermaid-overlay, .ia-feel-zoom { animation: ia-feel-dim 0.22s ease-out backwards; }
+  :is(.ia-mermaid-overlay, .ia-feel-zoom)[data-out] { animation: ia-feel-dim-out 0.2s ease-in both; }
+  :is(.ia-mermaid-overlay__close, .ia-feel-zoom__close) { animation: ia-feel-veil 0.22s ease-out backwards; }
+  [data-out] > :is(.ia-mermaid-overlay__close, .ia-feel-zoom__close) { opacity: 0; transition: opacity 0.1s; }
+}
+
+/* ---------- 24. A diagram keeps its room ----------
+   A diagram is drawn in the browser, a moment after its page. Its room is
+   held from the first paint, then the box glides to the diagram's size and
+   the drawing fades in (src/theme/Mermaid). The room waits for
+   html[data-theme], which Docusaurus sets before the first paint when
+   scripts run: with no script there is no diagram, and no empty room. */
+html[data-theme] .ia-mermaid[data-hold] {
+  min-height: 300px; border-radius: 12px;
+  background-color: color-mix(in srgb, var(--ifm-color-primary) 4%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-ia-feel] .ia-mermaid { transition: background-color 0.2s; }
+}
+
+/* ---------- 25. One tint follows the pointer down the sidebar ----------
+   A second block behind the rows, like the marker of part 2. A row gives up
+   its own hover background only once docsFeel.js runs the tint
+   (html[data-ia-hov], set where the pointer can rest). */
+html[data-ia-hov] .theme-doc-sidebar-container nav.menu::after {
+  content: ""; position: absolute; z-index: 0; top: 0; left: var(--ia-hov-x, 0); box-sizing: border-box;
+  width: var(--ia-hov-w, 100%); height: var(--ia-hov-h, 0); background: var(--ifm-menu-color-background-hover);
+  opacity: var(--ia-hov-o, 0); transform: translateY(var(--ia-hov-y, 0)); pointer-events: none;
+}
+html[data-ia-hov] .theme-doc-sidebar-container .theme-doc-sidebar-menu :is(.menu__link:not(:active), .menu__list-item-collapsible, .menu__caret):hover { background-color: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-ia-hov] .theme-doc-sidebar-container nav.menu::after {
+    transition: transform var(--ia-hov-t, 0s) var(--ia-feel-ease), height var(--ia-hov-t, 0s) var(--ia-feel-ease),
+      width var(--ia-hov-t, 0s) var(--ia-feel-ease), left var(--ia-hov-t, 0s) var(--ia-feel-ease), opacity 0.14s;
+  }
+}
+
+/* ---------- 26. One focus ring for the keyboard ----------
+   The same violet ring on every part the Tab key reaches, in place of the
+   browser's own (and of no ring at all on the search button). It closes in
+   on the part: docsFeel.js plays that move where --ia-ring is 1, never a CSS
+   animation here, which would take the place of the part's own animation.
+   A part keeps its own corner radius; one with none gets 5px. */
+:where(html[data-ia-feel] :is(a, button, summary, [role="tab"], [tabindex]):focus-visible) { border-radius: 5px; }
+/* The homepage keeps the rings it was designed with: there, only the top bar
+   and the "Skip to main content" link take this one. A part drawn inside a
+   diagram keeps its own focus state. */
+html[data-ia-feel] :is(a, button, summary, [role="tab"], [tabindex]:not([tabindex="-1"]), input:is([type="checkbox"], [type="radio"])):is(html:not(.plugin-pages) *, .navbar *, [class*="skipToContent"]):not(svg *):focus-visible {
+  outline: 2px solid var(--ifm-color-primary); outline-offset: 2px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--ifm-color-primary) 14%, transparent);
+  --ia-ring: 1;
+}
+/* on a dark surface the ring is the light violet of the code blocks */
+html[data-ia-feel] :is(.theme-code-block, .ia-mermaid-overlay, .ia-feel-zoom) :is(a, button, summary, [role="tab"], [tabindex]:not([tabindex="-1"])):is(html *):not(svg *):focus-visible {
+  outline-color: #cbbcff; box-shadow: 0 0 0 5px rgba(203, 188, 255, 0.2);
+}
+/* a part that sits in a box that clips keeps its ring inside (a code block
+   that scrolls is one: its ring would sit on the page, light on white) */
+html[data-ia-feel] :is(.navbar .DocSearch-Button, .navbar .navbar__toggle, .navbar-sidebar :is(a, button), .theme-doc-sidebar-menu .menu__link, .theme-doc-sidebar-menu .menu__caret, .tabs__item, .theme-code-block pre):is(html[data-ia-feel] *):not(svg *):focus-visible {
+  outline-offset: -2px; box-shadow: none; --ia-ring: 0;
+}
+/* the search library eases every property of its button over 0.2s: the ring
+   would start grey and 3px wide, so it is left out of that easing */
+html[data-ia-feel] .navbar .DocSearch-Button:focus-visible { transition-property: background-color, color, box-shadow; }

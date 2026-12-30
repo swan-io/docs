@@ -11,6 +11,7 @@
 //  3. filter()   a long table holds a filter box (added at build time by the
 //                plugin): the rows that do not hold the text are hidden, the
 //                count says how many are left, and the text that matched is tinted.
+//                The box glides to its new height (glide()).
 //
 // With no script a wide table still scrolls in its box.
 import ExecutionEnvironment from "@docusaurus/ExecutionEnvironment";
@@ -148,10 +149,25 @@ function mark(box, rows, q) {
   matches.set(box, list);
   paint();
 }
+// The box of a filtered table glides to its new height (doc pages feel, part
+// 23 in ia-feel.css), so the page under it does not jump. It is clipped on
+// the vertical side only while it moves: a wide table keeps its scroll.
+function glide(box, from) {
+  if (!box.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  box.getAnimations().forEach((a) => { if (a.id === "ia-size") a.cancel(); });
+  const to = box.offsetHeight;
+  if (Math.abs(to - from) < 2) return;
+  const a = box.animate(
+    [{ height: from + "px", overflowY: "clip" }, { height: to + "px", overflowY: "clip" }],
+    { duration: 180, easing: "cubic-bezier(0.3, 0.7, 0.2, 1)" }, // --ia-feel-move, --ia-feel-ease
+  );
+  a.id = "ia-size";
+}
 function filter(input) {
   const box = input.closest(".ia-table");
   const table = box && box.querySelector(":scope > table");
   if (!table) return;
+  const height = box.offsetHeight; // read before the rows change (mid-glide, where the box is now)
   // a body row holds a <td>: the header is a <thead>, or a first row of <th> cells
   const rows = Array.from(table.querySelectorAll("tr")).filter((row) => !row.closest("thead") && row.querySelector("td"));
   const q = input.value.trim().toLowerCase();
@@ -166,6 +182,7 @@ function filter(input) {
   if (count) count.textContent = q ? `${left} of ${rows.length} rows` : `${rows.length} rows`;
   box.toggleAttribute("data-empty", !left);
   mark(box, rows, q);
+  glide(box, height);
 }
 function typed(e) {
   const input = e.target.closest && e.target.closest(".ia-table__filter input");

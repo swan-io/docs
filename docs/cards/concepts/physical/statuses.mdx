@@ -89,7 +89,7 @@ flowchart LR
 | Card renewal status | Explanation |
 |---|---|
 | `ToRenew` | Triggered 10 weeks before the last day of the card's expiry month, at midnight Coordinated Universal Time (UTC). Also triggered when a `Suspended` card is resumed between the 10-week and 8-week checkpoints. This status schedules the renewal. You can stop the process in three ways. [Canceling](/cards/guides/physical/cancel) the card permanently ends the renewal. Calling the [`cancelPhysicalCardRenewal` mutation](/cards/guides/physical/renew#cancel-renewal) lets the card stay active until it expires without being renewed. [Suspending](#renew-suspended) the card temporarily pauses the process. The card won't be renewed if it remains `Suspended` past 8 weeks. |
-| `Renewed` | Triggered automatically 8 weeks before the last day of the expiry month, at midnight UTC. At this point, the new card is created and queued for printing. No updates to the delivery address can be made after this status is triggered. Once the status changes to `Renewed`, the previous card's information is automatically available in the `previousPhysicalCards` field, even if the new card hasn't yet arrived or expired. |
+| `Renewed` | Triggered automatically 8 weeks before the last day of the expiry month, at midnight UTC. At this point, the new card is created and queued for printing. No updates to the delivery address can be made after this status is triggered. Once the status changes to `Renewed`, the previous card's information is automatically available in the `previousPhysicalCards` field, even if the new card hasn't arrived yet and the previous card hasn't expired. |
 
 :::info Reference date for renewal checkpoints
 Swan calculates the 10-week and 8-week checkpoints from the last day of the card's expiry month, not from the date printed on the card.
@@ -126,7 +126,7 @@ What happens at each checkpoint:
     - If the card is `Activated` or `ToActivate`, it moves to `ToRenew`.
     - If the card is `Suspended`, it stays `Suspended`. The card must be resumed before the 8-week checkpoint to be renewed.
 2. 8-week checkpoint (5 September 2026, midnight UTC).
-    - If the card is `ToRenew`, it moves to `Renewed`. Swan creates the new card and starts shipping.
+    - If the card is `ToRenew`, it moves to `Renewed`. Swan creates the new card and queues it for printing.
     - If the card is `Suspended`, it stays `Suspended` and doesn't renew. The card is canceled when it expires.
 
 **Delivery**: The new card ships between 11 and 15 September 2026.

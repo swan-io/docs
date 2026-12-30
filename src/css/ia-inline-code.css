@@ -1,0 +1,72 @@
+/* Inline code: the look of a value in the text.
+   (DOC-1834, the user's picks of 30 December 2026, round 1:
+   1C 2A 3C 4A 5A 6C 7A 8C 9B 10A.)
+
+   A value is a lavender chip with no outline, a little smaller than the text
+   around it. Inline code is `:not(pre) > code`: a code block is never touched.
+   The rules cover the page column and the table of contents (`main`); the
+   search box keeps its own.
+
+   Tables keep the picks of the table round (src/css/ia-tables.css, loaded
+   after this file and more specific): code in a first column is plain mono
+   with no chip, and a value in a cell copies on click. The other cells take
+   the chip of this file.
+
+   Behaviour: src/clientModules/tables.js copies a value on click;
+   src/rehype/codeBreaks.js adds the break points of a long value. */
+
+:root {
+  --ic-tint: color-mix(in srgb, var(--ifm-color-primary) 10%, transparent);
+  --ic-tint-deep: color-mix(in srgb, var(--ifm-color-primary) 20%, #fff);
+}
+
+/* ---------- the chip (1C), its size (3C), whole on each line (8C) ----------
+   The text keeps its colour and its weight (2A, 4A). A linked value keeps the
+   chip and takes the link's colour, as before (5A). `baseline`: the theme's
+   `middle` sets a chip low on its line once it has room around the text. */
+main :not(pre) > code {
+  padding: 0.15em 0.34em;
+  border: 0;
+  border-radius: 5px;
+  background-color: var(--ic-tint);
+  font-size: 0.875em;
+  vertical-align: baseline;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ---------- in a heading: a smaller chip (6C) ----------
+   The weight is stated: the code font has no bold, and the browser faked one. */
+main :is(h1, h2, h3, h4, h5, h6) > code {
+  font-size: 0.84em;
+  font-weight: 500;
+}
+
+/* ---------- in a callout: the callout's own tint (7A) ---------- */
+main .alert :not(pre) > code { background-color: var(--ifm-alert-background-color-highlight); }
+
+/* ---------- a value in a paragraph or a list copies on click (9B) ----------
+   A linked value is not a child of its paragraph: it opens its link. */
+main :is(p, li) > code {
+  cursor: copy;
+  transition: background-color var(--ia-feel-fast, 0.12s), box-shadow var(--ia-feel-fast, 0.12s), color var(--ia-feel-fast, 0.12s);
+}
+main :is(p, li) > code:hover {
+  background-color: var(--ic-tint-deep);
+  box-shadow: 0 0 0 3px var(--ic-tint-deep);
+  color: var(--ifm-color-primary-dark);
+}
+main :is(p, li) > code:active { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ifm-color-primary) 22%, #fff); }
+
+/* ---------- in a table, outside the first column ----------
+   The chip is lavender already, so the value under the pointer goes one step
+   deeper than the tint of src/css/ia-tables.css. */
+.ia-table table tr:not(thead > tr) > td:not(:first-child) code:not(a code):hover {
+  background-color: var(--ic-tint-deep);
+  box-shadow: 0 0 0 3px var(--ic-tint-deep);
+}
+.ia-table table tr:not(thead > tr) > td:not(:first-child) code:not(a code):active { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ifm-color-primary) 22%, #fff); }
+/* A linked value keeps its chip there, as in the text: the table rule that
+   stops it from copying also cleared its background. */
+.ia-table table tr:not(thead > tr) > td:not(:first-child) a code,
+.ia-table table tr:not(thead > tr) > td:not(:first-child) a code:is(:hover, :active) { background-color: var(--ic-tint); }

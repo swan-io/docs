@@ -5,7 +5,9 @@
 //                header row then follows the reader), or `data-more` = "end",
 //                "start", or "both" when a wide table holds more to that side
 //                (the first column then stays, and the far edge fades).
-//  2. copied()   a code value in a table cell copies on click and says "Copied".
+//  2. copied()   a code value copies on click and says "Copied": in a table
+//                cell, and in a paragraph or a list item of the page
+//                (src/css/ia-inline-code.css).
 //  3. filter()   a long table holds a filter box (added at build time by the
 //                plugin): the rows that do not hold the text are hidden, the
 //                count says how many are left, and the text that matched is tinted.
@@ -77,10 +79,12 @@ function note(el, text) {
   setTimeout(() => b.remove(), 1300);
 }
 function copied(e) {
-  const code = e.target.closest && e.target.closest(".ia-table td code");
+  // A value in a table cell, or straight in a paragraph or a list item of the page.
+  const code = e.target.closest && e.target.closest(".ia-table td code, main p > code, main li > code");
   if (!code || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  // Code inside a link opens the link. A reader selecting text by hand is left alone.
-  if (code.closest("a") || !navigator.clipboard) return;
+  // Code inside a link opens the link, and code inside a button or the line that
+  // opens a section belongs to it. A reader selecting text by hand is left alone.
+  if (code.closest("a, button, summary") || !navigator.clipboard) return;
   const picked = window.getSelection && window.getSelection();
   if (picked && !picked.isCollapsed) return;
   navigator.clipboard.writeText(code.textContent).then(() => note(code, "Copied"), () => {});

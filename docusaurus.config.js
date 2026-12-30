@@ -197,7 +197,8 @@ module.exports = {
     },
   ],
   // Doc pages feel: the behaviour behind src/css/ia-feel.css (markers, glide, previews).
-  // Tables: which ones fit, which hold more to one side, and a code value that copies on click.
+  // Tables: which ones fit, which hold more to one side. A code value copies on click,
+  // in a table cell, a paragraph, or a list item.
   clientModules: [
     require.resolve("./src/clientModules/docsFeel.js"),
     require.resolve("./src/clientModules/tables.js"),
@@ -215,7 +216,8 @@ module.exports = {
           // Please change this to your repo.
           editUrl: "https://github.com/swan-io/docs/edit/main/",
           // Every table sits in a box that scrolls (src/css/ia-tables.css).
-          rehypePlugins: [require("./src/rehype/tableBox")],
+          // A long inline code value breaks at a word start (src/css/ia-inline-code.css).
+          rehypePlugins: [require("./src/rehype/tableBox"), require("./src/rehype/codeBreaks")],
         },
         theme: {
           customCss: [
@@ -223,6 +225,7 @@ module.exports = {
             require.resolve("./src/css/ia-shell.css"),
             require.resolve("./src/css/ia-topnav.css"),
             require.resolve("./src/css/ia-feel.css"),
+            require.resolve("./src/css/ia-inline-code.css"),
             require.resolve("./src/css/ia-tables.css"),
           ],
         },
@@ -263,7 +266,7 @@ module.exports = {
         routeBasePath: "changelog",
         path: "./changelog",
         exclude: ["coming-up.mdx"], // Exclude preview folder
-        rehypePlugins: [require("./src/rehype/tableBox")],
+        rehypePlugins: [require("./src/rehype/tableBox"), require("./src/rehype/codeBreaks")],
         feedOptions: {
           type: "all",
           copyright: `Copyright © ${new Date().getFullYear()} Swan.`,

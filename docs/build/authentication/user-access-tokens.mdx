@@ -37,7 +37,7 @@ Swan doesn't store your user access tokens.
 ### Refresh tokens {#tokens-user-refresh}
 
 Swan gives you a refresh token with every successful user access token request.
-You can use a refresh token one time to extend your user access token.
+You can use a refresh token one time to get a new user access token.
 
 Because refresh tokens are single-use, Swan gives you a new one each time you refresh.
 Follow [step 6](#refresh-token) to refresh a token, and read the [recommendations](#recommendations) first: Swan discourages frequent use of refresh tokens.
@@ -192,8 +192,8 @@ curl -v -X POST https://oauth.swan.io/oauth2/token \
 If the information you sent is correct, you receive a response with a user access token.
 
 :::tip
-The user access token is encoded. 
-After it's decoded, you can use the `sub` field to identify the user. The `sub` in the `id_token` represents the Live `userId`, even for [Sandbox](/build/test-in-sandbox/sandbox-users) users.
+The `id_token` in the response is encoded. 
+After it's decoded, you can use its `sub` field to identify the user. This `sub` represents the Live `userId`, even for [Sandbox](/build/test-in-sandbox/sandbox-users) users.
 :::
 
 The example response shows a [bearer token](/build/authentication#bearer-auth) that gives user-level access for one hour.
@@ -251,7 +251,7 @@ query MyQuery {
 
 Before you build a refresh flow, consider [impersonation](/build/authentication/project-access-tokens#impersonate) instead.
 
-When your user access token expires, you can use the refresh token from step 4 to extend it.
+When your user access token expires, you can use the refresh token from step 4 to get a new one.
 Refresh tokens don't expire, but they're single-use.
 
 To refresh your user access token, send a cURL request to the same endpoint as step 3 with this information:
@@ -267,7 +267,7 @@ curl -v -X POST https://oauth.swan.io/oauth2/token \
      -d "grant_type=refresh_token"
 ```
 
-The response is the same as in step 4, but with a new refresh token.
+The response is the same as in step 4, but with a new access token and a new refresh token.
 Store the new refresh token to use later, but delete the one you already used.
 
 ```json title="Response" showLineNumbers

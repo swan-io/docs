@@ -1058,21 +1058,77 @@ a.flowmap-card:hover .flowmap-card__t, a.flowmap-card:focus-visible .flowmap-car
 }
 .ia-short > p:last-child { margin-bottom: 0; }
 
-/* Do and Avoid */
-.ia-da { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; margin: 0 0 1.25rem; }
-.ia-da__c {
-  border: 1px solid var(--ia-line); border-radius: 10px; padding: 0.75rem 0.95rem;
-  background: var(--ia-surface); min-width: 0;
+/* Do and Avoid: one box, Avoid under Do. The label sits in a tinted column
+   of its own, as the first cell of a table row; each line starts with a check
+   or a cross in a soft disc; the first sentence of a line is ink and its
+   reason grey (the span comes from src/components/Lesson/index.jsx); the line
+   under the pointer lights up.
+   (DOC-1834, the user's picks of 30 December 2026: 1D 2D 3B 4D 5B 6C 7B 8A.) */
+.ia-da {
+  display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 0 1.25rem; overflow: hidden;
+  border: 1px solid var(--ia-line); border-radius: 10px; background: var(--ia-surface);
 }
-.ia-da__c--do { border-top: 3px solid var(--ifm-color-success); }
-.ia-da__c--no { border-top: 3px solid var(--ifm-color-danger); }
-.ia-da__k { display: flex; align-items: center; gap: 0.4rem; font-size: 0.92rem; }
-.ia-da__k svg { width: 1rem; height: 1rem; flex: none; }
-.ia-da__c--do .ia-da__k { color: var(--ifm-color-success-darkest); }
-.ia-da__c--no .ia-da__k { color: var(--ifm-color-danger-darkest); }
-.ia-da__c > ul { list-style: none; margin: 0.45rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
-.ia-da__c > ul > li { margin: 0; line-height: 1.4; color: var(--ia-ink-2); }
+.ia-da__c--do {
+  --da-c: var(--ifm-color-success-darker); --da-edge: var(--ifm-color-success-dark);
+  --da-tint: #eef8f2; --da-tint-2: #d6efe0;
+  --da-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+.ia-da__c--no {
+  --da-c: var(--ifm-color-danger-dark); --da-edge: var(--ifm-color-danger-dark);
+  --da-tint: #fff2f3; --da-tint-2: #fbdde0;
+  --da-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E");
+}
+/* The tinted column and its hairline are two backgrounds of the side, so they
+   run the full height whatever the length of the list. */
+.ia-da__c {
+  --da-label: 4.6rem; --da-band: calc(0.95rem + var(--da-label) + 0.55rem);
+  --da-hair: color-mix(in srgb, var(--da-edge) 30%, #fff);
+  display: grid; grid-template-columns: var(--da-label) minmax(0, 1fr); column-gap: 1.35rem; align-items: start;
+  min-width: 0; padding: 0.75rem 0.95rem;
+  background: linear-gradient(var(--da-hair), var(--da-hair)) var(--da-band) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--da-tint), var(--da-tint)) 0 0 / var(--da-band) 100% no-repeat;
+}
+.ia-da__c + .ia-da__c { border-top: 1px solid var(--ia-line); }
+.ia-da__c > :not(.ia-da__k) { grid-column: 2; }
+.ia-da__k {
+  display: flex; align-items: center; min-height: 1.4rem; color: var(--da-c);
+  font-family: var(--ifm-font-family-monospace); font-size: 0.76rem; font-weight: 500;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.ia-da__c > ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.16rem; }
+.ia-da__c > ul > li {
+  position: relative; margin: 0 -0.45rem; padding: 0.17rem 0.45rem 0.17rem 2.2rem; border-radius: 7px;
+  line-height: 1.4; color: var(--ia-ink);
+  transition: background-color var(--ia-feel-fast, 0.12s) var(--ia-feel-ease, ease);
+}
+.ia-da__c > ul > li > .ia-da__why,
+.ia-da__c > ul > li > .ia-da__why ~ :not(a) { color: var(--ia-ink-2); }
+/* the disc, then the check or the cross on it */
+.ia-da__c > ul > li::before,
+.ia-da__c > ul > li::after {
+  content: ""; position: absolute; left: 0.45rem; top: 0.27rem; width: 1.2rem; height: 1.2rem; border-radius: 50%;
+  transition: background-color var(--ia-feel-fast, 0.12s) var(--ia-feel-ease, ease);
+}
+.ia-da__c > ul > li::before { background-color: var(--da-tint-2); }
+.ia-da__c > ul > li::after {
+  background-color: var(--da-c);
+  -webkit-mask: var(--da-icon) center / 0.72rem no-repeat; mask: var(--da-icon) center / 0.72rem no-repeat;
+}
+@media (hover: hover) {
+  .ia-da__c > ul > li:hover { background-color: color-mix(in srgb, var(--da-c) 8%, transparent); }
+  .ia-da__c > ul > li:hover::before { background-color: var(--da-c); }
+  .ia-da__c > ul > li:hover::after { background-color: #fff; }
+}
 .ia-da__c > p:last-child { margin-bottom: 0; }
+/* a phone's column: the label goes on top of its list, as a header band */
+@media (max-width: 720px) {
+  .ia-da__c {
+    --da-band: 2.5rem; display: block; padding-top: 0;
+    background: linear-gradient(var(--da-hair), var(--da-hair)) 0 var(--da-band) / 100% 1px no-repeat,
+      linear-gradient(var(--da-tint), var(--da-tint)) 0 0 / 100% var(--da-band) no-repeat;
+  }
+  .ia-da__k { height: var(--da-band); min-height: 0; margin-bottom: 0.7rem; }
+}
 
 /* Tour stops */
 .ia-stops {
@@ -1172,5 +1228,5 @@ a.flowmap-card:hover .flowmap-card__t, a.flowmap-card:focus-visible .flowmap-car
 .ia-stop .ia-type-icon::after, .ia-door .ia-type-icon::after { display: none; }
 
 @media (max-width: 720px) {
-  .ia-da, .ia-doors, .ia-tlegend, .ia-stops { grid-template-columns: minmax(0, 1fr); }
+  .ia-doors, .ia-tlegend, .ia-stops { grid-template-columns: minmax(0, 1fr); }
 }

@@ -1,4 +1,5 @@
 import React from "react";
+import { useMDXComponents } from "@mdx-js/react";
 import Link from "@docusaurus/Link";
 import { useLocation } from "@docusaurus/router";
 import ContentTypeIcon, { LABELS as TYPE_LABELS } from "@site/src/components/ContentTypeIcon";
@@ -30,17 +31,51 @@ export function InShort({ children }) {
   );
 }
 
-const CHECK = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M20 6 9 17l-5-5" />
-  </svg>
-);
-const CROSS = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M18 6 6 18" />
-    <path d="m6 6 12 12" />
-  </svg>
-);
+// The Recommendations pair: one box, Avoid under Do, each label in a column of
+// its own. The check or the cross of a line is drawn by the stylesheet.
+//
+// The first sentence of a line is its rule; what follows is its reason, drawn
+// lighter. `splitLine` puts the text after the first sentence in a span.
+// Elements (a value, a link) stay direct children of the <li>, so a value
+// still copies on click (`main li > code` in src/clientModules/tables.js).
+// A line with one sentence is returned as it is.
+const SENTENCE_END = /[.!?]\s+/;
+
+function splitLine(children) {
+  const nodes = React.Children.toArray(children);
+  for (let i = 0; i < nodes.length; i++) {
+    if (typeof nodes[i] !== "string") continue;
+    const end = SENTENCE_END.exec(nodes[i]);
+    if (!end) continue;
+    const at = end.index + 1;
+    const rest = nodes.slice(i + 1);
+    const more = nodes[i].slice(at).trim() || rest.some((n) => React.isValidElement(n) || String(n).trim());
+    if (!more) continue;
+    return [
+      ...nodes.slice(0, i),
+      nodes[i].slice(0, at),
+      <span className="ia-da__why" key="why">{nodes[i].slice(at)}</span>,
+      ...rest.map((n, j) => (typeof n === "string" ? <span className="ia-da__why" key={`why-${j}`}>{n}</span> : n)),
+    ];
+  }
+  return children;
+}
+
+// The lists of a side, each line split. A list is the `ul` of the page's
+// Markdown: the plain tag or the theme's component for it.
+function Lines({ children }) {
+  const mdx = useMDXComponents();
+  const is = (el, tag) => React.isValidElement(el) && (el.type === tag || el.type === mdx[tag]);
+  return React.Children.map(children, (list) =>
+    is(list, "ul")
+      ? React.cloneElement(
+          list,
+          undefined,
+          React.Children.map(list.props.children, (li) => (is(li, "li") ? React.cloneElement(li, undefined, splitLine(li.props.children)) : li)),
+        )
+      : list,
+  );
+}
 
 export function DoAvoid({ children }) {
   return <div className="ia-da">{children}</div>;
@@ -48,16 +83,16 @@ export function DoAvoid({ children }) {
 export function Do({ children }) {
   return (
     <div className="ia-da__c ia-da__c--do">
-      <b className="ia-da__k">{CHECK}Do</b>
-      {children}
+      <b className="ia-da__k">Do</b>
+      <Lines>{children}</Lines>
     </div>
   );
 }
 export function Avoid({ children }) {
   return (
     <div className="ia-da__c ia-da__c--no">
-      <b className="ia-da__k">{CROSS}Avoid</b>
-      {children}
+      <b className="ia-da__k">Avoid</b>
+      <Lines>{children}</Lines>
     </div>
   );
 }

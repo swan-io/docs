@@ -1,0 +1,242 @@
+/* ==========================================================================
+   Glossary (DOC-1834, the user's picks of 30 December 2026, round 1:
+   `1B 2C 3C 4B 5D 6A 7A 8C 9C 10B 11C 12C 13B 14C 15A`)
+
+   Part 1: the glossary page. Its markup is added at build time by
+   src/rehype/glossary.js (the MDX file is not edited):
+     .gl          the page under its title; data-order = "topic" or "az"
+     .gl-band     the "Swan data model" section, as one linked card
+     .gl-bar      the filter box, the count, the order switch; it follows the reader
+     .gl-chips    one chip a product
+     .gl-sec      a topic: a box, as a table (.gl-sec__h is its band)
+     .gl-e        a term: the name at the side (.gl-e__n), the definition (.gl-e__x)
+   The script in src/clientModules/glossary.js filters (`hidden`), reorders
+   (A to Z moves the terms under letters), and marks the term a link led to
+   (`data-landed`).
+
+   THE ANCHORS: a heading of this page is never hidden by a rule of this file.
+   Every term link of the site points at one (plugins/ia-glossary-terms).
+
+   Part 2: the card of a marked term (<Term>), on every page.
+   ========================================================================== */
+
+.gl {
+  --gl-line: var(--ia-line);
+  --gl-surface: var(--ifm-background-surface-color);
+  --gl-frame: color-mix(in srgb, var(--ifm-color-primary) 28%, #fff);
+  --gl-head: color-mix(in srgb, var(--ifm-color-primary) 8%, #fff);
+  --gl-head-line: color-mix(in srgb, var(--ifm-color-primary) 18%, #fff);
+  --gl-wash: color-mix(in srgb, var(--ifm-color-primary) 7%, var(--ifm-background-surface-color));
+  --gl-rule: color-mix(in srgb, var(--ifm-color-primary) 40%, #fff);
+  --gl-chip: color-mix(in srgb, var(--ifm-color-primary) 10%, transparent);
+  --gl-quiet: #f1f0f5;
+  --gl-name: 13.25rem;
+  --gl-ease: var(--ia-feel-ease, cubic-bezier(0.3, 0.7, 0.2, 1));
+  /* where the filter box rests once the page scrolls under it */
+  --gl-stick: calc(var(--ifm-navbar-height) + 6px);
+}
+.gl [hidden] { display: none !important; }
+.gl .gl-ic { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* A term reached by its link stops under the filter box, not behind it. */
+.gl :is(h2, h3).anchor { scroll-margin-top: calc(var(--ifm-navbar-height) + 5.4rem); }
+
+/* ---------- the top: the data model, as one linked card (11C, with no lede) ---------- */
+.gl-band {
+  position: relative; display: flex; align-items: center; gap: 12px; margin: 0 0 1.4rem; padding: 0.7rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--ia-primary) 28%, transparent); border-radius: 12px;
+  background: color-mix(in srgb, var(--ia-primary) 5%, var(--gl-surface));
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.gl-band__ic {
+  display: inline-flex; flex: none; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 9px;
+  background: var(--gl-surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ia-primary) 16%, transparent); color: var(--ia-primary);
+  transition: background-color 0.12s, color 0.12s;
+}
+.gl-band__ic .gl-ic { width: 17px; height: 17px; }
+.gl-band__b { min-width: 0; }
+.markdown .gl-band h2 { margin: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.45; }
+.gl-band h2 > .gl-band__a { color: var(--ia-ink); text-decoration: none; }
+/* the whole card is the link */
+.gl-band h2 > .gl-band__a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.gl-band h2 > .hash-link { display: none; }
+.gl-band p { margin: 0; color: var(--ia-ink-2); font-size: 0.8125rem; line-height: 1.45; }
+.gl-band p a { position: relative; z-index: 1; }
+.gl-band:hover { border-color: var(--ia-primary); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); }
+.gl-band:hover h2 > .gl-band__a { color: var(--ia-primary); }
+.gl-band:hover .gl-band__ic { background: var(--ia-primary); color: #fff; }
+.gl-band:has(.gl-band__a:focus-visible) { outline: 2px solid var(--ia-primary); outline-offset: 2px; }
+
+/* ---------- the filter box: the one of the long tables, a size up (8C) ---------- */
+.gl-bar0 { height: 0; margin-top: -0.6rem; }
+.gl-bar {
+  position: sticky; z-index: 6; top: var(--gl-stick); display: flex; align-items: center; gap: 12px;
+  margin: 0 -0.75rem 0.4rem; padding: 0.6rem 0.75rem; border-radius: 12px;
+  transition: background-color 0.12s, box-shadow 0.12s;
+}
+/* stuck: it lifts off the page */
+.gl-bar[data-stuck] {
+  background: color-mix(in srgb, var(--gl-surface) 92%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(8px); backdrop-filter: saturate(1.4) blur(8px);
+  box-shadow: 0 0 0 1px var(--gl-head-line), 0 6px 16px -10px rgba(28, 10, 80, 0.35);
+}
+.gl .gl-filter { flex: 0 1 320px; }
+/* the frame is set whole: the table rule reads a variable that only a table box holds */
+.gl .gl-filter input { height: 38px; padding-left: 34px; padding-right: 34px; border: 1px solid var(--gl-frame); border-radius: 9px; font-size: 0.9375rem; }
+.gl .gl-filter input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.gl .gl-filter > svg { left: 12px; width: 15px; height: 15px; }
+.gl-key {
+  position: absolute; right: 8px; display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--ia-line); border-radius: 5px;
+  background: var(--gl-surface); color: var(--ia-ink-3); font: 500 0.6875rem/1 var(--ifm-font-family-monospace); pointer-events: none;
+}
+.gl-filter:focus-within .gl-key, .gl-filter input:not(:placeholder-shown) ~ .gl-key { display: none; }
+.gl .gl-count { font-size: 0.8125rem; }
+::highlight(ia-glossary-match) { background-color: color-mix(in srgb, #6240b5 20%, #fff); color: inherit; }
+
+/* ---------- the order: by topic, or A to Z (3C) ---------- */
+.gl-switch { display: inline-flex; margin-left: auto; padding: 3px; border-radius: 9px; background: var(--gl-quiet); }
+.gl-switch button {
+  height: 28px; padding: 0 0.7rem; border: 0; border-radius: 7px; background: none; color: var(--ia-ink-2);
+  font: 500 0.8125rem/1 var(--ifm-font-family-base); white-space: nowrap; cursor: pointer;
+  transition: background-color 0.12s, color 0.12s, box-shadow 0.12s, scale 0.1s var(--gl-ease);
+}
+.gl-switch button:hover { color: var(--ia-ink); }
+.gl-switch button:active { scale: 0.96; }
+.gl-switch button[aria-pressed="true"] { background: var(--gl-surface); box-shadow: 0 1px 2px rgba(28, 30, 33, 0.14); color: var(--ia-primary); }
+/* the topic a term comes from, under its name: A to Z only */
+.gl-in { display: none; }
+.gl[data-order="az"] .gl-in {
+  display: inline-flex; align-items: center; margin: 0.4rem 0.3rem 0 0; padding: 0 0.5rem; height: 22px; border-radius: 999px; vertical-align: top;
+  background: var(--gl-quiet); color: var(--ia-ink-2); font-size: 0.75rem; font-weight: 500; line-height: 1; white-space: pre;
+}
+.gl-in span { color: var(--ia-ink-3); font-weight: 400; }
+
+/* ---------- one chip a product (9C) ---------- */
+.gl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 1.1rem; }
+.gl-chips button {
+  display: inline-flex; align-items: center; gap: 0.4rem; height: 30px; padding: 0 0.7rem; border: 1px solid var(--ia-line); border-radius: 999px;
+  background: var(--gl-surface); color: var(--ia-ink); font: 500 0.8125rem/1 var(--ifm-font-family-base); white-space: nowrap; cursor: pointer;
+  transition: background-color 0.12s, border-color 0.12s, color 0.12s, scale 0.1s var(--gl-ease);
+}
+.gl-chips button i { color: var(--ia-ink-3); font-style: normal; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.gl-chips button:hover { border-color: var(--gl-frame); color: var(--ia-primary); }
+.gl-chips button:active { scale: 0.96; }
+.gl-chips button[aria-pressed="true"] { border-color: var(--gl-frame); background: var(--gl-head); color: var(--ia-primary); }
+.gl-chips button[aria-pressed="true"] i { color: inherit; }
+
+/* ---------- a topic: one box, as a table (2C) ---------- */
+.gl-sec { margin: 0 0 1rem; overflow: clip; border: 1px solid var(--gl-frame); border-radius: 10px; background: var(--gl-surface); }
+.gl-sec__h { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.55rem 0.95rem; border-bottom: 1px solid var(--gl-head-line); background: var(--gl-head); }
+/* the band's name: a word, or the page's own heading where a topic is a name only */
+.gl-sec__k, .markdown .gl-sec__h > h2 { margin: 0; color: var(--ifm-color-primary-dark); font: 600 0.8125rem/1.6 var(--ifm-font-family-base); }
+.gl-sec__h > h2 > a:not(.hash-link) { display: inline-flex; align-items: center; gap: 0.35rem; color: inherit; text-decoration: none; }
+.gl-sec__h > h2 > a:not(.hash-link) .gl-ic { width: 12px; height: 12px; transition: translate 0.14s var(--gl-ease); }
+.gl-sec__h > h2 > a:not(.hash-link):hover { text-decoration: underline; text-underline-offset: 3px; }
+.gl-sec__h > h2 > a:not(.hash-link):hover .gl-ic { translate: 2px 0; }
+.gl-sec__c { margin-left: auto; color: color-mix(in srgb, var(--ifm-color-primary-dark) 70%, var(--gl-surface)); font: 400 0.75rem/1.6 var(--ifm-font-family-base); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gl-none { margin: 1.25rem 0 0; color: var(--ia-ink-2); font-size: 0.9375rem; }
+.gl-none b { color: var(--ia-ink); font-weight: 600; }
+
+/* ---------- a term: the name at the side (1B), the definition as written (6A) ---------- */
+.gl-e {
+  position: relative; display: grid; grid-template-columns: var(--gl-name) minmax(0, 1fr); column-gap: 1.75rem; padding: 0.95rem;
+  border-top: 1px solid var(--gl-line); transition: background-color 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+.gl-sec > .gl-e:nth-child(1 of .gl-e:not([hidden])) { border-top-color: transparent; }
+.gl-e__n { min-width: 0; }
+.markdown .gl-e :is(h2, h3) { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.55; text-wrap: pretty; }
+.gl-e__x { min-width: 0; }
+.gl-e__x > :is(p, blockquote, ul, ol) { margin-bottom: 0.55rem; font-size: 0.9375rem; line-height: 1.6; }
+.gl-e__x > :last-child { margin-bottom: 0; }
+/* a short form: a chip beside the name (4B) */
+.gl-abbr {
+  display: inline-block; padding: 0.08em 0.42em; border-radius: 6px; background: var(--gl-chip); color: var(--ia-ink);
+  font: 500 0.8em/1.45 var(--ifm-font-family-monospace); vertical-align: 0.08em; white-space: nowrap;
+}
+/* the way to the full page: the type of the page, as a chip (5D) */
+.gl-kind {
+  --gl-kc: var(--ia-ink-2);
+  display: inline-flex; align-items: center; gap: 0.32rem; height: 22px; margin-top: 0.4rem; padding: 0 0.55rem 0 0.45rem; border-radius: 999px; vertical-align: top;
+  background: color-mix(in srgb, var(--gl-kc) 11%, var(--gl-surface)); color: var(--gl-kc); font: 600 0.71875rem/1 var(--ifm-font-family-base); white-space: nowrap;
+  transition: background-color 0.12s, box-shadow 0.12s, scale 0.1s var(--gl-ease);
+}
+.gl-kind, .gl-kind:hover { color: var(--gl-kc); text-decoration: none; }
+.gl-kind[data-kind="concept"] { --gl-kc: var(--ifm-color-primary); }
+.gl-kind[data-kind="guide"] { --gl-kc: #3a6271; }
+.gl-kind[data-kind="ref"] { --gl-kc: #a9611f; }
+.gl-kind .ia-type-icon { width: 12px; height: 12px; }
+.gl-kind .gl-ic { width: 11px; height: 11px; margin-left: 0.05rem; stroke-width: 2.4; transition: translate 0.14s var(--gl-ease); }
+.gl-kind:hover { box-shadow: inset 0 0 0 1px var(--gl-kc); }
+.gl-kind:hover .gl-ic { translate: 2px 0; }
+.gl-kind:active { scale: 0.96; }
+
+/* ---------- under the pointer: the tint and the ruled lines of a table row (13B) ---------- */
+@media (hover: hover) {
+  .gl-e:not([data-landed]):hover { background-color: var(--gl-wash); border-top-color: var(--gl-rule); box-shadow: 0 1px 0 var(--gl-rule); }
+}
+
+/* ---------- landing on a term from a link (12C) ---------- */
+.gl-e[data-landed] { background-color: var(--gl-wash); border-top-color: transparent; box-shadow: inset 0 1px 0 var(--gl-rule), inset 0 -1px 0 var(--gl-rule); }
+.gl-e[data-landed] + .gl-e { border-top-color: transparent; }
+.gl-e[data-landed] :is(h2, h3) { color: var(--ifm-color-primary-dark); }
+.gl-back {
+  display: inline-flex; align-items: center; gap: 0.35rem; height: 28px; margin-top: 0.7rem; padding: 0 0.7rem 0 0.5rem; border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--gl-frame); background: var(--gl-surface); font: 500 0.8125rem/1 var(--ifm-font-family-base);
+  transition: background-color 0.12s, color 0.12s, box-shadow 0.12s, scale 0.1s var(--gl-ease);
+}
+.gl-back, .gl-back:hover { color: var(--ia-primary); text-decoration: none; }
+.gl-back:hover { box-shadow: inset 0 0 0 1px var(--ia-primary); background: var(--ia-primary); color: #fff; }
+.gl-back:active { scale: 0.96; }
+.gl-back .gl-ic { transition: translate 0.14s var(--gl-ease); }
+.gl-back:hover .gl-ic { translate: -2px 0; }
+
+/* ---------- the table of contents: the topics, or the letters (10B) ---------- */
+/* On a phone the list that opens under the title holds the topics only too. */
+html[class*="docs-doc-id-get-started/glossary"] .theme-doc-toc-mobile .table-of-contents ul { display: none; }
+.gl-toc-az { display: none; }
+html[data-gl-order="az"] .ia-rail__toc .table-of-contents:not(.gl-toc-az) { display: none; }
+html[data-gl-order="az"] .ia-rail__toc .gl-toc-az { display: flex; flex-wrap: wrap; gap: 2px 0; margin: 0; padding: 0 0 0 0.5rem; list-style: none; }
+.gl-toc-az > li { margin: 0; }
+.gl-toc-az button {
+  display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--ia-ink-2);
+  font: 500 0.8125rem/1 var(--ifm-font-family-monospace); cursor: pointer; transition: background-color 0.12s, color 0.12s;
+}
+.gl-toc-az button:hover { background: var(--ia-primary-soft); color: var(--ia-primary); }
+
+/* ---------- a phone: one column ---------- */
+@media (max-width: 640px) {
+  .gl-e { grid-template-columns: minmax(0, 1fr); row-gap: 0.35rem; }
+  /* the box and the switch share one line, so the box that follows the reader stays one line tall;
+     the count is still read out, and is not drawn */
+  .gl-bar { gap: 8px; }
+  .gl .gl-filter { flex: 1 1 0; min-width: 0; }
+  .gl .gl-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .gl-switch button { padding: 0 0.55rem; }
+  .gl-key { display: none; }
+  .gl-chips { flex-wrap: nowrap; margin-right: -1rem; overflow-x: auto; scrollbar-width: none; }
+  .gl-chips::-webkit-scrollbar { display: none; }
+}
+
+/* ==========================================================================
+   Part 2: the card of a marked term, on every page (14C; the mark stays, 15A)
+   The white card of the link previews (.ia-feel-card, ia-feel.css part 12)
+   under the pointer; a click keeps it open, with two ways out. The script is
+   src/clientModules/glossary.js; the card is one element at the end of <body>.
+   ========================================================================== */
+.ia-term { cursor: pointer; }
+span.ia-term { cursor: help; }
+@keyframes ia-term-in { from { opacity: 0; translate: 0 4px; } }
+.ia-term-card { z-index: calc(var(--ifm-z-index-fixed) + 2); animation: ia-term-in var(--ia-feel-fast, 0.12s) var(--ia-feel-ease, ease-out) backwards; }
+.ia-term-card .ia-feel-card__d { display: block; -webkit-line-clamp: unset; line-clamp: unset; }
+.ia-term-card__f { display: none; }
+.ia-term-card[data-pin] { pointer-events: auto; border-color: color-mix(in srgb, var(--ifm-color-primary) 40%, var(--ifm-background-surface-color)); }
+.ia-term-card[data-pin] .ia-term-card__f { display: flex; flex-direction: column; gap: 2px; margin: 6px -6px -4px; padding-top: 6px; border-top: 1px solid var(--ia-line); }
+.ia-term-card__a { display: flex; align-items: center; gap: 7px; padding: 5px 6px; border-radius: 7px; font: 500 12.5px/1.3 var(--ifm-font-family-base); transition: background-color 0.12s; }
+.ia-term-card__a, .ia-term-card__a:hover { color: var(--ifm-color-primary); text-decoration: none; }
+.ia-term-card__a:hover { background: color-mix(in srgb, var(--ifm-color-primary) 8%, var(--ifm-background-surface-color)); }
+.ia-term-card__a svg { width: 13px; height: 13px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ia-term-card__a svg:last-child { margin-left: auto; opacity: 0.7; }
+.ia-term-card__a[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gl *, .gl-toc-az button, .ia-term-card, .ia-term-card * { transition: none !important; animation: none !important; }
+}

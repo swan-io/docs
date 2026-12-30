@@ -208,6 +208,7 @@ module.exports = {
   clientModules: [
     require.resolve("./src/clientModules/docsFeel.js"),
     require.resolve("./src/clientModules/tables.js"),
+    require.resolve("./src/clientModules/glossary.js"),
   ],
   presets: [
     [
@@ -223,7 +224,9 @@ module.exports = {
           editUrl: "https://github.com/swan-io/docs/edit/main/",
           // Every table sits in a box that scrolls (src/css/ia-tables.css).
           // A long inline code value breaks at a word start (src/css/ia-inline-code.css).
-          rehypePlugins: [require("./src/rehype/tableBox"), require("./src/rehype/codeBreaks")],
+          // The glossary page gets its ledger markup (src/css/ia-glossary.css); it runs
+          // first, and no other page is touched.
+          rehypePlugins: [require("./src/rehype/glossary"), require("./src/rehype/tableBox"), require("./src/rehype/codeBreaks")],
         },
         theme: {
           customCss: [
@@ -233,6 +236,7 @@ module.exports = {
             require.resolve("./src/css/ia-feel.css"),
             require.resolve("./src/css/ia-inline-code.css"),
             require.resolve("./src/css/ia-tables.css"),
+            require.resolve("./src/css/ia-glossary.css"),
             require.resolve("./src/css/ia-dark.css"),
           ],
         },

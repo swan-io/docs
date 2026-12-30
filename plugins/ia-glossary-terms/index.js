@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { kindOf, titleOf } = require("../../src/rehype/glossary");
 
 // Single source of truth for <Term> tooltips: the Glossary page and the
 // definition partials it already imports. We parse glossary.mdx at build time,
@@ -107,6 +108,13 @@ function buildTerms() {
       tip,
       href: `${GLOSSARY_ROUTE}#${head.anchor}`,
     };
+    // The term's own page, when its heading links to one: the second way out
+    // of the card that stays on a click (src/components/Term).
+    const own = head.raw.match(/\[[^\]]+\]\(([^)\s]+)\)/);
+    if (own) {
+      const kind = kindOf(own[1]);
+      terms[head.anchor].to = { href: own[1], kind: kind.label, icon: kind.icon, title: titleOf(own[1]) };
+    }
   }
 
   // Duplicate canonical entries under their aliases.

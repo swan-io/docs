@@ -401,33 +401,131 @@ pre {
   }
 }
 
+/* "Open in API Explorer": a tab in the colour of the code block it sits on
+   (DOC-1834, user's pick of 30 December 2026: the dark tab with the brackets
+   icon). The link is the one the pages already hold, straight before the
+   fence. The shape (round top corners, and two inner corners where the tab
+   meets the block) is painted with background layers, so the pseudo-elements
+   stay free for the icon and the arrow. The layers overlap by a pixel, and
+   the tab overlaps its block by a pixel, or a seam shows at some zoom
+   levels. --xb-bg is the Palenight background (prism.theme in
+   docusaurus.config.js): change both together. A violet line draws along
+   the top edge under the pointer (--xb-line is its width). The press
+   feedback and the transition with it are in ia-feel.css, part 10. */
 .explorer-badge {
-  display: inline-flex;
+  --xb-bg: #292d3e;
+  --xb-f: 8px; /* inner corners */
+  --xb-t: 9px; /* top corners */
+  --xb-line: 0px;
+  display: flex;
   align-items: center;
-  background: var(--ifm-color-primary-lightest);
-  border: 1px solid var(--ifm-color-primary-lighter);
-  border-bottom: none;
-  border-radius: 6px 6px 0 0;
-  padding: 8px 32px 8px 16px;
-  font-size: 14px;
-  color: var(--ifm-color-primary);
-  text-decoration: none;
+  gap: 8px;
+  width: fit-content;
+  margin: 0 0 -1px calc(1rem - var(--xb-f));
+  padding: 8px calc(13px + var(--xb-f));
+  border: 0;
+  border-radius: 0;
+  background-image:
+    linear-gradient(var(--ifm-color-primary-light), var(--ifm-color-primary-light)),
+    linear-gradient(var(--xb-bg), var(--xb-bg)),
+    linear-gradient(var(--xb-bg), var(--xb-bg)),
+    radial-gradient(circle at 100% 100%, var(--xb-bg) calc(var(--xb-t) - 0.5px), transparent var(--xb-t)),
+    radial-gradient(circle at 0 100%, var(--xb-bg) calc(var(--xb-t) - 0.5px), transparent var(--xb-t)),
+    radial-gradient(circle at 0 0, transparent calc(var(--xb-f) - 0.5px), var(--xb-bg) var(--xb-f)),
+    radial-gradient(circle at 100% 0, transparent calc(var(--xb-f) - 0.5px), var(--xb-bg) var(--xb-f));
+  background-position:
+    center top,
+    center,
+    center bottom,
+    left var(--xb-f) top 0,
+    right var(--xb-f) top 0,
+    left bottom,
+    right bottom;
+  background-size:
+    var(--xb-line) 2px,
+    calc(100% - 2 * (var(--xb-f) + var(--xb-t)) + 2px) 100%,
+    calc(100% - 2 * var(--xb-f)) calc(100% - var(--xb-t) + 1px),
+    var(--xb-t) var(--xb-t),
+    var(--xb-t) var(--xb-t),
+    var(--xb-f) var(--xb-f),
+    var(--xb-f) var(--xb-f);
+  background-repeat: no-repeat;
+  color: #cfc4f7;
+  font-size: 13.5px;
   font-weight: 600;
-  margin-left: 1rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.explorer-badge:hover {
-  background: var(--ifm-navbar-link-hover-color);
-  color: white;
+  line-height: 17px;
+  letter-spacing: -0.003em;
+  white-space: nowrap;
   text-decoration: none;
-  border-color: var(--ifm-color-primary);
+  cursor: pointer;
+  transition: color 0.14s, background-size 0.28s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
+.explorer-badge:hover,
+.explorer-badge:focus-visible {
+  --xb-line: calc(100% - 2 * (var(--xb-f) + var(--xb-t)));
+  color: #fff;
+  text-decoration: none;
+}
+
+.explorer-badge:focus-visible {
+  outline: 2px solid var(--ifm-color-primary-light);
+  outline-offset: 2px;
+}
+
+/* The brackets, as on the API Explorer row of the Developer resources menu. */
 .explorer-badge::before {
-  content: "🔍";
-  margin-right: 8px;
+  content: "";
+  flex: none;
+  width: 15px;
+  height: 15px;
+  background: #a48cf0;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8.5 6.5-5.5 5.5 5.5 5.5M15.5 6.5 21 12l-5.5 5.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8.5 6.5-5.5 5.5 5.5 5.5M15.5 6.5 21 12l-5.5 5.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* The arrow says the link leaves the page. */
+.explorer-badge::after {
+  content: "";
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-left: -2px;
+  background: currentColor;
+  opacity: 0.7;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 16.5 16.5 7.5M9 7.5h7.5V15'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 16.5 16.5 7.5M9 7.5h7.5V15'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: translate 0.2s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.14s;
+}
+
+.explorer-badge:hover::after,
+.explorer-badge:focus-visible::after {
+  translate: 2px -2px;
+  opacity: 1;
+}
+
+/* The tab starts 8 px in, so the block's corner under it is square. */
+.explorer-badge + .theme-code-block,
+.explorer-badge + .theme-code-block pre {
+  border-top-left-radius: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explorer-badge,
+  .explorer-badge::after {
+    transition: none;
+  }
+}
+
+/* On paper the dark shape is not printed: the label takes the page's violet. */
+@media print {
+  .explorer-badge {
+    color: var(--ifm-color-primary);
+  }
+
+  .explorer-badge::before {
+    background: currentColor;
+  }
 }
 
 .tabs-container {

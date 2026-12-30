@@ -175,7 +175,7 @@ module.exports = {
   // Fonts. The stylesheet is linked from <head>, so it downloads at the same
   // time as the site's styles, and the two font hosts are contacted early.
   stylesheets: [
-    "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Roboto+Mono:wght@400;500&display=swap",
+    "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Geist+Mono:wght@400;500&display=swap",
   ],
   headTags: [
     { tagName: "link", attributes: { rel: "preconnect", href: "https://fonts.googleapis.com" } },

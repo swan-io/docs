@@ -965,3 +965,10 @@ The user picked three things on pick pages the same day, and asked for one remov
 - **Proof:** `yarn build` exit 0 (into the scratchpad, `build/` untouched), `yarn test` passed (44 tests). The built bar driven in headless Chrome at 1,440 px with the surface and the content's clip box sampled on every frame: on the Cards panel and on the Developer resources panel the two match within a pixel from the first frame to the last, on open (about 240 ms) and on close (180 ms); a panel pointed at again during its close opens clean; a move to another product glides with no leftover class; after a close nothing is left open. Not checked: Safari and Firefox, a touch screen, and the feel at real speed (the user's to judge).
 - **Files:** `src/components/topnav/index.js`, `src/components/SectionDropdown.js`, `src/css/ia-topnav.css`, `MIGRATION-MANIFEST.md` (Top nav: Behaviour kept and Traps), this file.
 - **Sources:** `.claude/handoffs/assets/2026-12-29-flyout-fill/` (`out5/` the round 5 pick page, `shots/L.json` and `shots/L2.json` the drives of the built bar).
+
+### Explorer badge: a thin line under the pressed badge (30 December 2026, DOC-1834, at the user's request)
+
+- **Problem:** pressing "Open in API Explorer" shrinks the badge to 96% (press feedback, `src/css/ia-feel.css`, part 10) around its middle, so its lower edge lifted 0.8 px off the code block and a line of the page showed.
+- **Fix:** the badge shrinks towards its lower edge (`transform-origin: 50% 100%` on `.explorer-badge`, same part of the file). The other pressed elements keep their middle.
+- **Proof:** on the built page `/payments/guides/payment-operations/get-transaction-id`, the pressed badge's lower edge is at 469.84 px, the same as at rest (469.04 px before the fix); screenshots at three times the pixel density show the line gone. `yarn build` exit 0.
+- **Files:** `src/css/ia-feel.css`, this file.

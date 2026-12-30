@@ -24,7 +24,7 @@ import PrerequisiteAddMembers from './partials/_add-member-prereq.mdx';
 1. Call the `addAccountMemberships` mutation.
 1. Add the ID of the account where you're inviting members (line 4).
 1. Add your `consentRedirectUrl` (line 5).
-    - Required: if any member receives any permissions (the API returns a validation rejection if omitted).
+    - Required: if any member receives a permission other than `canViewAccount` (the API returns a validation rejection if omitted).
     - Optional: if all members have view-only access or no permissions.
 1. Add one invited account member block for each invitee (lines 7-21).
 1. In each `restrictedTo` object (lines 9-14), add information about the invited account member.
@@ -153,7 +153,7 @@ A single consent process covers adding all of the invited account members. The c
     - All consent URLs are the same when adding members in bulk.
     - The payload only returns the `consentUrl` if you added it in step 1.9.
 1. Send the `consentUrl` to the account holder, the account's legal representative, or the account member with the `canManageAccountMembership` permission.
-1. As soon as they consent, they're redirected to your `consentRedirectUrl` defined in the initial API call, which fetches an OAuth 2.0 authorization code and a user access token.
+1. As soon as they consent, they're redirected to your `consentRedirectUrl` defined in the initial API call.
 1. **Store** each invited account member's new `accountMembershipId`. You'll need it to bind the membership.
 
 ```json {7,11,13,17,27} showLineNumbers

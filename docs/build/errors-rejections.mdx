@@ -25,12 +25,12 @@ import RejectionsDefinition from '../_shared/definitions/_rejections.mdx';
 
 ## How it works {#how-it-works}
 
-Swan added the `Rejection` type into the API due to how GraphQL chose to handle errors.
+Swan added the `Rejection` type to the API because of how GraphQL handles errors.
 
 ### GraphQL errors {#errors-graphql}
 
-In GraphQL, all the errors, or rather non-nominal responses, go through the `errors` field, which contains a list of non-typed objects.
-Because errors aren't [strongly typed](/build/graphql#types) like the rest of the GraphQL schema, there's no guaranteed format or structure to error responses.
+In GraphQL, all errors (or rather, all non-nominal responses) go through the `errors` field, a list of untyped objects.
+Because errors aren't [strongly typed](/build/graphql#types) like the rest of the GraphQL schema, error responses have no guaranteed format or structure.
 
 This is by design and part of [GraphQL's specifications](https://github.com/graphql/graphql-spec/blob/main/spec/Section%207%20--%20Response.md).
 
@@ -42,14 +42,15 @@ So Swan added the `Rejection` type to give you as much information as possible a
 
 ### Swan API errors {#errors-swan}
 
-Adding `Rejections` doesn't mean the `errors` field disappeared from Swan's API.
+Swan's API still has the `errors` field, alongside `Rejections`.
 
 `Rejections` are implemented for all mutations with anticipated errors caused by business rules.
 For unexpected errors, and all query errors, the API returns a classic GraphQL `errors` field.
 
 ### Rejection object {#rejections}
 
-A `Rejection` is a GraphQL type returned by mutations (and only mutations) from the Swan API when a request is rejected due to a business rule.
+A `Rejection` is a GraphQL type in the Swan API.
+Mutations, and only mutations, return it when a request is rejected because of a business rule.
 
 ### Object structure {#rejections-structure}
 
@@ -61,7 +62,7 @@ interface Rejection {
 }
 ```
 
-Each business rule that can provoke a `Rejection` will have a type extending the `Rejection` interface.
+Each business rule that can cause a `Rejection` has a type that extends the `Rejection` interface.
 For example, if you try to access a consent that doesn't exist, you receive this `Rejection`, which also includes the `consentId`:
 
 ```graphql title="Consent not found rejection" {2,3} showLineNumbers
@@ -96,7 +97,7 @@ But if the consent couldn't be found, the API returns the `ConsentNotFoundReject
 ### Extract possible rejections {#rejections-extract}
 
 The Swan Banking Frontend open source project has a script to extract every object that implements a `Rejection`.
-The script then compiles the list of objects in a `locales` file with all rejection keys (`rejection.{name}`).
+The script then compiles the list of objects into a `locales` file with all rejection keys (`rejection.{name}`).
 
 You can download the [`extractRejections` TypeScript file](https://github.com/swan-io/lake/blob/main/scripts/graphql/extractRejections.ts) from GitHub.
 
@@ -205,7 +206,8 @@ mutation BasicRejection {
 Add a detailed rejection to the same `cancelConsent` mutation (line 9).
 
 Again, the success payload looks good (line 5).
-Now, the API gives more information about why the mutation was rejected, including the consent ID you were looking for, the `__typename`, and that the consent ID wasn't found (lines 4-6).
+Now, the API gives more information about why the mutation was rejected.
+The rejection payload includes the `__typename`, the consent ID you were looking for, and a message that the consent ID wasn't found (lines 4-6).
 
 <a href="https://explorer.swan.io?query=bXV0YXRpb24gTXlNdXRhdGlvbiB7CiAgY2FuY2VsQ29uc2VudChpbnB1dDoge2NvbnNlbnRJZDogIiRZT1VSX0NPTlNFTlRfSUQifSkgewogICAgLi4uIG9uIENhbmNlbENvbnNlbnRTdWNjZXNzUGF5bG9hZCB7CiAgICAgIGNvbnNlbnQgewogICAgICAgIGlkCiAgICAgIH0KICAgIH0KICAgIC4uLiBvbiBSZWplY3Rpb24gewogICAgICAuLi4gb24gQ29uc2VudE5vdEZvdW5kUmVqZWN0aW9uewogICAgICAgIF9fdHlwZW5hbWUKICAgICAgICBjb25zZW50SWQKICAgICAgfQogICAgICBtZXNzYWdlCiAgICB9CiAgfQp9Cg%3D%3D&tab=api" className="explorer-badge">Open in API Explorer</a>
 

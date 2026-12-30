@@ -56,8 +56,8 @@ Your `idempotencyKey` must be:
 
 Idempotency keys expire after 24 hours, so operation results aren't stored indefinitely. After expiration:
 
-- The same key can be reused for a new operation.
-- Previous results are no longer accessible when using that key.
+- You can reuse the same key for a new operation.
+- You can no longer access previous results with that key.
 
 <span id="error-handling" className="ia-old-id" />
 
@@ -142,7 +142,7 @@ mutation ExampleWithIdempotency {
 
 #### First request {#first-request}
 
-Returns the operation result and stores it with your idempotency key.
+Swan returns the operation result and stores it with your idempotency key.
 
 ```json title="First response" showLineNumbers
 {
@@ -166,7 +166,7 @@ Returns the operation result and stores it with your idempotency key.
 
 #### Subsequent requests {#subsequent-requests}
 
-Returns the current state of the original operation.
+Swan returns the current state of the original operation.
 If the payment status has changed (for example, the user gave consent), the response reflects this.
 
 ```json title="Later response" showLineNumbers
@@ -198,7 +198,7 @@ If the payment status has changed (for example, the user gave consent), the resp
 </Do>
 <Avoid>
 
-- Expecting a new result when you retry, with the same key, an operation that failed during execution. Swan returns the same error, even if conditions have changed.
+- Expecting a new result when you use the same key to retry an operation that failed during execution. Swan returns the same error, even if conditions have changed.
 - Sending the same key with different parameters.
 
 </Avoid>

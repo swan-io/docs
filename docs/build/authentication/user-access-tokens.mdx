@@ -60,7 +60,7 @@ You add a redirect URI in [step 1](#get-credentials-add-uri) of the guide to get
 Get your authorization code, request and get your token, verify the user, then use a refresh token.
 
 :::tip Prerequisites
-You have a Swan project and you have access to your Dashboard.
+You have a Swan project and access to your Dashboard.
 :::
 
 <UseImmediately />
@@ -74,7 +74,8 @@ Sandbox and Live each have their own OAuth 2.0 credentials, and [access tokens d
 1. Locate your client secret, or generate a new secret if needed.
 1. Enter your redirect URI, then click **+ Add a new link**.
 
-Keep this page open; you'll need these values for later steps.
+Keep this page open.
+You'll need these values for later steps.
 
 ![Image of Dashboard API page focused on credentials](../../images/build/authentication/token-user-credentials.png)
 
@@ -90,9 +91,9 @@ Authorization codes are single-use.
 Construct a URL with the required query parameters, adding any optional parameters you'd like.
 Query parameters are case sensitive.
 
-1. Review the example URL in the code block. The example has line breaks for readability, which you should remove before sharing your URL.
+1. Review the example URL in the code block. The example has line breaks for readability. You should remove them before sharing your URL.
 1. Add your **client ID** and **redirect URI** to your URL.
-1. Add any optional parameters to the end of your URL following the model `&parameter=value`.
+1. Add any optional parameters to the end of your URL, following the model `&parameter=value`.
 1. Send the URL to your user.
 
 ```bash title="Authorization URL example" showLineNumbers
@@ -125,8 +126,8 @@ https://oauth.swan.io/oauth2/auth?response_type=code&client_id=$YOUR_CLIENT_ID&r
 | --- | --- |
 | `response_type=code`<br/>(line 6) |  Initiates the authorization code flow. |
 | `client_id`<br/>(line 7) |  Public identifier for the Swan app, obtained from your Dashboard in step 1. |
-| `redirect_uri`<br/>(line 8) |  Specifies where the authorization server should send the user after approval, added to your Dashboard in step 1. |
-| `scope=openid%20offline`<br/>(line 9) |  Defines the requested scopes for the user authorization.<br/><br/><ul><li>`openid`: User will connect to Swan through the Partner</li><li>`offline`: Access is continuous</li></ul> |
+| `redirect_uri`<br/>(line 8) |  Specifies where the authorization server should send the user after approval. This is the URI you added to your Dashboard in step 1. |
+| `scope=openid%20offline`<br/>(line 9) |  Defines the requested scopes for the user authorization.<br/><br/><ul><li>`openid`: The user connects to Swan through the Partner.</li><li>`offline`: Access is continuous.</li></ul> |
 | `state`<br/>(line 10) |  A value to be retransmitted in the query string when redirecting back to you. |
 
 ##### Optional parameters {#url-parameters-optional}
@@ -134,8 +135,8 @@ https://oauth.swan.io/oauth2/auth?response_type=code&client_id=$YOUR_CLIENT_ID&r
 | Parameter | Description |
 | --- | --- |
 | `onboardingId`<br/>(line 11) |  Avoids asking the customer to enter their own residence address if they give that information during onboarding. |
-| `email` | If you include the `email` parameter, it triggers an [email verification](/accounts/concepts/memberships/inviting#invite) flow automatically. If you include the parameter and the email address, it triggers the email verification flow with the email address pre-filled.<br /><br />Email addresses must be encoded, for example `email=jules%40email.com`. |
-| `identificationLevel`<br/>(line 13) |  Indicate your preferred [identification level](/users/concepts/identifications/levels-processes): `PVID`, `QES`, `Expert` or `Auto`.<br /><br />Swan recommends setting `Auto` as your preferred identification level when guiding users through an identification flow, reengaging them to complete it, or inviting account members.<br /><br /> `Auto` allows Swan to direct your users to the best identification flow for their situation.  If your project is configured to [bypass identification](/accounts/concepts/memberships/permissions#remove-identification), eligible users will automatically skip it.<br /><br /> If you use the `Auto` identification level, make sure you include the `onboardingId` (line 11) or the `accountMembershipId` (line 12) in the authorization URL.|
+| `email` | If you include the `email` parameter, it triggers an [email verification](/accounts/concepts/memberships/inviting#invite) flow automatically. If you also include the email address, it's pre-filled in the flow.<br /><br />Email addresses must be encoded, for example `email=jules%40email.com`. |
+| `identificationLevel`<br/>(line 13) |  Indicates your preferred [identification level](/users/concepts/identifications/levels-processes): `PVID`, `QES`, `Expert`, or `Auto`.<br /><br />Swan recommends setting `Auto` as your preferred identification level when guiding users through an identification flow, reengaging them to complete it, or inviting account members.<br /><br /> `Auto` allows Swan to direct your users to the best identification flow for their situation. If your project is configured to [bypass identification](/accounts/concepts/memberships/permissions#remove-identification), eligible users automatically skip it.<br /><br /> If you use the `Auto` identification level, make sure you include the `onboardingId` (line 11) or the `accountMembershipId` (line 12) in the authorization URL.|
 | `phoneNumber`<br />`firstName`<br />(line 14)<br/>`lastName`<br />(line 15)<br/>`birthDate`<br />`birthCity`<br />`birthCountry`<br />`nationality`<br />`language`<br />`birthPlacePostalCode`<br />`residencyAddress`<br />`residencyAddressCity`<br />`residencyAddressCountry`<br />`residencyAddressPostalCode` |  Avoids asking the customer to enter this information during user registration.<br /><br />Required formats: <ul><li>`phoneNumber`: encoded, including the plus `+` sign in the country code (`phoneNumber=%2B3312345678901`, where `%2B` represents the plus sign)</li><li>`birthDate`: YYYY-MM-DD (year-month-day). The user must be 18 or older, except account members.</li><li>`birthCountry` and `residencyAddressCountry`: ISO 3166-1 alpha-3 country code (France = `FRA`). Swan ignores territory codes, such as `REU` for Réunion, and asks the user to enter the country.</li><li>`nationality`: ISO 3166-1 alpha-3 nationality code (France = `FRA`)</li><li>`birthPlacePostalCode`: only needed when `birthCountry` is France and the account is in France. Don't send it otherwise. If all other birth parameters are pre-filled, the user skips the birth screen.</li><li>`language`: ISO 639-1 (alpha 2) (Spanish = `es`)</li></ul> |
 
 #### 2.2 Receive approval from user {#code-approve}
@@ -174,7 +175,7 @@ code=$YOUR_AUTHORIZATION_CODE
 To get your user access token, send a cURL request with this information:
 
 1. The **user authorization code** you received in step 2 (line 2)
-1. Your **client ID** and **secret** from your Swan Dashboard, explained in step 1 (lines 3-4).
+1. Your **client ID** and **secret** from your Swan Dashboard, retrieved in step 1 (lines 3-4)
 1. The **URI** you added to your Swan Dashboard in step 1 (line 5)
 
 ```curl title="Request user access token" showLineNumbers
@@ -301,7 +302,7 @@ If your refresh request returns an error, your single-use **refresh token** migh
 </Do>
 <Avoid>
 
-- Frequent use of refresh tokens. Swan discourages it due to high resource consumption. It's also often unnecessary: a project access token can be used for most of Swan's API operations. Consider reserving user access tokens for sensitive operations.
+- Frequent use of refresh tokens. Swan discourages it due to high resource consumption. It's also often unnecessary: you can use a project access token for most of Swan's API operations. Consider reserving user access tokens for sensitive operations.
 - Relying on the `phoneNumber` in the authorization URL to know which user is logged in.
 - Using a domain instead of redirect URIs. It's against OAuth 2.0 specifications.
 

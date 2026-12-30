@@ -66,7 +66,7 @@ export const Yes = () => (
 // Legends
 export const FieldRequirementsLegend = () => (
   <div className="legend field-requirements-legend">
-    <h4>Field Requirements Legend</h4>
+    <h4>Legend</h4>
     <div className="legend-item"><Req /> <strong>Required:</strong> Must be completed.</div>
     <div className="legend-item"><Cnd /> <strong>Conditional:</strong> Required only in specific situations.</div>
     <div className="legend-item"><Opt /> <strong>Optional:</strong> Isn't required; may have a default value.</div>
@@ -76,7 +76,7 @@ export const FieldRequirementsLegend = () => (
 
 export const SupportStatusLegend = () => (
   <div className="legend support-status-legend">
-    <h4>Support Status Legend</h4>
+    <h4>Legend</h4>
     <div className="legend-item"><Supported /> <strong>Supported:</strong> Feature is available.</div>
     <div className="legend-item"><Unsupported /> <strong>Unsupported:</strong> Feature is not available.</div>
   </div>

@@ -1,0 +1,180 @@
+/* ==========================================================================
+   Tables (DOC-1834, the user's picks of 30 December 2026)
+
+   Every table sits in a box, added at build time by src/rehype/tableBox.js:
+   <div class="ia-table"><table>…</table></div>. The box is the rounded card
+   and the part that scrolls; the table inside is a real table again.
+
+   The script in src/clientModules/tables.js marks each box:
+     data-fits          the table fits its page: the header row follows the reader
+     data-more="end"    a wide table, with more to the right (also "start", "both"):
+                        the first column stays, the far edge fades
+     data-nopin         a wide table with cells merged down its rows, or with a first
+                        column wider than 40% of its box (a phone): no pinned column
+   With no script a wide table still scrolls: nothing here needs the script to be readable.
+
+   A table with 5 rows or more is striped (no script: the stylesheet counts the rows).
+
+   The badges and the legend are in src/components/FieldRequirements/styles.css.
+   ========================================================================== */
+
+.ia-table {
+  --tb-line: var(--ia-line);
+  --tb-frame: color-mix(in srgb, var(--ifm-color-primary) 28%, #fff);
+  --tb-head: color-mix(in srgb, var(--ifm-color-primary) 8%, #fff);
+  --tb-head-line: color-mix(in srgb, var(--ifm-color-primary) 18%, #fff);
+  --tb-hover: color-mix(in srgb, var(--ifm-color-primary) 7%, var(--ifm-background-surface-color));
+  --tb-surface: var(--ifm-background-surface-color);
+  --tb-stripe: color-mix(in srgb, var(--ifm-color-primary) 3%, #fff);
+  position: relative;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 var(--ifm-spacing-vertical);
+  overflow-x: auto;
+  border: 1px solid var(--tb-frame);
+  border-radius: 10px;
+  background: var(--tb-surface);
+}
+/* A table that fits is no scroller, so its header row can follow the page. */
+.ia-table[data-fits] { overflow: clip; }
+
+/* ---------- the table: as wide as its content, one hairline per row ---------- */
+.ia-table > table {
+  display: table;
+  width: auto;
+  margin: 0;
+  overflow: visible;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9375rem;
+}
+.ia-table table thead { background: none; }
+.ia-table table tr { border: 0; background-color: transparent; }
+.ia-table table :is(th, td) { padding: 0.625rem 0.875rem; border: 0; }
+.ia-table table th { background: none; text-align: start; }
+/* A body row is "tr:not(thead > tr)": a table written in HTML without a <tbody>
+   keeps its rows straight under <table> once React has drawn the page. */
+.ia-table table tr:not(thead > tr) > :is(th, td) { vertical-align: top; }
+.ia-table table tr:not(thead > tr):not(:last-child) > :is(th, td) { border-bottom: 1px solid var(--tb-line); }
+
+/* ---------- stripes: every other row, on a table with 5 rows or more ----------
+   (the user's picks of 30 December 2026, round 2: lavender, faint, row lines kept)
+   A stripe is a variable on the row, not a background of its own: the row under
+   the pointer still wins, and the pinned first column of a wide table (which
+   paints --tb-surface) takes the stripe too. A group row is not counted. A table
+   with cells merged down its rows takes no stripes: a merged cell would carry
+   the colour of its first row over the rows beside it. */
+.ia-table table tr:not(thead > tr) { background-color: var(--tb-row, transparent); }
+.ia-table table:has(tr:not(thead > tr):nth-child(5)):not(:has([rowspan])) tr:not(thead > tr):nth-child(even of :not([style*="background"])) {
+  --tb-row: var(--tb-stripe);
+  --tb-surface: var(--tb-stripe);
+}
+
+/* ---------- the header row: the lavender of the code block title bar ---------- */
+/* A table written without a <thead> keeps its headers in a first row of <th> cells. */
+.ia-table table thead th,
+.ia-table table:not(:has(thead)) tr:first-child:not(:has(td)) > th {
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--tb-head-line);
+  background: var(--tb-head);
+  color: var(--ifm-color-primary-dark);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  vertical-align: bottom;
+}
+.ia-table table thead th code { font-size: 0.75rem; }
+
+/* A group row inside a table (a row with its own background) is a quiet band. */
+.ia-table table tr:not(thead > tr)[style*="background"] { background-color: #f6f5f9 !important; }
+.ia-table table tr:not(thead > tr)[style*="background"] > td {
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+  font-size: 0.8125rem;
+  text-align: start !important;
+}
+
+/* ---------- code in the first column: plain mono, no chip ---------- */
+.ia-table table tr:not(thead > tr) > td:first-child code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ia-ink);
+  font-size: 0.84em;
+  font-weight: 500;
+}
+
+/* ---------- the row under the pointer: a tint and a violet line at its start ---------- */
+@media (hover: hover) {
+  .ia-table table tr:not(thead > tr) { transition: background-color var(--ia-feel-fast, 0.12s); }
+  /* :has(td): a header row written without a <thead> is not a row to point at */
+  .ia-table table tr:not(thead > tr):has(td):hover { background-color: var(--tb-hover); }
+  .ia-table table tr:not(thead > tr):has(td):hover > :first-child { box-shadow: inset 2.5px 0 0 var(--ifm-color-primary); }
+}
+
+/* ---------- a long table: the header row follows the reader ---------- */
+.ia-table[data-fits] table thead th {
+  position: sticky;
+  z-index: 2;
+  top: var(--ifm-navbar-height);
+}
+
+/* ---------- a wide table: the first column stays, the far edge fades ---------- */
+.ia-table:is([data-more="end"], [data-more="both"]) {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+}
+.ia-table[data-more]:not([data-nopin]) table :is(th, td):first-child:not([colspan]) {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  background-color: var(--tb-surface);
+  background-clip: padding-box;
+}
+.ia-table[data-more]:not([data-nopin]) table thead th:first-child:not([colspan]) { background-color: var(--tb-head); }
+.ia-table[data-more]:not([data-nopin]) table tr:not(thead > tr):hover > td:first-child { background-color: var(--tb-hover); }
+/* a soft edge beside the pinned column, once the rest has moved under it */
+.ia-table[data-more]:not([data-nopin]) table :is(th, td):first-child:not([colspan])::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -12px;
+  bottom: -1px;
+  width: 12px;
+  background: linear-gradient(to right, #1c0a5020, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ia-feel-fast, 0.12s);
+}
+.ia-table:is([data-more="start"], [data-more="both"]):not([data-nopin]) table :is(th, td):first-child:not([colspan])::after { opacity: 1; }
+
+/* ---------- a code value copies on click ---------- */
+.ia-table table tr:not(thead > tr) > td code {
+  cursor: copy;
+  transition: background-color var(--ia-feel-fast, 0.12s), box-shadow var(--ia-feel-fast, 0.12s), color var(--ia-feel-fast, 0.12s);
+}
+.ia-table table tr:not(thead > tr) > td code:hover {
+  border-radius: 5px;
+  background-color: color-mix(in srgb, var(--ifm-color-primary) 10%, #fff);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ifm-color-primary) 10%, #fff);
+  color: var(--ifm-color-primary-dark);
+}
+.ia-table table tr:not(thead > tr) > td code:active { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ifm-color-primary) 22%, #fff); }
+/* code inside a link is the link: it opens, it does not copy */
+.ia-table table tr:not(thead > tr) > td a code,
+.ia-table table tr:not(thead > tr) > td a code:is(:hover, :active) { cursor: pointer; box-shadow: none; background-color: transparent; color: inherit; }
+/* "Copied", above the value (the bubble of src/css/ia-feel.css, part 9) */
+.ia-feel-bubble.ia-table-bubble { transform: translate(-50%, -100%); animation-name: ia-table-bubble; }
+@keyframes ia-table-bubble {
+  0% { opacity: 0; transform: translate(-50%, calc(-100% + 4px)); }
+  12%, 80% { opacity: 1; transform: translate(-50%, -100%); }
+  100% { opacity: 0; transform: translate(-50%, -100%); }
+}
+
+/* ---------- on paper: the whole table, no fade, nothing that sticks ---------- */
+@media print {
+  .ia-table, .ia-table[data-fits] { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .ia-table table :is(th, td) { position: static !important; }
+}

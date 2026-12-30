@@ -197,7 +197,11 @@ module.exports = {
     },
   ],
   // Doc pages feel: the behaviour behind src/css/ia-feel.css (markers, glide, previews).
-  clientModules: [require.resolve("./src/clientModules/docsFeel.js")],
+  // Tables: which ones fit, which hold more to one side, and a code value that copies on click.
+  clientModules: [
+    require.resolve("./src/clientModules/docsFeel.js"),
+    require.resolve("./src/clientModules/tables.js"),
+  ],
   presets: [
     [
       "@docusaurus/preset-classic",
@@ -210,6 +214,8 @@ module.exports = {
           sidebarPath: require.resolve("./sidebars.js"),
           // Please change this to your repo.
           editUrl: "https://github.com/swan-io/docs/edit/main/",
+          // Every table sits in a box that scrolls (src/css/ia-tables.css).
+          rehypePlugins: [require("./src/rehype/tableBox")],
         },
         theme: {
           customCss: [
@@ -217,6 +223,7 @@ module.exports = {
             require.resolve("./src/css/ia-shell.css"),
             require.resolve("./src/css/ia-topnav.css"),
             require.resolve("./src/css/ia-feel.css"),
+            require.resolve("./src/css/ia-tables.css"),
           ],
         },
       },
@@ -256,6 +263,7 @@ module.exports = {
         routeBasePath: "changelog",
         path: "./changelog",
         exclude: ["coming-up.mdx"], // Exclude preview folder
+        rehypePlugins: [require("./src/rehype/tableBox")],
         feedOptions: {
           type: "all",
           copyright: `Copyright © ${new Date().getFullYear()} Swan.`,

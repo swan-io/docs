@@ -1,0 +1,132 @@
+---
+title: Web banking settings
+---
+
+# Web banking settings
+
+This guide helps partner support teams choose which features your users can access in Swan's Web Banking interface.
+You manage these settings from **Dashboard** > **Settings** > **Web banking**.
+For an overview of all Dashboard settings, see [Navigate your Dashboard](/topics/operations/guide-navigate-dashboard/#configure-your-settings).
+
+:::info Key takeaways
+
+- Web banking settings only change what your users see in the Web Banking interface. Features you disable are still available with the API.
+- A setting can hide a feature, but it can't give access to one. Users see a feature if the setting is enabled **and** their account membership has the required permission.
+- Merchant settings appear in your Dashboard once Swan enables them for your project.
+
+:::
+
+## How Web banking settings work {#overview}
+
+Web banking settings apply to all users of your project.
+Each setting enables or disables one Web Banking feature.
+
+:::warning Web banking settings and the API
+
+Web banking settings customize the Web Banking interface, not the API.
+If you disable a feature, your users can't use it in Web Banking, but you can still use it with the API.
+
+:::
+
+Web banking settings work together with [account membership permissions](/topics/accounts/memberships/#permissions).
+For a user to see a feature in Web Banking, both of these must be true:
+
+1. The setting is enabled in your Dashboard.
+1. The user's account membership has the required permission.
+
+For example, to update a card in Web Banking, the user needs the `canManageCards` permission, and the **Can update cards** setting must be enabled.
+
+The following sections list each setting as it appears in your Dashboard.
+
+## History {#history}
+
+| Setting | When enabled, users can | Required permission |
+| --- | --- | --- |
+| **Can view account statements** | View and generate [account statements](/topics/accounts/#account-statements) from the **History** tab. | `canViewAccount` |
+
+## Accounts {#accounts}
+
+| Setting | When enabled, users can | Required permission |
+| --- | --- | --- |
+| **Can view account details** | Open the **Account** tab, which shows the account's IBAN, billing, and settings. When disabled, the whole tab is hidden. | `canViewAccount` |
+| **Can manage virtual IBANs** | View, create, and cancel [virtual IBANs](/topics/accounts/ibans/#virtual) from **Account** > **Virtual IBANs**. **Can view account details** must also be enabled. | `canViewAccount` |
+
+To create virtual IBANs, the account type must be `PaymentService` and the payment level must be `Unlimited`.
+
+## Payments {#payments}
+
+| Setting | When enabled, users can | Required permission |
+| --- | --- | --- |
+| **Can initiate credit transfers** | Send [credit transfers](/topics/payments/credit-transfers/) and schedule standing orders to existing beneficiaries. | `canViewAccount` and `canInitiatePayments` |
+| **Can initiate credit transfers to new beneficiaries** | Add new [beneficiaries](/topics/payments/credit-transfers/#beneficiaries), either during a transfer or as trusted beneficiaries. When disabled, users can only send transfers to existing beneficiaries. **Can initiate credit transfers** must also be enabled. | `canManageBeneficiaries`, and `canInitiatePayments` to send the transfer |
+| **Can view payment list** | View the list of credit transfers in the **Transfer** tab. When disabled, users who can send transfers see the new transfer form directly. | `canViewAccount` |
+
+## Cards {#cards}
+
+| Setting | When enabled, users can | Required permission |
+| --- | --- | --- |
+| **Can order virtual cards** | Add new [virtual cards](/topics/cards/virtual/) for themselves or for members they manage. When disabled, users can't add any card in Web Banking. | `canManageCards`, and `canManageAccountMembership` to add cards for other members |
+| **Can order physical cards** | Choose a physical card when adding a card, and order a [physical card](/topics/cards/physical/) for an existing virtual card. | No additional permission |
+| **Can update cards** | Change [card settings](/topics/cards/#settings), such as the spending limit, online payments, international payments, and ATM withdrawals. Users can also resume a suspended physical card and cancel other members' cards. | `canManageCards` to change card settings, and `canManageAccountMembership` to cancel other members' cards |
+
+## Members {#members}
+
+| Setting | When enabled, users can | Required permission |
+| --- | --- | --- |
+| **Can manage members** | Open the **Members** tab to view and manage account members. When disabled, the whole tab is hidden. | `canManageAccountMembership` |
+| **Can add new members** | [Invite new account members](/topics/accounts/memberships/#invite). When disabled, users can still manage existing members, but can't add new ones. **Can manage members** must also be enabled. | `canManageAccountMembership` |
+
+## Merchant settings {#merchants}
+
+:::caution Merchant settings might not be visible
+
+Merchant settings only appear in your Dashboard if Swan has enabled them for your project.
+If you don't see them and want to offer merchant features in Web Banking, contact your account manager or submit a request using the [Partner support request form](https://partner-support.swan.io/hc/en-gb/requests/new).
+
+:::
+
+Merchant settings let your users manage [merchant features](/topics/merchants/) in Web Banking.
+For all merchant settings, the user needs the `canViewAccount` and `canManageAccountMembership` permissions.
+
+### Merchant profile {#merchants-profile}
+
+| Setting | When enabled, users can |
+| --- | --- |
+| **Can create merchant profiles** | Request a [merchant profile](/topics/merchants/#profiles) for their account. |
+
+### Payment methods {#merchants-payment-methods}
+
+Choose which [payment methods](/topics/merchants/#methods) your merchants can request from Web Banking.
+Each setting lets users request the payment method with the same name:
+
+- **Cards** (online card payments)
+- **SEPA Direct Debit B2B**
+- **SEPA Direct Debit Core**
+- **Checks**
+- **Internal Direct Debit B2B**
+- **Internal Direct Debit Standard**
+
+### Merchant payments {#merchants-payments}
+
+| Setting | When enabled, users can |
+| --- | --- |
+| **Can initiate check payments** | Declare [checks](/topics/merchants/in-person/checks/) to deposit them. |
+| **Can create merchant payment links** | Create [payment links](/topics/merchants/online/cards/guide-create-link/) to accept online card payments. |
+
+## Share these articles with your users
+
+Share these Support Center articles when your user asks how to use a feature you've enabled in Web Banking:
+
+- [Download your account statement](https://support.swan.io/hc/en-150/articles/16649688848925-Download-your-account-statement): creating an account statement for a chosen date range.
+- [Create and cancel virtual IBANs](https://support.swan.io/hc/en-150/articles/22864033397661-Create-and-cancel-virtual-IBANs): managing virtual IBANs from the **Account** tab.
+- [Send a SEPA Credit Transfer](https://support.swan.io/hc/en-150/articles/19609554285085-Send-a-SEPA-Credit-Transfer): sending a transfer, step by step.
+- [Virtual cards](https://support.swan.io/hc/en-150/articles/18543272176285-Virtual-cards): what virtual cards are and how to use them.
+- [Order your physical card](https://support.swan.io/hc/en-150/articles/17791219525149-Order-your-physical-card): ordering a physical card.
+- [Adjust your spending limits](https://support.swan.io/hc/en-150/articles/20862496150813-Adjust-your-spending-limits): changing card spending limits.
+- [Add a member to your account](https://support.swan.io/hc/en-150/articles/17648698750877-Add-a-member-to-your-account): inviting a new account member.
+
+:::tip Help center content
+
+You can also use these articles as a starting point to create your own FAQ or help center content, tailored to your product's terminology and your users' specific context.
+
+:::

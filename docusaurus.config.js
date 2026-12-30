@@ -16,14 +16,17 @@ module.exports = {
   projectName: "docs", // Usually your repo name.
 
   themeConfig: {
-    // Dark mode (src/css/ia-dark.css). A first visit follows the reader's
-    // device; once they use the switch (src/components/ThemeSwitch, in the
-    // bottom-right corner), their choice is kept in their browser and applied
-    // before the page is drawn.
+    // Dark mode (src/css/ia-dark.css). A first visit is light, whatever the
+    // reader's device is set to. The switch (src/components/ThemeSwitch, in
+    // the bottom-right corner) offers Light, Dark, and System; the choice is
+    // kept in the reader's browser and applied before the page is drawn.
+    // System is the switch's own choice, not the theme's: with
+    // respectPrefersColorScheme on, the theme would follow the device on a
+    // first visit too. See the "ia-theme-follow" script in headTags.
     colorMode: {
       defaultMode: "light",
       disableSwitch: false,
-      respectPrefersColorScheme: true,
+      respectPrefersColorScheme: false,
     },
     algolia: {
       appId: "PWGO6EETLK",
@@ -200,6 +203,18 @@ module.exports = {
         'requestAnimationFrame(function(){setTimeout(done,1000)});setTimeout(done,4000);' +
         '(function ask(n){f.load("600 1em Inter","What would you like to build?").then(function(a){' +
         'if(a.length||n>80)done();else setTimeout(function(){ask(n+1)},25)},done)})(0)})()',
+    },
+    // Theme: a reader who picked System in the switch (src/components/ThemeSwitch
+    // keeps that pick under "ia-theme-follow") gets their device's theme. The
+    // theme's own script, at the start of <body>, reads "theme" and paints it,
+    // so this one writes the device's theme there first. No pick: nothing is
+    // read or written, and the page is light.
+    {
+      tagName: "script",
+      attributes: {},
+      innerHTML:
+        '(function(){try{var s=window.localStorage;if(s.getItem("ia-theme-follow")==="system")' +
+        's.setItem("theme",window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}})()',
     },
   ],
   // Doc pages feel: the behaviour behind src/css/ia-feel.css (markers, glide, previews).

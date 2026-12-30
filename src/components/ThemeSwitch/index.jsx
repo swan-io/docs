@@ -8,8 +8,15 @@ import './styles.css';
 // own button in the top bar (src/theme/Navbar/ColorModeToggle renders nothing).
 //
 // The button opens a menu of three: Light, Dark, and System (follow the
-// reader's device, which is also what a first visit does). The choice is kept
-// in the reader's browser by the theme; System clears it.
+// reader's device). A first visit is light, whatever the device is set to:
+// the device's theme is used only once the reader picks System.
+//
+// The choice is kept in the reader's browser. The theme keeps Light or Dark
+// under "theme". It has no System of its own that a first visit would not
+// also get, so System is kept here, under "ia-theme-follow": while it is set,
+// this component hands the device's theme to the theme, and a script in
+// <head> (docusaurus.config.js, headTags) does the same before the page is
+// drawn.
 //
 // A change cross-fades in a quarter of a second where the browser has view
 // transitions; elsewhere, and for readers who ask for less motion, it snaps.
@@ -61,7 +68,33 @@ function Tick() {
   );
 }
 
-// value is what the theme stores: null means "follow the device".
+// Kept in the reader's browser while they follow their device.
+const FOLLOW_KEY = 'ia-theme-follow';
+const FOLLOW_VALUE = 'system';
+const DEVICE_DARK = '(prefers-color-scheme: dark)';
+
+function readFollow() {
+  try {
+    return window.localStorage.getItem(FOLLOW_KEY) === FOLLOW_VALUE;
+  } catch (e) {
+    return false;
+  }
+}
+
+function writeFollow(on) {
+  try {
+    if (on) window.localStorage.setItem(FOLLOW_KEY, FOLLOW_VALUE);
+    else window.localStorage.removeItem(FOLLOW_KEY);
+  } catch (e) {
+    // No storage: the choice lasts until the page is left.
+  }
+}
+
+function deviceMode() {
+  return window.matchMedia(DEVICE_DARK).matches ? 'dark' : 'light';
+}
+
+// value is the reader's choice: null means "follow the device".
 const CHOICES = [
   {value: 'light', label: 'Light', Icon: Sun},
   {value: 'dark', label: 'Dark', Icon: Moon},
@@ -72,6 +105,9 @@ export default function ThemeSwitch() {
   const {colorMode, colorModeChoice, setColorMode} = useColorMode();
   const dark = colorMode === 'dark';
   const [open, setOpen] = useState(false);
+  // Read after the page's script has started, like the theme's own choice.
+  const [follow, setFollow] = useState(false);
+  const choice = follow ? null : colorModeChoice;
   const root = useRef(null);
   const button = useRef(null);
   const menu = useRef(null);
@@ -90,6 +126,26 @@ export default function ThemeSwitch() {
     }
     meta.content = PAGE_DARK;
   }, [dark]);
+
+  // The choice as stored, and as changed in another tab.
+  useEffect(() => {
+    setFollow(readFollow());
+    const onStorage = (e) => {
+      if (e.key === FOLLOW_KEY || e.key === null) setFollow(readFollow());
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  // On System, a change of the device's theme changes the page's. It is not
+  // stored: the script in <head> reads the device again on the next page load.
+  useEffect(() => {
+    if (!follow) return undefined;
+    const media = window.matchMedia(DEVICE_DARK);
+    const onChange = () => setColorMode(deviceMode(), {persist: false});
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, [follow, setColorMode]);
 
   const close = useCallback((refocus) => {
     setOpen(false);
@@ -118,17 +174,23 @@ export default function ThemeSwitch() {
   const choose = useCallback(
     (value) => {
       close(true);
-      if (value === colorModeChoice) return;
+      if (value === choice) return;
+      const apply = () => {
+        const system = value === null;
+        writeFollow(system);
+        setFollow(system);
+        setColorMode(system ? deviceMode() : value);
+      };
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (calm || typeof document.startViewTransition !== 'function') {
-        setColorMode(value);
+        apply();
         return;
       }
       document.startViewTransition(() => {
-        flushSync(() => setColorMode(value));
+        flushSync(apply);
       });
     },
-    [close, colorModeChoice, setColorMode],
+    [close, choice, setColorMode],
   );
 
   // Arrow keys, Home, and End move through the menu; Tab leaves and closes it.
@@ -161,7 +223,7 @@ export default function ThemeSwitch() {
       {open && (
         <div className="ia-theme-menu" role="menu" aria-label="Theme" ref={menu} onKeyDown={onMenuKey}>
           {CHOICES.map(({value, label, Icon}) => {
-            const on = value === colorModeChoice;
+            const on = value === choice;
             return (
               <button
                 key={label}

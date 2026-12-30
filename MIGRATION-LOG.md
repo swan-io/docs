@@ -1015,3 +1015,12 @@ The user picked three things on pick pages the same day, and asked for one remov
 - **Not checked:** Safari and Firefox.
 - **Files:** `src/css/custom.css`, `MIGRATION-MANIFEST.md` (§5), this file.
 - **Sources:** `.claude/handoffs/assets/2026-12-30-code-title/` (`out4/` the pick page, `shots/apply4.json` the drive).
+
+### Keyword chip: the left edge was cut on blocks with line numbers (30 December 2026, DOC-1834, the user's report)
+
+- **Report:** on a screenshot of a `mutation` chip: "The content badge looks cut to its left."
+- **Cause:** the chip reaches 6 px left of the code so that the code's columns do not move. With `showLineNumbers`, the theme's line number cell is sticky with an opaque background, and it covered those 6 px. 215 of the 231 GraphQL fences in `docs/` have line numbers, so nearly every chip was cut. The round 3 proof measured positions and colours, and the screenshot read then showed the square left edge: it was missed.
+- **Fix:** in `src/css/custom.css`, in blocks with an `op-*` class, the number cell's right padding is 6 px smaller and the code cell's left padding is 6 px. The chip sits whole in the code's own cell and scrolls under the numbers like the rest of the code.
+- **Proof:** `yarn build` exit 0 (into the scratchpad), `yarn test` passed (44 tests). On `build/errors-rejections` at 1,440 px, density 3: the chip's left edge is at the number cell's right edge (382.66), the keyword's text and line 2's text start at the same x (388.66), and that x is the same distance from the block's edge (40.66 px) as in numbered blocks with no chip. Round on both sides on the screenshot. At 390 px, scrolled 40 px sideways, the chip slides under the numbers with the code; page width 390.
+- **Files:** `src/css/custom.css`, `MIGRATION-MANIFEST.md` (§5), this file.
+- **Sources:** `.claude/handoffs/assets/2026-12-30-code-title/shots/apply5.json`.

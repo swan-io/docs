@@ -65,7 +65,7 @@ A timeout is considered a delivery failure and is [automatically retried](#overv
 
 If a webhook request fails, Swan retries it every 30 seconds, up to 7 times.
 
-If all retries fail, you can retry it manually by selecting **Retry** from your **Dashboard** > **Developers** > **Webhooks**.
+If all retries fail, you can retry the request manually by selecting **Retry** from your **Dashboard** > **Developers** > **Webhooks**.
 You can also trigger the webhook manually at any time.
 
 :::warning Webhook retention period
@@ -95,7 +95,8 @@ For example, if you had 12 subscriptions to a Sandbox event:
 ### Security {#overview-security}
 
 Webhooks notify your application that an event has occurred, but they don't contain sensitive information.
-If an event involves sensitive information, use the Swan API or Dashboard, both of which require authentication, to retrieve the full details.
+If an event involves sensitive information, retrieve the full details with the Swan API or Dashboard.
+Both require authentication.
 
 You can use **webhook secrets** to help verify that a webhook request comes from Swan, not from someone who only knows your endpoint URL. Each request includes a shared secret in the `x-swan-secret` header. This secret acts like a password.
 
@@ -108,7 +109,7 @@ Swan strongly recommends checking the HTTP header on every webhook request.
 If you've set a webhook secret and it's missing or incorrect, reject the request to prevent unauthorized or fake webhook attempts.
 
 :::note Swan's webhook IP addresses
-If you have security restrictions in your infrastructure, you might need to add the following IPs to your allowlist for both Sandbox and Live environments.
+If your infrastructure has security restrictions, you might need to add the following IPs to your allowlist for both Sandbox and Live:
 
 - 52.210.172.90
 - 52.51.125.72
@@ -121,10 +122,10 @@ Handling webhooks is important to make sure your integration's business logic wo
 
 ### Delivery method {#event-handling-delivery}
 
-Swan webhooks use `at-least once` delivery.
-This means that for the same `eventId`, you might receive more than one notification.
+Swan webhooks use `at-least once` delivery: you might receive more than one notification for the same `eventId`.
 
-Swan chose `at-least once` over `at-most once` delivery on purpose: it's better to receive the information more than once than not at all, which can happen with `at-most once` in case of a technical error.
+Swan chose `at-least once` over `at-most once` delivery on purpose: it's better to receive the information more than once than not at all.
+With `at-most once` delivery, a technical error can mean you don't receive it at all.
 
 ### Notification content {#event-handling-info}
 
@@ -161,7 +162,7 @@ For example, you might log the events you've processed and skip any event that's
 ### Event order {#event-handling-order}
 
 Webhook notifications aren't always delivered in the order the events occur.
-If you want to receive webhooks in a specific order, implement logic on your end.
+If you want to process webhooks in a specific order, implement logic on your end.
 
 For example, the regular card payment flow is always Authorization, then Debit, then Released.
 The flow generates the following webhook events:
@@ -170,7 +171,7 @@ The flow generates the following webhook events:
 - Debit: `Transaction.Booked`
 - Released: `Transaction.Released`
 
-You'll receive the `Transaction.Pending` as soon as the authorization is created.
+You receive the `Transaction.Pending` webhook as soon as the authorization is created.
 
 But you can receive `Transaction.Booked` and `Transaction.Released` webhooks in any order.
 
@@ -204,7 +205,7 @@ You can create webhook subscriptions from your Dashboard:
 
 ### Manage webhooks with the API {#event-handling-api}
 
-You can manage your webhooks with the API.
+You can manage your webhooks with these mutations and queries:
 
 - Add a new webhook subscription: [`addWebhookSubscription`](https://api-reference.swan.io/mutations/add-webhook-subscription/).
 - Update a webhook subscription: [`updateWebhookSubscription`](https://api-reference.swan.io/mutations/update-webhook-subscription/).

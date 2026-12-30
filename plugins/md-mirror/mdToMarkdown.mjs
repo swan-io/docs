@@ -25,6 +25,10 @@ import { gfmFromMarkdown, gfmToMarkdown } from "mdast-util-gfm";
 const DATA_MODEL_NODES = JSON.parse(
   fs.readFileSync(new URL("../../src/components/DataModel/nodes.json", import.meta.url), "utf8")
 );
+// The steps of the walk over that diagram.
+const DATA_MODEL_STORY = JSON.parse(
+  fs.readFileSync(new URL("../../src/components/DataModel/story.json", import.meta.url), "utf8")
+);
 import { directive } from "micromark-extension-directive";
 import { directiveFromMarkdown } from "mdast-util-directive";
 import { frontmatter } from "micromark-extension-frontmatter";
@@ -240,7 +244,7 @@ function reconstructTag(node, { close = false, selfClose = false } = {}) {
   if (close) return `</${node.name}>`;
   const attrs = (node.attributes ?? [])
     .map((a) => {
-      if (a.type !== "mdxJsxAttribute") return null;
+      if (a.type !== "mdxJsxAttribute" || a.name === "className") return null; // a class says nothing in Markdown
       if (a.value == null) return a.name;
       if (typeof a.value === "string") return `${a.name}="${a.value}"`;
       return `${a.name}={${a.value.value}}`;
@@ -393,20 +397,92 @@ function renderElement(node, ctx) {
       blocks: [],
     };
   }
-  // <DataModel /> (DOC-1883) -> the objects of the diagram as a list of links,
-  // read from the component's own node list so the two cannot drift.
+  // <DataModel /> (DOC-1883) -> the walk as numbered steps, then the objects as
+  // a list of links, each with its links in words. Both are read from the
+  // component's own data, so they cannot drift.
   if (name === "DataModel") {
-    const items = DATA_MODEL_NODES.map((n) => ({
-      type: "listItem",
-      spread: false,
-      children: [paragraph([link(n.to, [text(n.label)]), text(` (${n.section})`)])],
-    }));
+    const item = (children) => ({ type: "listItem", spread: false, children: [paragraph(children)] });
     return {
       inline: [],
       blocks: [
+        paragraph([text("From sign-up to first payment:")]),
+        { type: "list", ordered: true, start: 1, spread: false, children: DATA_MODEL_STORY.map((s) => item([text(s.text)])) },
         paragraph([text("Objects of the Swan data model, each with the page that explains it:")]),
-        { type: "list", ordered: false, spread: false, children: items },
+        {
+          type: "list",
+          ordered: false,
+          spread: false,
+          children: DATA_MODEL_NODES.map((n) => item([link(n.to, [text(n.label)]), text(` (${n.section}): ${n.say}`)])),
+        },
       ],
+    };
+  }
+  // The blocks of How Swan works (DOC-1883, src/components/HowSwanWorks).
+  // A row -> "**Title**: line", its title a link when it has a page.
+  if (["Party", "Surface", "Environment", "NextLink"].includes(name)) {
+    const to = stringAttr(node, "to");
+    const title = [text(stringAttr(node, "title") ?? "")];
+    const r = transformInline(node.children, ctx);
+    return { inline: [to ? link(to, title) : strong(title), ...(r.nodes.length ? [text(": "), ...r.nodes] : [])], blocks: [] };
+  }
+  // A group of rows -> its title, if any, then the rows as a list.
+  if (["Parties", "SurfaceGroup", "Environments", "NextDoor"].includes(name)) {
+    const rows = descendantsNamed(node, new Set(["Party", "Surface", "Environment", "NextLink"]), new Set([name]));
+    const items = rows.map((child) => ({ type: "listItem", spread: false, children: [paragraph(renderElement(child, ctx).inline)] }));
+    const audience = { ops: "Operations", dev: "Developers" }[stringAttr(node, "audience")];
+    const title = [audience, stringAttr(node, "title")].filter(Boolean).join(": ");
+    return {
+      inline: [],
+      blocks: [
+        ...(title ? [paragraph([strong([text(title)])])] : []),
+        { type: "list", ordered: false, spread: false, children: items },
+        ...(name === "Environments" ? [paragraph([text("Nothing transfers between Sandbox and Live.")])] : []),
+      ],
+    };
+  }
+  if (name === "Surfaces" || name === "NextDoors") {
+    const groups = descendantsNamed(node, new Set([name === "Surfaces" ? "SurfaceGroup" : "NextDoor"]), new Set([name]));
+    return { inline: [], blocks: groups.flatMap((g) => renderElement(g, ctx).blocks) };
+  }
+  if (name === "UserConsent")
+    return {
+      inline: [],
+      blocks: [paragraph([strong([text(stringAttr(node, "title") ?? "")])]), ...transformChildrenAuto(node.children, ctx)],
+    };
+  // The blocks of Become a partner (DOC-1883, src/components/BecomePartner).
+  if (["QuestionCard", "ModelParty", "Contract", "Rate", "CountryOption"].includes(name)) {
+    const attr = (k) => stringAttr(node, k) ?? "";
+    const WHO = { you: "you", user: "your users", swan: "Swan" };
+    const cap = (s) => s[0].toUpperCase() + s.slice(1);
+    const body = transformInline(node.children, ctx).nodes;
+    const row = {
+      QuestionCard: () => [link(attr("to"), [text(attr("title"))]), text(": "), ...body],
+      ModelParty: () => [strong([text(attr("title"))]), text(": "), ...body, text(`. ${attr("say")}`)],
+      Contract: () => {
+        const [a, b] = attr("between").split(" ");
+        return [strong([text(cap(`${WHO[a]} and ${WHO[b]}`))]), text(`: ${attr("title")} (rate ${attr("rate")}). `), ...body];
+      },
+      Rate: () => [strong([text(`Rate ${attr("n")}`)]), text(`: ${WHO[attr("from")]} pay${attr("from") === "swan" ? "s" : ""} ${WHO[attr("to")]}. ${attr("what")}, based on `), ...body, text(".")],
+      CountryOption: () => [strong([text(attr("label"))]), text(`: ${attr("status")}. `), ...body, text(" "), link(attr("to"), [text(attr("page"))])],
+    }[name];
+    return { inline: row(), blocks: [] };
+  }
+  if (["QuestionCards", "PartnerModel", "Rates", "CountryStep"].includes(name)) {
+    const rows = descendantsNamed(node, new Set(["QuestionCard", "ModelParty", "Contract", "Rate", "CountryOption"]), new Set([name]));
+    const title = stringAttr(node, "title");
+    return {
+      inline: [],
+      blocks: [
+        ...(title ? [paragraph([strong([text(title)])])] : []),
+        { type: "list", ordered: false, spread: false, children: rows.map((r) => ({ type: "listItem", spread: false, children: [paragraph(renderElement(r, ctx).inline)] })) },
+      ],
+    };
+  }
+  if (name === "Commitments" || name === "Operations") {
+    const groups = descendantsNamed(node, new Set([name.slice(0, -1)]), new Set([name]));
+    return {
+      inline: [],
+      blocks: groups.flatMap((g) => [paragraph([strong([text(stringAttr(g, "title") ?? "")])]), ...transformChildrenAuto(g.children, ctx)]),
     };
   }
   if (name === "TypeLegend")

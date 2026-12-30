@@ -32,6 +32,34 @@ import {
   LearningPath,
 } from '@site/src/components/Lesson';
 import DataModel from '@site/src/components/DataModel';
+import {
+  Parties,
+  Party,
+  UserConsent,
+  Surfaces,
+  SurfaceGroup,
+  Surface,
+  Environments,
+  Environment,
+  NextDoors,
+  NextDoor,
+  NextLink,
+} from '@site/src/components/HowSwanWorks';
+import {
+  QuestionCards,
+  QuestionCard,
+  PartnerModel,
+  ModelParty,
+  Contract,
+  Rates,
+  Rate,
+  Commitments,
+  Commitment,
+  Operations,
+  Operation,
+  CountryStep,
+  CountryOption,
+} from '@site/src/components/BecomePartner';
 
 export default {
   // Re-use the default mapping
@@ -67,4 +95,30 @@ export default {
   LearningPath,
   // DOC-1883: the linked data model diagram of How Swan works
   DataModel,
+  // DOC-1883: the blocks of How Swan works
+  Parties,
+  Party,
+  UserConsent,
+  Surfaces,
+  SurfaceGroup,
+  Surface,
+  Environments,
+  Environment,
+  NextDoors,
+  NextDoor,
+  NextLink,
+  // DOC-1883: the blocks of Become a partner
+  QuestionCards,
+  QuestionCard,
+  PartnerModel,
+  ModelParty,
+  Contract,
+  Rates,
+  Rate,
+  Commitments,
+  Commitment,
+  Operations,
+  Operation,
+  CountryStep,
+  CountryOption,
 };

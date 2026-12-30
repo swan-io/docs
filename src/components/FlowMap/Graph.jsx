@@ -20,6 +20,8 @@ import useIsBrowser from '@docusaurus/useIsBrowser';
  * Motion: the diagram draws itself in once, then a card under the pointer or
  * the keyboard focus lights its links and dims the rest. Both are off under
  * prefers-reduced-motion (the CSS holds the animations).
+ *
+ * The parts exported here also draw the Swan data model (src/components/DataModel).
  */
 
 const arr = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]);
@@ -28,7 +30,7 @@ const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : use
 // ---------- wires ----------
 // Offsets, never client rects: a rect skews while a card animates or is moved
 // by a transform, and the wire would land beside the card.
-const box = (e) => ({
+export const box = (e) => ({
   l: e.offsetLeft,
   t: e.offsetTop,
   r: e.offsetLeft + e.offsetWidth,
@@ -40,7 +42,7 @@ const box = (e) => ({
 // is lit, for a link that has a direction.
 const line = (d, flow) => (flow ? [{ d, kind: 'base' }, { d, kind: 'hi' }] : [{ d, kind: 'base' }]);
 // A chevron whose tip is at x,y, pointing along dx,dy.
-const head = (x, y, dx, dy) => ({
+export const head = (x, y, dx, dy) => ({
   d: `M${x - dx * 6 - dy * 4.5},${y - dy * 6 - dx * 4.5} L${x},${y} L${x - dx * 6 + dy * 4.5},${y - dy * 6 + dx * 4.5}`,
   kind: 'head',
 });
@@ -64,11 +66,12 @@ const WIRE_CLASS = {
   head: 'flowmap-wire__head',
 };
 
-function Wires({ wires, svgRef, lit }) {
+// `stateOf(key)` adds a class to a wire (the walk of the data model).
+export function Wires({ wires, svgRef, lit, stateOf }) {
   return (
     <svg className="flowmap-wires" aria-hidden="true" ref={svgRef}>
       {wires.map((w, n) => (
-        <g key={n} className={`flowmap-wire${lit && lit.has(w.i) ? ' is-on' : ''}`} style={{ '--i': n }}>
+        <g key={n} className={`flowmap-wire${lit && lit.has(w.i) ? ' is-on' : ''}${stateOf ? stateOf(w.i) : ''}`} style={{ '--i': n }}>
           {w.paths.map((p, k) =>
             p.dot ? (
               <circle key={k} className="flowmap-wire__dot" cx={p.dot[0]} cy={p.dot[1]} r="2.6" />
@@ -84,7 +87,7 @@ function Wires({ wires, svgRef, lit }) {
 
 // Measures the cards and keeps the wires in step with the size of the diagram.
 // `compute(el, grid)` returns the wires; `el(id)` is the card of a node.
-function useWires(gridRef, compute) {
+export function useWires(gridRef, compute) {
   const svgRef = useRef(null);
   const last = useRef('[]');
   const [wires, setWires] = useState([]);
@@ -126,7 +129,7 @@ function useWires(gridRef, compute) {
 // server wrote, a diagram already on screen keeps its cards still and draws
 // only its wires: the cards were painted before this code ran, and hiding them
 // to animate them back would blink.
-function useDrawIn(figRef) {
+export function useDrawIn(figRef) {
   const isBrowser = useIsBrowser();
   const serverPainted = useRef(!isBrowser);
   const [phase, setPhase] = useState('');
@@ -165,7 +168,7 @@ function useDrawIn(figRef) {
 
 // A card under the pointer or the focus lights its links. `linksOf(id)` returns
 // { links: Set of wire keys, ids: Set of node ids } for the card `id`.
-function useTrace(linksOf) {
+export function useTrace(linksOf) {
   const [trace, setTrace] = useState(null);
   const enter = (e) => {
     const card = e.target && e.target.closest ? e.target.closest('.flowmap-card') : null;
@@ -177,7 +180,7 @@ function useTrace(linksOf) {
   return [trace, { onPointerOver: enter, onFocus: enter, onPointerLeave: leave, onBlur: leave }];
 }
 
-function endsOf(links, id) {
+export function endsOf(links, id) {
   const on = new Set();
   const ids = new Set();
   links.forEach((l, i) => {

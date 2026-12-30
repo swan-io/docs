@@ -261,6 +261,7 @@ module.exports = {
             require.resolve("./src/css/ia-inline-code.css"),
             require.resolve("./src/css/ia-tables.css"),
             require.resolve("./src/css/ia-glossary.css"),
+            require.resolve("./src/css/ia-how.css"),
             require.resolve("./src/css/ia-dark.css"),
           ],
         },

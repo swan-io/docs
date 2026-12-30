@@ -131,9 +131,108 @@ describe("badge mappings", () => {
 
   it("renders the data model diagram as a list of links, and drops an old-id marker", () => {
     const out = render(['<span id="old-heading-id" className="ia-old-id" />', "", "## Heading", "", "<DataModel />"].join("\n"));
-    expect(out).toContain("[Account Holder](/accounts/concepts/account-holders) (Accounts)");
+    expect(out).toContain("[Account holder](/accounts/concepts/account-holders) (Accounts): An onboarding creates");
     expect(out).toContain("[Card](/cards) (Cards)");
+    expect(out).toMatch(/1\. Your user signs up with Swan/);
     expect(out).not.toMatch(/<DataModel|ia-old-id|<span/);
+  });
+
+  it("renders the blocks of How Swan works as titled lists", () => {
+    const out = render(
+      [
+        '<Parties>',
+        '<Party kind="you" title="You">Your product.</Party>',
+        '</Parties>',
+        "",
+        '<UserConsent title="The last word">',
+        "",
+        "Needs [consent](/users/concepts/consent).",
+        "",
+        "</UserConsent>",
+        "",
+        "<Surfaces>",
+        '<SurfaceGroup title="You work in">',
+        '<Surface kind="api" title="API" to="/build">A full integration.</Surface>',
+        '<Surface kind="dashboard" title="Dashboard" to="/x">Your workspace.</Surface>',
+        "</SurfaceGroup>",
+        "</Surfaces>",
+        "",
+        "<Environments>",
+        '<Environment kind="sandbox" title="Sandbox">Fake money.</Environment>',
+        '<Environment kind="live" title="Live">Real money.</Environment>',
+        "</Environments>",
+        "",
+        "<NextDoors>",
+        '<NextDoor audience="dev" title="Start building">',
+        '<NextLink title="Quickstart" to="/q">Seven steps</NextLink>',
+        "</NextDoor>",
+        "</NextDoors>",
+      ].join("\n")
+    );
+    expect(out).toContain("- **You**: Your product.");
+    expect(out).toContain("**The last word**");
+    expect(out).toContain("Needs [consent](/users/concepts/consent).");
+    expect(out).toContain("**You work in**");
+    expect(out).toContain("- [API](/build): A full integration.");
+    expect(out).toContain("- [Dashboard](/x): Your workspace.");
+    expect(out).toContain("**Sandbox**: Fake money.");
+    expect(out).toContain("Nothing transfers between Sandbox and Live.");
+    expect(out).toContain("**Developers: Start building**");
+    expect(out).toContain("- [Quickstart](/q): Seven steps");
+    expect(out).not.toMatch(/<(Part|User|Surf|Env|Next)/);
+  });
+
+  it("renders the blocks of Become a partner as titled lists", () => {
+    const out = render(
+      [
+        "<QuestionCards>",
+        '<QuestionCard icon="globe" title="Country coverage" to="/c">Where does Swan operate?</QuestionCard>',
+        "</QuestionCards>",
+        "",
+        "<PartnerModel>",
+        '<ModelParty kind="you" title="You" say="You sign with Swan.">Your product</ModelParty>',
+        '<Contract between="you user" rate="1" title="Your terms">They set your rates.</Contract>',
+        "</PartnerModel>",
+        "",
+        "<Rates>",
+        '<Rate n="3" from="you" to="swan" what="Swan\'s services">your contract</Rate>',
+        "</Rates>",
+        "",
+        "<Commitments>",
+        '<Commitment between="you swan" title="Swan and you">',
+        "",
+        "- A [flat fee](/f).",
+        "",
+        "</Commitment>",
+        "</Commitments>",
+        "",
+        "<Operations>",
+        '<Operation icon="eye" title="Consult">',
+        "",
+        "- The account",
+        "",
+        "</Operation>",
+        "</Operations>",
+        "",
+        '<CountryStep title="Where?">',
+        '<CountryOption label="France" status="Intermediary" page="Orias" to="/o">You register.</CountryOption>',
+        '<CountryOption label="Elsewhere" status="Agent" page="Status" to="/s">Nothing to do.</CountryOption>',
+        "</CountryStep>",
+      ].join("\n")
+    );
+    expect(out).toContain("- [Country coverage](/c): Where does Swan operate?");
+    // two lists in a row alternate their bullets
+    expect(out).toContain("* **You**: Your product. You sign with Swan.");
+    expect(out).toContain("* **You and your users**: Your terms (rate 1). They set your rates.");
+    expect(out).toContain("- **Rate 3**: you pay Swan. Swan's services, based on your contract.");
+    expect(out).toContain("**Swan and you**");
+    expect(out).toContain("- A [flat fee](/f).");
+    expect(out).toContain("**Consult**");
+    expect(out).toContain("- The account");
+    expect(out).toContain("**Where?**");
+    expect(out).toContain("- **France**: Intermediary. You register. [Orias](/o)");
+    expect(out).toContain("- **Elsewhere**: Agent. Nothing to do. [Status](/s)");
+    expect(out).not.toMatch(/<(Question|Partner|Model|Contract|Rate|Commit|Oper|Country)/);
   });
 
   it("renders the legends as plain prose, not a component", () => {

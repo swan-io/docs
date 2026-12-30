@@ -25,6 +25,7 @@
   --tb-head: color-mix(in srgb, var(--ifm-color-primary) 8%, #fff);
   --tb-head-line: color-mix(in srgb, var(--ifm-color-primary) 18%, #fff);
   --tb-hover: color-mix(in srgb, var(--ifm-color-primary) 7%, var(--ifm-background-surface-color));
+  --tb-rule: color-mix(in srgb, var(--ifm-color-primary) 40%, #fff);
   --tb-surface: var(--ifm-background-surface-color);
   --tb-stripe: color-mix(in srgb, var(--ifm-color-primary) 3%, #fff);
   position: relative;
@@ -101,6 +102,10 @@
   text-align: start !important;
 }
 
+/* A list or a paragraph that ends a cell adds no space of its own under it:
+   the cell's padding is the only space between its last line and the row's line. */
+.ia-table table :is(td, th) > :is(ul, ol, p):last-child { margin-bottom: 0; }
+
 /* ---------- code in the first column: plain mono, no chip ---------- */
 .ia-table table tr:not(thead > tr) > td:first-child code {
   padding: 0;
@@ -111,12 +116,24 @@
   font-weight: 500;
 }
 
-/* ---------- the row under the pointer: a tint and a violet line at its start ---------- */
+/* ---------- the row under the pointer: a tint, and a lavender line over and under it ----------
+   (the user's picks of 30 December 2026, round 4: ruled, the tint as built)
+   The line under the row is its own row line, recoloured. The line over it is a
+   shadow one pixel up, drawn over the line of the row before: no rule has to
+   find that row, so a row hidden by the filter box changes nothing. A header
+   that follows the reader sits over that shadow, so the header of the first
+   row in view is recoloured itself. `:where()` keeps these rules under the rule
+   that clears the line of the last row in view; a group row takes no lines. */
 @media (hover: hover) {
   .ia-table table tr:not(thead > tr) { transition: background-color var(--ia-feel-fast, 0.12s); }
+  .ia-table table :is(th, td) { transition: border-color var(--ia-feel-fast, 0.12s), box-shadow var(--ia-feel-fast, 0.12s); }
   /* :has(td): a header row written without a <thead> is not a row to point at */
   .ia-table table tr:not(thead > tr):has(td):hover { background-color: var(--tb-hover); }
-  .ia-table table tr:not(thead > tr):has(td):hover > :first-child { box-shadow: inset 2.5px 0 0 var(--ifm-color-primary); }
+  .ia-table table tr:not(thead > tr):has(td):where(:not([style*="background"])):hover > :is(th, td) {
+    border-bottom-color: var(--tb-rule);
+    box-shadow: 0 -1px 0 var(--tb-rule);
+  }
+  .ia-table table thead:has(+ tbody > tr:nth-child(1 of :not([hidden])):where(:not([style*="background"])):hover) > tr:last-child > th { border-bottom-color: var(--tb-rule); }
 }
 
 /* ---------- a long table: the header row follows the reader ---------- */

@@ -77,8 +77,8 @@ const DARK = {
   raise: '#1a1a1d',
   line: '#39393d',
   accent: '#7857ee',
-  text: '#e6e6e9',
-  muted: '#88888f',
+  text: '#b9b9c0',
+  muted: '#85858c',
 };
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 function rgb(hex) {
@@ -132,7 +132,7 @@ const DARK_VARIABLES = {
   loopTextColor: DARK.text,
   activationBkgColor: DARK.raise,
   activationBorderColor: EDGE,
-  sequenceNumberColor: DARK.card,
+  sequenceNumberColor: '#ffffff', // on a violet disc (ia-dark.css, part 7)
   noteBkgColor: mix(NOTE, DARK.card, 0.18),
   noteBorderColor: mix(NOTE, DARK.card, 0.6),
   noteTextColor: DARK.text,
@@ -148,8 +148,19 @@ const DARK_VARIABLES = {
 // is a solid chip and stays as written, unless it is too dark to see on the
 // card (a black chip): then its line takes the palette's line colour.
 const STYLE_LINE = /^(\s*(?:style|classDef)\s+\S+\s+)(.*)$/gm;
+// A band behind the steps of a sequence diagram (`rect rgb(253, 235, 219)`) is a
+// pale tint: in dark mode its hue is brought out, then laid thinly on the card.
+const BAND_LINE = /^(\s*rect\s+)rgb\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)\s*\)/gm;
+function darkBand(whole, head, ...parts) {
+  const tint = parts.slice(0, 3).map(Number);
+  const low = Math.min(...tint);
+  const span = Math.max(...tint) - low || 1;
+  const card = rgb(DARK.card);
+  const band = tint.map((v, i) => Math.round((55 + (200 * (v - low)) / span) * 0.16 + card[i] * 0.84));
+  return `${head}rgb(${band.join(', ')})`;
+}
 function recolour(text) {
-  return text.replace(STYLE_LINE, (whole, head, props) => {
+  return text.replace(BAND_LINE, darkBand).replace(STYLE_LINE, (whole, head, props) => {
     const fill = /fill:\s*(#[0-9a-f]{3,6})\b/i.exec(props);
     const stroke = /stroke:\s*(#[0-9a-f]{3,6})\b/i.exec(props);
     if (!fill || !HEX.test(fill[1]) || (stroke && !HEX.test(stroke[1]))) return whole;
@@ -166,6 +177,54 @@ function recolour(text) {
     return head + out;
   });
 }
+
+// Does the diagram keep a solid chip (a colour sample)? On paper its colours
+// must stay as they are (ia-dark.css, part 9).
+function hasChip(text) {
+  return [...text.matchAll(STYLE_LINE)].some(([, , props]) => {
+    const fill = /fill:\s*(#[0-9a-f]{3,6})\b/i.exec(props);
+    const stroke = /stroke:\s*(#[0-9a-f]{3,6})\b/i.exec(props);
+    return Boolean(fill && stroke) && fill[1].toLowerCase() === stroke[1].toLowerCase();
+  });
+}
+
+// Mermaid measures each label once, when it draws. Drawn before the site's font
+// is there, a box would keep the width of the fallback font: so wait for the
+// font, for a second and a half at most.
+let fontReady = false;
+let fontWait = null;
+function waitForFont() {
+  if (!fontWait) {
+    const load = document.fonts?.load
+      ? Promise.all([
+          document.fonts.load('400 16px Inter'),
+          document.fonts.load('600 16px Inter'),
+        ]).catch(() => {})
+      : Promise.resolve();
+    fontWait = Promise.race([load, new Promise((r) => setTimeout(r, 1500))]).then(() => {
+      fontReady = true;
+    });
+  }
+  return fontWait;
+}
+function useFontReady() {
+  const [ready, setReady] = useState(fontReady);
+  useEffect(() => {
+    if (ready) return undefined;
+    let on = true;
+    waitForFont().then(() => on && setReady(true));
+    return () => {
+      on = false;
+    };
+  }, [ready]);
+  return ready;
+}
+
+const SANITIZE = {
+  USE_PROFILES: {svg: true, svgFilters: true},
+  ADD_TAGS: ['foreignObject', 'div', 'span', 'p', 'br', 'b', 'strong', 'i', 'em', 'code'],
+  HTML_INTEGRATION_POINTS: {foreignobject: true},
+};
 
 function ExpandIcon() {
   return (
@@ -212,14 +271,12 @@ function MermaidBox({renderResult, text}) {
   const closing = useRef(false);
   const [expanded, setExpanded] = useState(false);
 
-  // foreignObject is not in DOMPurify's SVG profile but Mermaid uses it to
-  // render HTML labels (e.g. nodes containing <br/>). Adding it here lets
-  // DOMPurify still sanitize the HTML inside it via its HTML rules.
+  // Mermaid writes a node's label as HTML inside a foreignObject. DOMPurify's
+  // SVG profile knows neither: without these settings it keeps the words but
+  // drops the tags, and a <br/> glues two words. Text tags only: no links,
+  // images, or form fields. Scripts and handlers are always removed.
   const safeSvg = renderResult
-    ? DOMPurify.sanitize(renderResult.svg, {
-        USE_PROFILES: {svg: true, svgFilters: true},
-        ADD_TAGS: ['foreignObject'],
-      })
+    ? DOMPurify.sanitize(renderResult.svg, SANITIZE)
     : null;
 
   // The drawing arrived: from the room that was held to the diagram's size.
@@ -360,6 +417,7 @@ function MermaidBox({renderResult, text}) {
       <div
         ref={ref}
         className={`${MermaidContainerClassName} ia-mermaid__diagram`}
+        data-chips={hasChip(text) ? '' : undefined}
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{__html: safeSvg}}
       />
@@ -393,6 +451,15 @@ function MermaidBox({renderResult, text}) {
 }
 
 function MermaidRenderer({value}) {
+  // Until the font is there the box holds the diagram's room, as it does while Mermaid draws.
+  return useFontReady() ? (
+    <MermaidDrawing value={value} />
+  ) : (
+    <MermaidBox renderResult={null} text={value} />
+  );
+}
+
+function MermaidDrawing({value}) {
   const dark = useColorMode().colorMode === 'dark';
   const siteConfig = useMermaidConfig();
   const config = useMemo(

@@ -22,6 +22,15 @@ function withOperation(props) {
   return { ...props, className: `${props.className || ''} op-${match[1]}`.trim() };
 }
 
+// The highlighter has no "curl": such a block is coloured as the shell command it is.
+function curlAsBash(props) {
+  return {
+    ...props,
+    language: props.language ? 'bash' : undefined,
+    className: (props.className || '').replace(/\blanguage-curl\b/, 'language-bash'),
+  };
+}
+
 export default function CodeBlockWrapper(props) {
   const language = languageOf(props);
   if (language === 'flowmap') {
@@ -29,5 +38,6 @@ export default function CodeBlockWrapper(props) {
     return <FlowMap spec={spec} />;
   }
   if (language === 'graphql') return <CodeBlock {...withOperation(props)} />;
+  if (language === 'curl') return <CodeBlock {...curlAsBash(props)} />;
   return <CodeBlock {...props} />;
 }

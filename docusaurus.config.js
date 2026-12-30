@@ -106,6 +106,13 @@ module.exports = {
       theme: prism.themes.palenight,
       // Dark mode has a theme written for the dark page (the user's pick of 30 December 2026).
       darkTheme: require("./src/prism/night"),
+      // Not in the highlighter's own set. A block marked curl is read as bash (src/theme/CodeBlock).
+      additionalLanguages: ["json", "bash"],
+    },
+    // Diagrams take the site's font, in light and dark. src/theme/Mermaid waits
+    // for it before it draws: Mermaid sizes each box from its text.
+    mermaid: {
+      options: { fontFamily: "Inter, system-ui, sans-serif" },
     },
     metadata: [
       { name: "twitter:card", content: "summary_large_image" },
@@ -207,14 +214,16 @@ module.exports = {
     // Theme: a reader who picked System in the switch (src/components/ThemeSwitch
     // keeps that pick under "ia-theme-follow") gets their device's theme. The
     // theme's own script, at the start of <body>, reads "theme" and paints it,
-    // so this one writes the device's theme there first. No pick: nothing is
-    // read or written, and the page is light.
+    // so this one writes the device's theme there first, and marks <html> so the
+    // switch shows its System icon from the first paint. No pick: nothing is
+    // written, and the page is light.
     {
       tagName: "script",
       attributes: {},
       innerHTML:
-        '(function(){try{var s=window.localStorage;if(s.getItem("ia-theme-follow")==="system")' +
-        's.setItem("theme",window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}})()',
+        '(function(){try{var s=window.localStorage;if(s.getItem("ia-theme-follow")==="system"){' +
+        'document.documentElement.setAttribute("data-ia-follow","");' +
+        's.setItem("theme",window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}}catch(e){}})()',
     },
   ],
   // Doc pages feel: the behaviour behind src/css/ia-feel.css (markers, glide, previews).

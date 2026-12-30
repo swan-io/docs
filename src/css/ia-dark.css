@@ -11,6 +11,9 @@
    longer Lake's; a code theme written for the dark page (src/prism/night.js),
    set into the page; a halo on a card under the pointer; a menu on the switch
    with Light, Dark, and System. The corner haze stays.
+   Round 4: screenshots dimmed until the pointer is on them, collapsible blocks
+   as quiet cards, violet step numbers in sequence diagrams, the search page's
+   matches underlined in violet, and a dark page that prints as the light one.
 
    Every rule sits under html[data-theme="dark"], so the light site is untouched.
    The site already runs on variables almost everywhere: part 2 hands the dark
@@ -33,10 +36,10 @@ html[data-theme="dark"] {
   --dk-raise: #1a1a1d;     /* menus, callouts, hovered rows */
   --dk-line: #242428;      /* hairlines */
   --dk-line-2: #39393d;    /* stronger lines, frames */
-  --dk-head: #fafafb;
-  --dk-text: #e6e6e9;      /* 15.1:1 on the card */
-  --dk-text-2: #aaaab0;    /* 8.2:1 */
-  --dk-text-3: #88888f;    /* 5.4:1 */
+  --dk-head: #dcdce1;      /* 13.8:1 on the card */
+  --dk-text: #b9b9c0;      /* 9.7:1 */
+  --dk-text-2: #9a9aa2;    /* 6.8:1 */
+  --dk-text-3: #85858c;    /* 5.1:1, and 4.7:1 on a raised surface: no darker */
   /* Two violets. Text in violet (links, the active row, labels) is 8.5:1 on
      the card. Solid fills (bars, dots, the reading line) and tints are the
      deeper one: white on it is 4.8:1, and it is too dark for small text. */
@@ -49,7 +52,7 @@ html[data-theme="dark"] {
 @media (prefers-contrast: more) {
   html[data-theme="dark"] {
     --dk-line: #39393d; --dk-line-2: #56565c;
-    --dk-text: #fafafb; --dk-text-2: #c8c8cd; --dk-text-3: #aaaab0;
+    --dk-head: #ffffff; --dk-text: #fafafb; --dk-text-2: #c8c8cd; --dk-text-3: #aaaab0;
     --dk-accent-text: #d2c9fd;
   }
 }
@@ -131,6 +134,8 @@ html[data-theme="dark"] ::selection { background: color-mix(in srgb, var(--dk-ac
    the browser can draw it with thinner strokes. No effect on Windows or Android. */
 html[data-theme="dark"] body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 html[data-theme="dark"] .markdown { letter-spacing: 0.004em; }
+/* Not in a diagram: Mermaid sizes a label without it, and the last letter would be cut. */
+html[data-theme="dark"] .docusaurus-mermaid-container svg { letter-spacing: normal; }
 html[data-theme="dark"] body {
   background-color: var(--dk-page);
   /* The light page has a lilac haze in a corner: the same idea, from the accent. */
@@ -333,6 +338,15 @@ html[data-theme="dark"] .alert {
 html[data-theme="dark"] .alert [class*="admonitionHeading"] { color: var(--dk-c-ink); }
 html[data-theme="dark"] .alert a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
 html[data-theme="dark"] .table-tip { box-shadow: none; }
+/* A block that opens: the surface and hairline of a card, a violet arrow. */
+html[data-theme="dark"] details.alert {
+  --docusaurus-details-decoration-color: var(--dk-accent-text);
+  --ifm-alert-border-color: var(--dk-line);
+  border: 1px solid var(--dk-line);
+  box-shadow: inset 0 1px 0 #ffffff0a;
+}
+html[data-theme="dark"] details.alert > summary { color: var(--dk-head); }
+html[data-theme="dark"] details.alert [class*="collapsibleContent"] { border-top-color: var(--dk-line-2); }
 
 /* ---------- 7. diagrams and screenshots ---------- */
 /* Diagrams are drawn in the palette by src/theme/Mermaid/index.js; a box
@@ -341,8 +355,14 @@ html[data-theme="dark"] .ia-mermaid-overlay__stage { background: var(--dk-card);
 html[data-theme="dark"] .ia-mermaid__expand { box-shadow: 0 0 0 1px var(--dk-line-2); }
 /* Mermaid styles its tooltip from inside each diagram: only !important reaches it */
 html[data-theme="dark"] .mermaidTooltip { background: var(--dk-raise) !important; border-color: var(--dk-line-2) !important; color: var(--dk-text) !important; }
-/* Screenshots show light screens and stay light: rounded corners and a thin line frame them. */
-html[data-theme="dark"] .markdown img[class*="img_"] { border-radius: 8px; box-shadow: 0 0 0 1px var(--dk-line-2); }
+/* The step numbers of a sequence diagram: Mermaid draws the disc in the line's colour and has no
+   variable for it, so !important reaches into the drawing. The digits are white (sequenceNumberColor). */
+html[data-theme="dark"] .docusaurus-mermaid-container :is([id$="-sequencenumber"], [id$="-sequencenumber"] circle) { fill: var(--dk-accent) !important; }
+html[data-theme="dark"] .docusaurus-mermaid-container .sequenceNumber { font-weight: 600; }
+/* Screenshots show light screens: rounded corners and a thin line frame them, and they are
+   dimmed until the pointer (or the keyboard, on a linked one) is on them. */
+html[data-theme="dark"] .markdown img[class*="img_"] { border-radius: 8px; box-shadow: 0 0 0 1px var(--dk-line-2); filter: brightness(0.78); transition: filter 0.2s ease; }
+html[data-theme="dark"] .markdown :is(img[class*="img_"]:hover, a:focus-visible img[class*="img_"]) { filter: none; }
 
 /* The note at the top of the preview section (src/theme/Layout). */
 html[data-theme="dark"] .ia-preview-note {
@@ -381,4 +401,20 @@ html[data-theme="dark"] .DocSearch {
   --docsearch-footer-background: var(--dk-raise);
   --docsearch-footer-shadow: 0 -1px 0 var(--dk-line);
   --docsearch-logo-color: var(--dk-text-3);
+}
+/* The search results page: the same mark as in the search box. */
+html[data-theme="dark"] .search-result-match { padding: 0; background: none; color: var(--dk-accent-text); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+
+/* ---------- 9. paper ---------- */
+/* A dark page prints as the light one: src/components/ThemeSwitch sets data-theme to light while the
+   page prints, and marks <html> with data-ia-print. Two things are drawn by script and keep their dark
+   colours: diagrams, turned light here (not the ones that hold colour samples), and code. */
+@media print {
+  html[data-ia-print] *, html[data-ia-print] ::before, html[data-ia-print] ::after { transition: none !important; }
+  html[data-ia-print] .ia-mermaid__diagram:not([data-chips]) svg { filter: invert(1) hue-rotate(180deg); }
+  /* Without this, the browser greys the pale labels it thinks will land on bare paper. */
+  .ia-mermaid__diagram svg, .ia-mermaid__diagram svg * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ia-mermaid__expand { display: none; }
+  /* In both themes a printer drops the dark block and kept its pale text: code prints in ink. */
+  .theme-code-block :is(pre, code, span) { color: #2d2b31 !important; }
 }

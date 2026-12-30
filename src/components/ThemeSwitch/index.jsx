@@ -90,6 +90,12 @@ function writeFollow(on) {
   }
 }
 
+// The mark on <html> that shows the System icon on the button (styles.css). The
+// script in <head> sets it too, so the icon is right from the first paint.
+function markFollow(on) {
+  document.documentElement.toggleAttribute('data-ia-follow', on);
+}
+
 function deviceMode() {
   return window.matchMedia(DEVICE_DARK).matches ? 'dark' : 'light';
 }
@@ -129,9 +135,14 @@ export default function ThemeSwitch() {
 
   // The choice as stored, and as changed in another tab.
   useEffect(() => {
-    setFollow(readFollow());
+    const sync = () => {
+      const on = readFollow();
+      markFollow(on);
+      setFollow(on);
+    };
+    sync();
     const onStorage = (e) => {
-      if (e.key === FOLLOW_KEY || e.key === null) setFollow(readFollow());
+      if (e.key === FOLLOW_KEY || e.key === null) sync();
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -146,6 +157,29 @@ export default function ThemeSwitch() {
     media.addEventListener('change', onChange);
     return () => media.removeEventListener('change', onChange);
   }, [follow, setColorMode]);
+
+  // Paper is white: a dark page prints as the light one. The theme's own state
+  // is left alone, so what it draws itself (code colours, diagrams) is handled
+  // by the print rules of src/css/ia-dark.css, under data-ia-print.
+  useEffect(() => {
+    const html = document.documentElement;
+    const before = () => {
+      if (html.getAttribute('data-theme') !== 'dark') return;
+      html.setAttribute('data-ia-print', '');
+      html.setAttribute('data-theme', 'light');
+    };
+    const after = () => {
+      if (!html.hasAttribute('data-ia-print')) return;
+      html.removeAttribute('data-ia-print');
+      html.setAttribute('data-theme', 'dark');
+    };
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+    };
+  }, []);
 
   const close = useCallback((refocus) => {
     setOpen(false);
@@ -178,6 +212,7 @@ export default function ThemeSwitch() {
       const apply = () => {
         const system = value === null;
         writeFollow(system);
+        markFollow(system);
         setFollow(system);
         setColorMode(system ? deviceMode() : value);
       };
@@ -216,8 +251,9 @@ export default function ThemeSwitch() {
     }
   };
 
-  // Both icons are in the markup and the stylesheet shows one from the page's
-  // theme, so the right one is there before the page's script has started.
+  // The three icons are in the markup and the stylesheet shows one, from the
+  // page's theme and the System mark on <html>, so the right one is there
+  // before the page's script has started.
   return (
     <div className="ia-theme" ref={root}>
       {open && (
@@ -252,6 +288,7 @@ export default function ThemeSwitch() {
         title={open ? undefined : 'Theme'}>
         <Sun className="ia-theme-switch__sun" />
         <Moon className="ia-theme-switch__moon" />
+        <Screen className="ia-theme-switch__screen" />
       </button>
     </div>
   );

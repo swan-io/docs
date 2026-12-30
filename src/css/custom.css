@@ -85,6 +85,23 @@ body {
   box-shadow: 0 1px rgba(0, 0, 0, 0.06);
 }
 
+/* The logo's box takes the shape of its picture. Infima stretches the image
+   to the 32px row, so the picture was fitted into a box of another shape and
+   sat off the pixel grid. The picture is a bitmap per screen density, 152 by
+   24px, set in src/theme/Logo: drawn at its own size, it stays sharp.
+   The 1px lift puts the box 20px from the top of the bar, a whole number of
+   device pixels at 125% and 150% screen scaling too (21px is not); the
+   bitmaps hold the drawing 1px lower to make up for it, so it stays centred. */
+.navbar__logo {
+  display: flex;
+  align-items: center;
+}
+.navbar__logo img {
+  position: relative;
+  top: -1px;
+  height: auto;
+}
+
 .navbar__brand::after {
   pointer-events: none;
   content: "";
@@ -400,11 +417,19 @@ pre {
   --ifm-menu-link-sublist-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='rgba(0,0,0,0.4)' fill-rule='nonzero' d='M7.823 5.735a.25.25 0 0 1 .354 0l3.447 3.447a.25.25 0 1 1-.354.354L8 6.266l-3.27 3.27a.25.25 0 0 1-.3.04l-.054-.04a.25.25 0 0 1 0-.354l3.447-3.447Z'/%3E%3C/svg%3E");
 }
 
-@media (max-width: 1100px) and (min-width: 997px) {
+/* A narrow desktop bar. The logo shrinks only where the bar has no room for
+   it at full size: measured, "Users" meets the Developer resources button
+   under 1,017px, and 1,040px leaves room for a scrollbar that takes width.
+   At 100px wide the logo is 13px tall and "DOCS" is hard to read, so this
+   range stays as short as it can. The labels stay at 14px up to 1,160px: at
+   16px the bar collides under 1,135px. The thin rule and the keyboard hint
+   come back at 1,120px (ia-topnav.css). */
+@media (min-width: 997px) and (max-width: 1039px) {
   .navbar__logo img {
     max-width: 100px;
   }
-
+}
+@media (min-width: 997px) and (max-width: 1159px) {
   .navbar__item {
     font-size: 14px;
   }

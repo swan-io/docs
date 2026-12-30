@@ -22,21 +22,23 @@ This example uses United States Dollars (USD) and the `FedwireLocal` route, and 
 ## Step 1: Call query {#call-query-first}
 
 1. Call the `internationalCreditTransferTransactionDetailsDynamicForm` query.
+1. Enter your `accountId` (line 3).
 1. Enter the beneficiary's `name`, the `currency`, and the `route`.
-1. Enter all beneficiary information, including the key/value pairs from the `internationalBeneficiaryDynamicForms` query (lines 8-16).
+1. Enter all beneficiary information, including the key/value pairs from the `internationalBeneficiaryDynamicForms` query (lines 9-17).
     - The `abartn` (Fedwire routing number) and `accountNumber` keys **must contain valid numbers** in every environment, including Sandbox.
-1. In the `amount` object, enter the `value` and `currency`. Also, choose a `language`.
+1. In the `targetAmount` object, enter the `value` and `currency`. Also, choose a `language`.
 1. Add all desired fields. Make sure to include `remainingFieldsToRefreshCount` for the whole query, plus `refreshDynamicFieldsOnChange` for each field type.
 
 :::note
 The sample doesn't include all API unions, but they're included if you open the query in the API Explorer.
 :::
 
-<a href="https://explorer.swan.io?query=cXVlcnkgVHJhbnNhY3Rpb25EZXRhaWxzRHluYW1pY0Zvcm0gewogIGludGVybmF0aW9uYWxDcmVkaXRUcmFuc2ZlclRyYW5zYWN0aW9uRGV0YWlsc0R5bmFtaWNGb3JtKAogICAgaW50ZXJuYXRpb25hbEJlbmVmaWNpYXJ5OiB7CiAgICAgIG5hbWU6ICJFbWlsaWEgQnJ1bm5lciIKICAgICAgY3VycmVuY3k6ICJVU0QiCiAgICAgIHJvdXRlOiBGZWR3aXJlTG9jYWwKICAgICAgZGV0YWlsczogWwogICAgICAgIHsga2V5OiAibGVnYWxUeXBlIiwgdmFsdWU6ICJQUklWQVRFIiB9CiAgICAgICAgeyBrZXk6ICJhYmFydG4iLCB2YWx1ZTogIiRGRURXSVJFX1JPVVRJTkdfTlVNQkVSIiB9CiAgICAgICAgeyBrZXk6ICJhY2NvdW50TnVtYmVyIiwgdmFsdWU6ICIkQUNDT1VOVF9OVU1CRVIiIH0KICAgICAgICB7IGtleTogImFjY291bnRUeXBlIiwgdmFsdWU6ICJDSEVDS0lORyIgfQogICAgICAgIHsga2V5OiAiYWRkcmVzcy5jb3VudHJ5IiwgdmFsdWU6ICJVUyIgfQogICAgICAgIHsga2V5OiAiYWRkcmVzcy5jaXR5IiwgdmFsdWU6ICJVdGljYSIgfQogICAgICAgIHsga2V5OiAiYWRkcmVzcy5maXJzdExpbmUiLCB2YWx1ZTogIjEgQ2Fub2dhIEJsdmQiIH0KICAgICAgICB7IGtleTogImFkZHJlc3Muc3RhdGUiLCB2YWx1ZTogIk5ZIiB9CiAgICAgICAgeyBrZXk6ICJhZGRyZXNzLnBvc3RDb2RlIiwgdmFsdWU6ICIxMzUwNSIgfQogICAgICBdCiAgICB9CiAgICB0YXJnZXRBbW91bnQ6IHsgdmFsdWU6ICI1MDAiLCBjdXJyZW5jeTogIlVTRCIgfQogICAgbGFuZ3VhZ2U6IGVuCiAgKSB7CiAgICByZW1haW5pbmdGaWVsZHNUb1JlZnJlc2hDb3VudAogICAgZmllbGRzIHsKICAgICAga2V5CiAgICAgIG5hbWUKICAgICAgcmVxdWlyZWQKICAgIH0KICB9Cn0K&tab=api" className="explorer-badge">Open in API Explorer</a>
+<a href="https://explorer.swan.io?query=cXVlcnkgVHJhbnNhY3Rpb25EZXRhaWxzRHluYW1pY0Zvcm0gewogIGludGVybmF0aW9uYWxDcmVkaXRUcmFuc2ZlclRyYW5zYWN0aW9uRGV0YWlsc0R5bmFtaWNGb3JtKAogICAgYWNjb3VudElkOiAiJFlPVVJfQUNDT1VOVF9JRCIKICAgIGludGVybmF0aW9uYWxCZW5lZmljaWFyeTogewogICAgICBuYW1lOiAiRW1pbGlhIEJydW5uZXIiCiAgICAgIGN1cnJlbmN5OiAiVVNEIgogICAgICByb3V0ZTogRmVkd2lyZUxvY2FsCiAgICAgIGRldGFpbHM6IFsKICAgICAgICB7IGtleTogImxlZ2FsVHlwZSIsIHZhbHVlOiAiUFJJVkFURSIgfQogICAgICAgIHsga2V5OiAiYWJhcnRuIiwgdmFsdWU6ICIkRkVEV0lSRV9ST1VUSU5HX05VTUJFUiIgfQogICAgICAgIHsga2V5OiAiYWNjb3VudE51bWJlciIsIHZhbHVlOiAiJEFDQ09VTlRfTlVNQkVSIiB9CiAgICAgICAgeyBrZXk6ICJhY2NvdW50VHlwZSIsIHZhbHVlOiAiQ0hFQ0tJTkciIH0KICAgICAgICB7IGtleTogImFkZHJlc3MuY291bnRyeSIsIHZhbHVlOiAiVVMiIH0KICAgICAgICB7IGtleTogImFkZHJlc3MuY2l0eSIsIHZhbHVlOiAiVXRpY2EiIH0KICAgICAgICB7IGtleTogImFkZHJlc3MuZmlyc3RMaW5lIiwgdmFsdWU6ICIxIENhbm9nYSBCbHZkIiB9CiAgICAgICAgeyBrZXk6ICJhZGRyZXNzLnN0YXRlIiwgdmFsdWU6ICJOWSIgfQogICAgICAgIHsga2V5OiAiYWRkcmVzcy5wb3N0Q29kZSIsIHZhbHVlOiAiMTM1MDUiIH0KICAgICAgXQogICAgfQogICAgdGFyZ2V0QW1vdW50OiB7IHZhbHVlOiAiNTAwIiwgY3VycmVuY3k6ICJVU0QiIH0KICAgIGxhbmd1YWdlOiBlbgogICkgewogICAgZmllbGRzIHsKICAgICAga2V5CiAgICAgIG5hbWUKICAgICAgcmVxdWlyZWQKICAgICAgLi4uIG9uIERhdGVGaWVsZCB7CiAgICAgICAgZXhhbXBsZQogICAgICAgIHZhbGlkYXRpb25SZWdleAogICAgICAgIGtleQogICAgICAgIG5hbWUKICAgICAgICByZXF1aXJlZAogICAgICB9CiAgICAgIC4uLiBvbiBSYWRpb0ZpZWxkIHsKICAgICAgICBfX3R5cGVuYW1lCiAgICAgICAgYWxsb3dlZFZhbHVlcyB7CiAgICAgICAgICBrZXkKICAgICAgICAgIG5hbWUKICAgICAgICB9CiAgICAgICAga2V5CiAgICAgICAgbmFtZQogICAgICAgIHJlZnJlc2hEeW5hbWljRmllbGRzT25DaGFuZ2UKICAgICAgICByZXF1aXJlZAogICAgICB9CiAgICAgIC4uLiBvbiBTZWxlY3RGaWVsZCB7CiAgICAgICAgX190eXBlbmFtZQogICAgICAgIGFsbG93ZWRWYWx1ZXMgewogICAgICAgICAga2V5CiAgICAgICAgICBuYW1lCiAgICAgICAgfQogICAgICAgIGtleQogICAgICAgIG5hbWUKICAgICAgICByZWZyZXNoRHluYW1pY0ZpZWxkc09uQ2hhbmdlCiAgICAgICAgcmVxdWlyZWQKICAgICAgfQogICAgICAuLi4gb24gVGV4dEZpZWxkIHsKICAgICAgICBkaXNwbGF5Rm9ybWF0CiAgICAgICAgZXhhbXBsZQogICAgICAgIGtleQogICAgICAgIG1heExlbmd0aAogICAgICAgIG1pbkxlbmd0aAogICAgICAgIG5hbWUKICAgICAgICByZWZyZXNoRHluYW1pY0ZpZWxkc09uQ2hhbmdlCiAgICAgICAgcmVxdWlyZWQKICAgICAgICB2YWxpZGF0aW9uUmVnZXgKICAgICAgfQogICAgfQogICAgcmVtYWluaW5nRmllbGRzVG9SZWZyZXNoQ291bnQKICB9Cn0K&tab=api" className="explorer-badge">Open in API Explorer</a>
 
-```graphql {4-6,8-16,19-20} showLineNumbers
+```graphql {3,5-7,9-17,20-21} showLineNumbers
 query TransactionDetailsDynamicForm {
   internationalCreditTransferTransactionDetailsDynamicForm(
+    accountId: "$YOUR_ACCOUNT_ID"
     internationalBeneficiary: {
       name: "Emilia Brunner"
       currency: "USD"
@@ -100,7 +102,7 @@ Your own query responses can differ.
 }
 ```
 
-If `remainingFieldsToRefreshCount` isn't zero, update all `dynamicFields` with the required key/value pairs and run the query again.
+If `remainingFieldsToRefreshCount` isn't zero, add the required key/value pairs to `refreshableFields` and run the query again.
 Repeat until the count reaches zero, as in [steps 3 and 4 of the beneficiary query guide](/payments/guides/credit-transfers/international/get-beneficiary-forms#call-query-update).
 
 ## Step 3: Compile transaction details input {#compile-input}

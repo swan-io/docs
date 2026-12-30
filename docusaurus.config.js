@@ -101,8 +101,8 @@ module.exports = {
     // },
     prism: {
       theme: prism.themes.palenight,
-      // Code blocks are dark on the light site already: dark mode keeps the same block.
-      darkTheme: prism.themes.palenight,
+      // Dark mode has a theme written for the dark page (the user's pick of 30 December 2026).
+      darkTheme: require("./src/prism/night"),
     },
     metadata: [
       { name: "twitter:card", content: "summary_large_image" },

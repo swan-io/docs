@@ -6,38 +6,51 @@
    text on a Mac, a deeper homepage hero, a cross-fade on a theme change, the
    switch in the bottom-right corner (src/components/ThemeSwitch), and a first
    visit that follows the reader's device.
+   Round 3: the Ink canvas and a brighter violet, both our own values and no
+   longer Lake's; a code theme written for the dark page (src/prism/night.js),
+   set into the page; a halo on a card under the pointer; a menu on the switch
+   with Light, Dark, and System. The corner haze stays.
 
    Every rule sits under html[data-theme="dark"], so the light site is untouched.
    The site already runs on variables almost everywhere: part 2 hands the dark
    values to those variables, and parts 3 to 8 cover the few places that set a
    fixed light colour.
 
-   Colours come from the Lake scales. A step is "darken N%" (the 500 value times
-   1 - N) or "lighten N%" (mixed with white).
-     Web Banking  800 #0f0e13 · 700 #17151c · 600 #1e1c26 · 500 #26232f
-     Gray         400 #8f8e91 · 300 #abaaad · 200 #c7c7c8 · 100 #e8e7e8
-     Live         900 #140d24 · 400 #8166c4 · 300 #a18cd3 · 200 #c0b3e1
+   The greys are the Ink ramp: a near-black with almost no colour of its own,
+   in even steps of lightness (OKLCH, hue 285), so the violet and the status
+   colours are the only colour on the page. The violet is Live with the grey
+   taken out. The status colours (green, orange, red, blue, Sunglow) are still
+   Lake's: a step is "lighten N%" (mixed with white).
    The diagram colours of src/theme/Mermaid/index.js repeat these values: keep
    the two in step. */
 
 /* ---------- 1. the palette ---------- */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --dk-page: #0f0e13;      /* behind everything */
-  --dk-card: #17151c;      /* the page card, the top bar, cards */
-  --dk-raise: #1e1c26;     /* menus, callouts, hovered rows */
-  --dk-line: #26232f;      /* hairlines */
-  --dk-line-2: #3b3944;    /* stronger lines, frames */
-  --dk-head: #ffffff;
-  --dk-text: #e8e7e8;
-  --dk-text-2: #abaaad;
-  --dk-text-3: #8f8e91;
-  /* Two violets. Text in violet (links, the active row, labels) is Live 300:
-     6.2:1 on the card. Solid fills (bars, dots, the reading line) and tints
-     are Live 400, which is 4.0:1 and too dark for small text. */
-  --dk-accent: #8166c4;
-  --dk-accent-text: #a18cd3;
+  --dk-page: #08080a;      /* behind everything */
+  --dk-card: #111113;      /* the page card, cards */
+  --dk-raise: #1a1a1d;     /* menus, callouts, hovered rows */
+  --dk-line: #242428;      /* hairlines */
+  --dk-line-2: #39393d;    /* stronger lines, frames */
+  --dk-head: #fafafb;
+  --dk-text: #e6e6e9;      /* 15.1:1 on the card */
+  --dk-text-2: #aaaab0;    /* 8.2:1 */
+  --dk-text-3: #88888f;    /* 5.4:1 */
+  /* Two violets. Text in violet (links, the active row, labels) is 8.5:1 on
+     the card. Solid fills (bars, dots, the reading line) and tints are the
+     deeper one: white on it is 4.8:1, and it is too dark for small text. */
+  --dk-accent: #7857ee;
+  --dk-accent-text: #b4a2fa;
   --dk-on-accent: #ffffff; /* text on a solid accent fill */
+  scrollbar-color: var(--dk-line-2) transparent;
+}
+/* Readers who ask their device for more contrast get stronger lines and text. */
+@media (prefers-contrast: more) {
+  html[data-theme="dark"] {
+    --dk-line: #39393d; --dk-line-2: #56565c;
+    --dk-text: #fafafb; --dk-text-2: #c8c8cd; --dk-text-3: #aaaab0;
+    --dk-accent-text: #d2c9fd;
+  }
 }
 
 /* ---------- 2. the palette, handed to the variables the site uses ---------- */
@@ -58,11 +71,11 @@ html[data-theme="dark"] {
   --ifm-color-emphasis-100: var(--dk-raise);
   --ifm-color-emphasis-200: var(--dk-line);
   --ifm-color-emphasis-300: var(--dk-line-2);
-  --ifm-color-emphasis-400: #5c5a5f;
-  --ifm-color-emphasis-500: #737276;
+  --ifm-color-emphasis-400: #56565c;
+  --ifm-color-emphasis-500: #6e6e75;
   --ifm-color-emphasis-600: var(--dk-text-3);
   --ifm-color-emphasis-700: var(--dk-text-2);
-  --ifm-color-emphasis-800: #c7c7c8;
+  --ifm-color-emphasis-800: #c8c8cd;
   --ifm-color-emphasis-900: var(--dk-text);
   --ifm-color-emphasis-1000: #ffffff;
 
@@ -76,7 +89,7 @@ html[data-theme="dark"] {
   --ifm-color-primary-lighter: color-mix(in srgb, var(--dk-accent-text) 60%, var(--dk-card));
   --ifm-color-primary-lightest: color-mix(in srgb, var(--dk-accent-text) 36%, var(--dk-card));
   --ifm-link-color: var(--dk-accent-text);
-  --ifm-link-hover-color: #c0b3e1;
+  --ifm-link-hover-color: #d2c9fd;
   --ifm-navbar-link-color: var(--dk-text);
   --ifm-navbar-link-hover-color: var(--dk-accent-text);
   --ifm-menu-color: var(--dk-text-2);
@@ -137,7 +150,14 @@ html[data-theme="dark"] :is(.theme-doc-markdown, [itemprop="blogPost"], .paginat
   background-image: linear-gradient(180deg, #ffffff08, transparent 140px);
   box-shadow: 0 0 0 1px var(--dk-line), var(--dk-lit);
 }
-html[data-theme="dark"] :is(.pagination-nav__link, .ia-page-card):hover { box-shadow: 0 0 0 1px var(--dk-line-2), var(--dk-lit); }
+/* A card under the pointer (or the keyboard) lights its line and takes a soft violet halo. */
+html[data-theme="dark"] :is(.pagination-nav__link, .ia-page-card):is(:hover, :focus-visible) {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dk-accent-text) 70%, transparent), 0 0 0 4px color-mix(in srgb, var(--dk-accent) 16%, transparent), 0 18px 40px -18px color-mix(in srgb, var(--dk-accent) 70%, transparent);
+}
+html[data-theme="dark"] a.flowmap-card:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--dk-accent-text) 70%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--dk-accent) 16%, transparent), 0 18px 40px -18px color-mix(in srgb, var(--dk-accent) 70%, transparent);
+}
 html[data-theme="dark"] .tabs-container { box-shadow: none; }
 html[data-theme="dark"] .dev-ic { background: color-mix(in srgb, var(--dk-accent) 16%, transparent); }
 html[data-theme="dark"] :is(.flowmap-lane__n, .flowmap--learning .flowmap-prow__dot, .is-tracing .flowmap-pill.is-on, .ia-side__row:hover .ia-side__ic) { color: var(--dk-on-accent); }
@@ -159,13 +179,20 @@ html[data-theme="dark"] .ia-table {
   --tb-head: color-mix(in srgb, var(--dk-accent) 11%, var(--dk-card));
   --tb-head-line: color-mix(in srgb, var(--dk-accent) 22%, var(--dk-card));
   --tb-stripe: color-mix(in srgb, var(--dk-accent) 4%, var(--dk-card));
+  /* the band of a group row: ia-tables.css sets it from this token with !important,
+     to beat the colour written in the page, so no rule of its own is needed here */
+  --tb-group: color-mix(in srgb, var(--dk-accent) 22%, var(--dk-card));
   /* the lines over and under the row under the pointer (ia-tables.css, round 4 of the table picks) */
   --tb-rule: color-mix(in srgb, var(--dk-accent) 55%, var(--dk-card));
 }
-html[data-theme="dark"] .ia-table table tr:not(thead > tr)[style*="background"] { background-color: var(--dk-raise); }
 html[data-theme="dark"] .ia-table table tr:not(thead > tr) > td code:hover {
   background-color: color-mix(in srgb, var(--dk-accent) 18%, var(--dk-card));
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--dk-accent) 18%, var(--dk-card));
+}
+/* the chip in a group row's label: one step deeper than its band, see-through */
+html[data-theme="dark"] .ia-table table tr:not(thead > tr)[style*="background"] > td code:hover {
+  background-color: color-mix(in srgb, var(--dk-accent) 34%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dk-accent) 34%, transparent);
 }
 html[data-theme="dark"] .ia-table table tr:not(thead > tr) > td code:active,
 html[data-theme="dark"] main :is(p, li) > code:active { box-shadow: 0 0 0 2px color-mix(in srgb, var(--dk-accent) 34%, var(--dk-card)); }
@@ -175,7 +202,7 @@ html[data-theme="dark"]::highlight(ia-table-match) { background-color: color-mix
 /* Field requirement pills: a dark tint of each colour, with its light step as ink. */
 html[data-theme="dark"] :is(.req, .sup) { background: color-mix(in srgb, #1fd286 16%, var(--dk-card)); color: #79e4b6; }
 html[data-theme="dark"] .opt { background: color-mix(in srgb, #f59949 18%, var(--dk-card)); color: #f9c292; }
-html[data-theme="dark"] .cnd { background: color-mix(in srgb, var(--dk-accent) 22%, var(--dk-card)); color: #c0b3e1; }
+html[data-theme="dark"] .cnd { background: color-mix(in srgb, var(--dk-accent) 22%, var(--dk-card)); color: #d2c9fd; }
 html[data-theme="dark"] .na { background: var(--dk-raise); color: var(--dk-text-2); }
 html[data-theme="dark"] .unsup { background: color-mix(in srgb, #f12b43 18%, var(--dk-card)); color: #f7808e; }
 /* Do and Avoid: the pastel tints become dark tints of the same green and red,
@@ -209,8 +236,86 @@ html[data-theme="dark"] :is(.gl-band:hover .gl-band__ic, .gl-back:hover) { backg
 html[data-theme="dark"]::highlight(ia-glossary-match) { background-color: color-mix(in srgb, var(--dk-accent) 45%, var(--dk-card)); }
 html[data-theme="dark"] .ia-term-card { box-shadow: 0 0 0 1px var(--dk-line-2), 0 14px 34px -12px #000; }
 
-/* ---------- 5. code blocks: the same block as in light ---------- */
-html[data-theme="dark"] { --docusaurus-highlighted-code-line-bg: #484d5b; }
+/* ---------- 5. code blocks: a theme of their own, set into the page ----------
+   The colours of the code are the theme src/prism/night.js (prism.darkTheme in
+   docusaurus.config.js); the light site keeps Palenight. The block is darker
+   than the card, with a hairline around it. --cd-bg repeats the theme's
+   background: keep the two in step. */
+html[data-theme="dark"] {
+  --cd-bg: #040406;
+  --docusaurus-highlighted-code-line-bg: color-mix(in srgb, var(--dk-accent) 20%, transparent);
+}
+/* The hairline is a layer of its own on the block's outermost pixel. A shadow
+   around the block would be drawn over the Explorer tab and cut the two apart;
+   an outline on the block is hidden by the code's own background. This layer is
+   over the code and under the tab, which overlaps its block by that pixel and
+   covers the line where the two meet. */
+html[data-theme="dark"] .theme-code-block { position: relative; }
+html[data-theme="dark"] .theme-code-block::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--dk-line);
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* The Explorer tab is drawn in its block's colour, and the block's hairline runs
+   on around it, so the tab and the block are one outlined shape (the user's
+   pick of 30 December 2026). The shape is the one of custom.css, layer for
+   layer; seven line layers sit over it: the violet line under the pointer, the
+   top edge, the two top corners, the two sides, and the two inner corners. */
+html[data-theme="dark"] .explorer-badge {
+  --xb-bg: var(--cd-bg);
+  --xb-ln: var(--dk-line);
+  position: relative;
+  z-index: 1;
+  background-image:
+    linear-gradient(var(--ifm-color-primary-light), var(--ifm-color-primary-light)),
+    linear-gradient(var(--xb-ln), var(--xb-ln)),
+    radial-gradient(circle at 100% 100%, transparent calc(var(--xb-t) - 1.5px), var(--xb-ln) calc(var(--xb-t) - 1px), var(--xb-ln) calc(var(--xb-t) - 0.5px), transparent var(--xb-t)),
+    radial-gradient(circle at 0 100%, transparent calc(var(--xb-t) - 1.5px), var(--xb-ln) calc(var(--xb-t) - 1px), var(--xb-ln) calc(var(--xb-t) - 0.5px), transparent var(--xb-t)),
+    linear-gradient(var(--xb-ln), var(--xb-ln)),
+    linear-gradient(var(--xb-ln), var(--xb-ln)),
+    radial-gradient(circle at 0 0, transparent calc(var(--xb-f) - 0.5px), var(--xb-ln) var(--xb-f), var(--xb-ln) calc(var(--xb-f) + 0.5px), transparent calc(var(--xb-f) + 1px)),
+    radial-gradient(circle at 100% 0, transparent calc(var(--xb-f) - 0.5px), var(--xb-ln) var(--xb-f), var(--xb-ln) calc(var(--xb-f) + 0.5px), transparent calc(var(--xb-f) + 1px)),
+    linear-gradient(var(--xb-bg), var(--xb-bg)),
+    linear-gradient(var(--xb-bg), var(--xb-bg)),
+    radial-gradient(circle at 100% 100%, var(--xb-bg) calc(var(--xb-t) - 0.5px), transparent var(--xb-t)),
+    radial-gradient(circle at 0 100%, var(--xb-bg) calc(var(--xb-t) - 0.5px), transparent var(--xb-t)),
+    radial-gradient(circle at 0 0, transparent calc(var(--xb-f) - 0.5px), var(--xb-bg) var(--xb-f)),
+    radial-gradient(circle at 100% 0, transparent calc(var(--xb-f) - 0.5px), var(--xb-bg) var(--xb-f));
+  background-position:
+    center top,
+    center top,
+    left var(--xb-f) top 0,
+    right var(--xb-f) top 0,
+    left var(--xb-f) top var(--xb-t),
+    right var(--xb-f) top var(--xb-t),
+    left bottom,
+    right bottom,
+    center,
+    center bottom,
+    left var(--xb-f) top 0,
+    right var(--xb-f) top 0,
+    left bottom,
+    right bottom;
+  background-size:
+    var(--xb-line) 2px,
+    calc(100% - 2 * (var(--xb-f) + var(--xb-t))) 1px,
+    var(--xb-t) var(--xb-t),
+    var(--xb-t) var(--xb-t),
+    1px calc(100% - var(--xb-t) - var(--xb-f)),
+    1px calc(100% - var(--xb-t) - var(--xb-f)),
+    calc(var(--xb-f) + 1px) var(--xb-f),
+    calc(var(--xb-f) + 1px) var(--xb-f),
+    calc(100% - 2 * (var(--xb-f) + var(--xb-t)) + 2px) 100%,
+    calc(100% - 2 * var(--xb-f)) calc(100% - var(--xb-t) + 1px),
+    var(--xb-t) var(--xb-t),
+    var(--xb-t) var(--xb-t),
+    var(--xb-f) var(--xb-f),
+    var(--xb-f) var(--xb-f);
+}
+html[data-theme="dark"] .explorer-badge::before { background: var(--dk-accent-text); }
 
 /* ---------- 6. callouts: one raised grey, colour on the bar and the title ---------- */
 html[data-theme="dark"] .alert--secondary { --dk-c: #8f8e91; --dk-c-ink: #c7c7c8; }
@@ -238,6 +343,14 @@ html[data-theme="dark"] .ia-mermaid__expand { box-shadow: 0 0 0 1px var(--dk-lin
 html[data-theme="dark"] .mermaidTooltip { background: var(--dk-raise) !important; border-color: var(--dk-line-2) !important; color: var(--dk-text) !important; }
 /* Screenshots show light screens and stay light: rounded corners and a thin line frame them. */
 html[data-theme="dark"] .markdown img[class*="img_"] { border-radius: 8px; box-shadow: 0 0 0 1px var(--dk-line-2); }
+
+/* The note at the top of the preview section (src/theme/Layout). */
+html[data-theme="dark"] .ia-preview-note {
+  background-color: color-mix(in srgb, var(--dk-accent) 14%, var(--dk-card));
+  border-color: color-mix(in srgb, var(--dk-accent) 40%, var(--dk-card));
+  color: var(--dk-text);
+}
+html[data-theme="dark"] .ia-preview-note a { color: var(--dk-accent-text); }
 
 /* ---------- 8. overlays ---------- */
 html[data-theme="dark"] .modal-overlay { background-color: #000000a6; }

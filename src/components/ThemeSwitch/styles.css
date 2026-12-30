@@ -1,6 +1,7 @@
-/* The light and dark switch: a round button in the bottom-right corner of every
-   page (src/components/ThemeSwitch). It has the size and the place the Back to
-   top button had, so Back to top sits one button higher. */
+/* The theme switch: a round button in the bottom-right corner of every page
+   (src/components/ThemeSwitch). It has the size and the place the Back to top
+   button had, so Back to top sits one button higher. The button opens a menu
+   of three (Light, Dark, System) just above itself. */
 .ia-theme-switch {
   position: fixed;
   right: 1.3rem;
@@ -56,8 +57,90 @@ html[data-theme="dark"] .ia-theme-switch:hover {
 button.theme-back-to-top-button {
   bottom: calc(1.3rem + 3rem + 10px);
 }
+
+/* ---------- the menu ---------- */
+.ia-theme-menu {
+  position: fixed;
+  right: 1.3rem;
+  bottom: calc(1.3rem + 3rem + 10px);
+  z-index: var(--ifm-z-index-fixed);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 10.5rem;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--ifm-background-surface-color);
+  box-shadow: 0 0 0 1px var(--ifm-color-emphasis-300), 0 14px 34px -12px rgba(28, 10, 80, 0.35);
+  transform-origin: 100% 100%;
+  animation: ia-theme-menu-in 0.12s ease-out;
+}
+@keyframes ia-theme-menu-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+.ia-theme-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ifm-color-emphasis-800);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: start;
+  cursor: pointer;
+}
+.ia-theme-menu__item:hover,
+.ia-theme-menu__item:focus-visible {
+  background: var(--ifm-hover-overlay);
+  outline: none;
+}
+.ia-theme-menu__item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ifm-color-primary);
+}
+.ia-theme-menu__item[aria-checked="true"] {
+  background: color-mix(in srgb, var(--ifm-color-primary) 12%, transparent);
+  color: var(--ifm-heading-color);
+}
+.ia-theme-menu__icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.ia-theme-menu__tick {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-inline-start: auto;
+  color: var(--ifm-color-primary);
+}
+html[data-theme="dark"] .ia-theme-menu {
+  background: var(--dk-raise);
+  box-shadow: 0 0 0 1px var(--dk-line-2), inset 0 1px 0 #ffffff12, 0 18px 40px -14px #000;
+}
+html[data-theme="dark"] .ia-theme-menu__item {
+  color: var(--dk-text-2);
+}
+html[data-theme="dark"] .ia-theme-menu__item[aria-checked="true"] {
+  background: color-mix(in srgb, var(--dk-accent) 20%, transparent);
+  color: var(--dk-head);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ia-theme-menu {
+    animation: none;
+  }
+}
 @media print {
-  .ia-theme-switch {
+  .ia-theme-switch,
+  .ia-theme-menu {
     display: none;
   }
 }

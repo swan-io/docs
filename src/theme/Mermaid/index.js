@@ -73,12 +73,12 @@ function flight(stage, from) {
 // Dark mode (30 December 2026). Mermaid takes plain hex values, so the palette
 // of src/css/ia-dark.css is repeated here: keep the two in step.
 const DARK = {
-  card: '#17151c', // the page card
-  raise: '#1e1c26',
-  line: '#3b3944',
-  accent: '#8166c4',
-  text: '#e8e7e8',
-  muted: '#8f8e91',
+  card: '#111113', // the page card
+  raise: '#1a1a1d',
+  line: '#39393d',
+  accent: '#7857ee',
+  text: '#e6e6e9',
+  muted: '#88888f',
 };
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 function rgb(hex) {
@@ -145,14 +145,18 @@ const DARK_VARIABLES = {
 // outline: the fill gives way to the card colour, the line keeps the box's own
 // colour (a little lighter, 1.5px unless a width is set), and a hand-set text
 // colour gives way to the page's. A box whose fill and line are the same colour
-// is a solid chip and stays as written.
+// is a solid chip and stays as written, unless it is too dark to see on the
+// card (a black chip): then its line takes the palette's line colour.
 const STYLE_LINE = /^(\s*(?:style|classDef)\s+\S+\s+)(.*)$/gm;
 function recolour(text) {
   return text.replace(STYLE_LINE, (whole, head, props) => {
     const fill = /fill:\s*(#[0-9a-f]{3,6})\b/i.exec(props);
     const stroke = /stroke:\s*(#[0-9a-f]{3,6})\b/i.exec(props);
     if (!fill || !HEX.test(fill[1]) || (stroke && !HEX.test(stroke[1]))) return whole;
-    if (stroke && rgb(fill[1]).join() === rgb(stroke[1]).join()) return whole;
+    if (stroke && rgb(fill[1]).join() === rgb(stroke[1]).join()) {
+      const dim = Math.max(...rgb(fill[1])) < 56;
+      return dim ? head + props.replace(stroke[0], `stroke:${DARK.line}`) : whole;
+    }
     const ink = stroke ? stroke[1] : fill[1];
     const line = `stroke:${mix(ink, '#ffffff', 0.72)}`;
     let out = props.replace(fill[0], `fill:${DARK.card}`);

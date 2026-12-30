@@ -2,7 +2,8 @@
 //
 // Every table sits in a box (.ia-table, added by src/rehype/tableBox.js).
 //  1. measure()  marks each box: `data-fits` when the table fits its page (the
-//                header row then follows the reader), or `data-more` = "end",
+//                header row then follows the reader, and a group row waits
+//                under it: `--tb-head-h` is the header row's height), or `data-more` = "end",
 //                "start", or "both" when a wide table holds more to that side
 //                (the first column then stays, and the far edge fades).
 //  2. copied()   a code value copies on click and says "Copied": in a table
@@ -35,9 +36,16 @@ function measure(box) {
   if (table.offsetWidth <= box.clientWidth + 1) {
     box.removeAttribute("data-more");
     box.setAttribute("data-fits", "");
+    // A group row (a row with its own background) waits under the header row while
+    // its rows pass: the stylesheet needs the header row's height for that.
+    const head = table.querySelector(":scope > thead");
+    if (head && table.querySelector('tr[style*="background"]')) {
+      box.style.setProperty("--tb-head-h", head.getBoundingClientRect().height + "px");
+    }
     return;
   }
   box.removeAttribute("data-fits");
+  box.style.removeProperty("--tb-head-h");
   // No pinned column in two cases: a cell merged down its rows would slide over
   // its neighbours, and a first column wider than 40% of the box (a phone, mostly)
   // would leave no room to read the rest.

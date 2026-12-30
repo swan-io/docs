@@ -47,7 +47,7 @@ You can also use various libraries and packages to generate keys that follow the
 1. Click **Save**.
 
 :::info Installing in Live
-In your **Live environment**, after you save your public key, Swan sends a text message to your [project's legal representative](/users/concepts/consent/server-to-server#s2s-projects) to consent to adding S2S consent, which includes the first and last name of the person installing the key and the key to review.
+In your **Live environment**, after you save your public key, Swan sends a text message to your [project's legal representative](/users/concepts/consent/server-to-server#s2s-projects). The message asks them to consent to adding S2S consent. The consent request includes the first and last name of the person installing the key, and the key to review.
 :::
 
 ![Image of Dashboard server consent install page](../../../images/users/consent/consent-s2s-install-key.png)
@@ -57,7 +57,7 @@ In your **Live environment**, after you save your public key, Swan sends a text 
 Now that you have a private key stored securely on your server and a public key installed in your Swan Dashboard, you can use the keys to grant S2S consent.
 
 :::tip Impersonation
-If the user access token attributed to your [project's legal representative](/users/concepts/consent/server-to-server#s2s-projects) expires and interrupts your process, consider [impersonating the legal representative with a project access token](/build/authentication/project-access-tokens#impersonate) instead.
+If the user access token of your [project's legal representative](/users/concepts/consent/server-to-server#s2s-projects) expires and interrupts your process, consider [impersonating the legal representative with a project access token](/build/authentication/project-access-tokens#impersonate) instead.
 :::
 
 ### 3.1 Get consent challenge {#consent-private-challenge-get}
@@ -105,7 +105,7 @@ query GetConsentChallenge {
 
 ### 3.2 Sign consent challenge {#consent-private-challenge-sign}
 
-Next, sign the `challenge` using the following script, the provided library, and your private key.
+Next, sign the `challenge` with your private key, using the following script and library.
 
 ```js showLineNumbers
 await signAndExportJwtToken("$YOUR_PRIVATE_KEY_JWK", {
@@ -171,7 +171,7 @@ async function signAndExportJwtToken(jwtPrivateKey, composer) {
 
 1. Call the [`grantConsentWithServerSignature` mutation](https://api-reference.swan.io/mutations/grant-consent-with-server-signature/).
 1. Add your consent ID and signed consent challenge.
-1. Add a success payload and rejections.
+1. Add the success payload and rejections.
 
 <a href="https://explorer.swan.io?query=bXV0YXRpb24gR3JhbnRTMnMgewogIGdyYW50Q29uc2VudFdpdGhTZXJ2ZXJTaWduYXR1cmUoCiAgICBpbnB1dDogewogICAgICBjb25zZW50SWQ6ICIkWU9VUl9DT05TRU5UX0lEIgogICAgICBzaWduYXR1cmU6ICIkWU9VUl9TSUdORURfQ09OU0VOVF9DSEFMTEVOR0UiCiAgICB9CiAgKSB7CiAgICAuLi4gb24gR3JhbnRDb25zZW50V2l0aFNlcnZlclNpZ25hdHVyZVN1Y2Nlc3NQYXlsb2FkIHsKICAgICAgX190eXBlbmFtZQogICAgICBjb25zZW50IHsKICAgICAgICBpZAogICAgICAgIHN0YXR1cwogICAgICB9CiAgICB9CiAgICAuLi4gb24gQ29uc2VudE5vdEZvdW5kUmVqZWN0aW9uIHsKICAgICAgX190eXBlbmFtZQogICAgICBjb25zZW50SWQKICAgICAgbWVzc2FnZQogICAgfQogICAgLi4uIG9uIE5vdFJlYWNoYWJsZUNvbnNlbnRTdGF0dXNSZWplY3Rpb24gewogICAgICBjdXJyZW50U3RhdHVzCiAgICAgIHVucmVhY2hhYmxlU3RhdHVzCiAgICAgIG1lc3NhZ2UKICAgIH0KICAgIC4uLiBvbiBGb3JiaWRkZW5SZWplY3Rpb24gewogICAgICBfX3R5cGVuYW1lCiAgICAgIG1lc3NhZ2UKICAgIH0KICAgIC4uLiBvbiBDb25zZW50VHlwZU5vdFN1cHBvcnRlZEJ5U2VydmVyQ29uc2VudFJlamVjdGlvbiB7CiAgICAgIF9fdHlwZW5hbWUKICAgICAgbWVzc2FnZQogICAgfQogICAgLi4uIG9uIFNlcnZlckNvbnNlbnROb3RBbGxvd2VkRm9yQ29uc2VudE9wZXJhdGlvblJlamVjdGlvbiB7CiAgICAgIF9fdHlwZW5hbWUKICAgICAgbWVzc2FnZQogICAgfQogICAgLi4uIG9uIFByb2plY3ROb3RGb3VuZFJlamVjdGlvbiB7CiAgICAgIF9fdHlwZW5hbWUKICAgICAgbWVzc2FnZQogICAgfQogICAgLi4uIG9uIFNlcnZlckNvbnNlbnROb3RBbGxvd2VkRm9yUHJvamVjdFJlamVjdGlvbiB7CiAgICAgIF9fdHlwZW5hbWUKICAgICAgbWVzc2FnZQogICAgfQogICAgLi4uIG9uIFNlcnZlckNvbnNlbnRQcm9qZWN0U2V0dGluZ3NOb3RGb3VuZFJlamVjdGlvbiB7CiAgICAgIF9fdHlwZW5hbWUKICAgICAgbWVzc2FnZQogICAgfQogICAgLi4uIG9uIFNlcnZlckNvbnNlbnRQcm9qZWN0Q3JlZGVudGlhbE1pc3NpbmdSZWplY3Rpb24gewogICAgICBfX3R5cGVuYW1lCiAgICAgIG1lc3NhZ2UKICAgIH0KICAgIC4uLiBvbiBTZXJ2ZXJDb25zZW50UHJvamVjdENyZWRlbnRpYWxOb3RGb3VuZFJlamVjdGlvbiB7CiAgICAgIF9fdHlwZW5hbWUKICAgICAgbWVzc2FnZQogICAgfQogICAgLi4uIG9uIFNlcnZlckNvbnNlbnRDcmVkZW50aWFsc05vdFZhbGlkT3JPdXRkYXRlZFJlamVjdGlvbiB7CiAgICAgIF9fdHlwZW5hbWUKICAgICAgbWVzc2FnZQogICAgfQogICAgLi4uIG9uIFNlcnZlckNvbnNlbnRTaWduYXR1cmVOb3RWYWxpZFJlamVjdGlvbiB7CiAgICAgIF9fdHlwZW5hbWUKICAgICAgbWVzc2FnZQogICAgfQogIH0KfQo%3D&tab=api" className="explorer-badge">Open in API Explorer</a>
 
@@ -276,7 +276,7 @@ Plan key rotation during a low-activity period to minimize the impact on your us
 1. **Pause all operations and consents** that use S2S consent before revoking your existing public key.
 1. Go to **Dashboard** > **Developers** > **Server Consent**.
 1. Click **Revoke**.
-1. To install a new public key, **follow the guide** on this page to generate and install your new keys and consent with the new key pair.
+1. To install a new public key, **follow this guide from the start**: generate and install your new keys, then consent with the new key pair.
 
 ![Image of Dashboard server consent page with callouts to revoke](../../../images/users/consent/consent-s2s-revoke-key.png)
 

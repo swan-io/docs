@@ -17,7 +17,8 @@ For when to use consent notifications and how they work, including the Web Banki
 :::info Timeout
 Your integration has two seconds to respond to a consent notification.
 If your response is anything other than an HTTP `200 OK`, or there's no response at all, Swan redirects the user to the standard text message consent flow.
-The fallback applies to all flows, including 3DS, and users can also choose to receive a text message instead with a button on the consent screen.
+The fallback applies to all flows, including 3DS.
+With a button on the consent screen, users can also choose to receive a text message instead.
 This timeout complies with [3-D Secure (3DS)](/payments/concepts/cards/3ds#3ds) requirements.
 :::
 
@@ -86,12 +87,12 @@ Notice the preferred channel `Sms` (line 6).
 
 ![Image of Dashboard consent notification](../../../images/users/consent/consent-notification-dash.png)
 
-Along with a notification, you'll receive an `authorizationUrl` and the `consent` object to display to your user on their mobile.
+Along with a notification, you receive an `authorizationUrl` and the `consent` object to display to your user on their mobile.
 On desktop, Swan displays the `consentUrl`.
 
 While consent is ongoing, the user's mobile displays a looping animation with your accent color and logo.
 
 ## Tips and recommendations {#tips}
 
-- If Swan detects that the user is already on a mobile app, Swan uses a mobile consent flow and doesn't send a text message. This differs from consent notifications, which enable communication between the browser and the mobile app for in-app notification consent instead of text message consent.
-- 3DS always uses text messages regardless of whether you're on desktop or mobile, but you can use consent notifications to optimize 3DS UX by setting `preferredNotificationChannel: App`. When configured, users performing 3DS card payment validation receive an in-app notification instead of a text message, containing a consent link that opens the consent app directly on their phone.
+- If Swan detects that the user is already on a mobile app, Swan uses a mobile consent flow and doesn't send a text message. This differs from consent notifications, which let the browser and the mobile app communicate so the user consents through an in-app notification instead of a text message.
+- 3DS always uses text messages on both desktop and mobile, but you can use consent notifications to optimize 3DS UX by setting `preferredNotificationChannel: App`. With consent notifications configured this way, users validating a 3DS card payment receive an in-app notification instead of a text message. The notification contains a consent link that opens the consent app directly on their phone.

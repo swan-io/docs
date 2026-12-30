@@ -1004,3 +1004,14 @@ The user picked three things on pick pages the same day, and asked for one remov
 - **Open:** the icon of a title beside the tab (the user: "different icons for clarity, if any"), pick page "Icon for a title beside the tab" (round 4: none, by language as built, a tag, an arrow to the block, a dot). Not checked: Safari and Firefox.
 - **Files:** `src/css/custom.css`, `src/theme/CodeBlock/index.js`, `docs/build/test-in-sandbox/sandbox-walkthrough.mdx`, `docs/build/graphql.mdx`, `MIGRATION-MANIFEST.md` (§5), this file.
 - **Sources:** `.claude/handoffs/assets/2026-12-30-code-title/` (`out3/` the round 3 pick page, `out4/` the round 4 pick page, `shots/apply3.json` the drive of the built pages, `shots/census-kw.py` the counts).
+
+### Code block titles: no icon on a title beside the tab (30 December 2026, DOC-1834, at the user's request)
+
+- **Ask:** with the round 3 picks, on the title beside the tab: "different icons for clarity, if any. Pitch it". The title kept the icon by language, so a GraphQL title showed the same brackets as the tab next to it.
+- **Pick** (pick page "Icon for a title beside the tab", five options: none, by language as built, a tag, an arrow to the block, a dot): `{"scope":"code-block-title-icon","round":4,"icon":"none","letters":"A"}`.
+- **Built:** one rule in `src/css/custom.css`, inside the 600 px block of the title beside the tab: the title's `::before` is not displayed. It replaced the rule that coloured that icon.
+- **Left as it is, on purpose:** a title with no tab keeps the tinted bar and its icon; under 600 px a title under a tab is a bar again and keeps its icon, like every other bar.
+- **Proof:** `yarn build` exit 0 (into the scratchpad, `build/` untouched), `yarn test` passed (44 tests). Built pages driven in headless Chrome: on `build/errors-rejections` at 1,440 px the three titles beside a tab have no icon and "No rejection added" still ends 2 px from the block's right edge; the four titles with no tab on that page and "Payload" on `build/test-in-sandbox/sandbox-walkthrough` keep a 15 px icon and the gradient; at 390 px the title is a bar with its icon and the page is 390 px wide. Read on the screenshots.
+- **Not checked:** Safari and Firefox.
+- **Files:** `src/css/custom.css`, `MIGRATION-MANIFEST.md` (§5), this file.
+- **Sources:** `.claude/handoffs/assets/2026-12-30-code-title/` (`out4/` the pick page, `shots/apply4.json` the drive).

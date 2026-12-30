@@ -6,6 +6,9 @@
 //                "start", or "both" when a wide table holds more to that side
 //                (the first column then stays, and the far edge fades).
 //  2. copied()   a code value in a table cell copies on click and says "Copied".
+//  3. filter()   a long table holds a filter box (added at build time by the
+//                plugin): the rows that do not hold the text are hidden, the
+//                count says how many are left, and the text that matched is tinted.
 //
 // With no script a wide table still scrolls in its box.
 import ExecutionEnvironment from "@docusaurus/ExecutionEnvironment";
@@ -83,6 +86,97 @@ function copied(e) {
   navigator.clipboard.writeText(code.textContent).then(() => note(code, "Copied"), () => {});
 }
 
+// ---------- the filter box of a long table ----------
+// The columns keep their width while rows come and go; an empty box gives them
+// back. The widths are read from the first row with one cell per column and
+// held by a <colgroup>, so a header cell that spans columns changes nothing.
+function lock(table, on) {
+  const held = table.querySelector(":scope > colgroup[data-ia-lock]");
+  if (!on) {
+    if (held) held.remove();
+    table.style.width = "";
+    table.style.tableLayout = "";
+    return;
+  }
+  if (held) return;
+  const row = Array.from(table.rows).find((r) => !r.hidden && !r.querySelector("[colspan]"));
+  if (!row) return;
+  const whole = table.getBoundingClientRect().width;
+  if (!whole) return; // a table in a closed tab has no size to hold
+  const group = document.createElement("colgroup");
+  group.setAttribute("data-ia-lock", "");
+  Array.from(row.cells).forEach((cell) => {
+    const col = document.createElement("col");
+    col.style.width = cell.getBoundingClientRect().width + "px";
+    group.appendChild(col);
+  });
+  table.insertBefore(group, table.firstChild);
+  table.style.width = whole + "px";
+  table.style.tableLayout = "fixed";
+}
+// The text that matched is tinted through the CSS Custom Highlight API, so the
+// table's own markup is not touched. A browser without it filters without the tint.
+const matches = new Map();
+function paint() {
+  if (typeof Highlight !== "function" || !window.CSS || !CSS.highlights) return;
+  const all = [];
+  matches.forEach((list, box) => { if (box.isConnected) all.push(...list); else matches.delete(box); });
+  if (all.length) CSS.highlights.set("ia-table-match", new Highlight(...all));
+  else CSS.highlights.delete("ia-table-match");
+}
+function mark(box, rows, q) {
+  const list = [];
+  if (q && typeof Highlight === "function") {
+    rows.forEach((row) => {
+      if (row.hidden) return;
+      const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = node.nodeValue.toLowerCase();
+        for (let i = text.indexOf(q); i !== -1; i = text.indexOf(q, i + q.length)) {
+          const range = document.createRange();
+          range.setStart(node, i);
+          range.setEnd(node, i + q.length);
+          list.push(range);
+        }
+      }
+    });
+  }
+  matches.set(box, list);
+  paint();
+}
+function filter(input) {
+  const box = input.closest(".ia-table");
+  const table = box && box.querySelector(":scope > table");
+  if (!table) return;
+  // a body row holds a <td>: the header is a <thead>, or a first row of <th> cells
+  const rows = Array.from(table.querySelectorAll("tr")).filter((row) => !row.closest("thead") && row.querySelector("td"));
+  const q = input.value.trim().toLowerCase();
+  lock(table, Boolean(q));
+  let left = 0;
+  rows.forEach((row) => {
+    const keep = !q || row.textContent.toLowerCase().includes(q);
+    row.hidden = !keep;
+    if (keep) left += 1;
+  });
+  const count = box.querySelector(".ia-table__count");
+  if (count) count.textContent = q ? `${left} of ${rows.length} rows` : `${rows.length} rows`;
+  box.toggleAttribute("data-empty", !left);
+  mark(box, rows, q);
+}
+function typed(e) {
+  const input = e.target.closest && e.target.closest(".ia-table__filter input");
+  if (input) filter(input);
+}
+// Escape empties the box.
+function pressed(e) {
+  if (e.key !== "Escape") return;
+  const input = e.target.closest && e.target.closest(".ia-table__filter input");
+  if (!input || !input.value) return;
+  input.value = "";
+  filter(input);
+  e.preventDefault();
+}
+
 function start() {
   if (window.ResizeObserver) {
     sizes = new ResizeObserver((entries) => {
@@ -96,6 +190,8 @@ function start() {
   // a new page, or a part of one drawn late (a tab, an opened section): pick up its tables
   new MutationObserver(queue).observe(document.body, { subtree: true, childList: true });
   document.addEventListener("click", copied);
+  document.addEventListener("input", typed);
+  document.addEventListener("keydown", pressed);
 }
 
 if (ExecutionEnvironment.canUseDOM) start();
@@ -103,5 +199,8 @@ if (ExecutionEnvironment.canUseDOM) start();
 export function onRouteDidUpdate() {
   if (!ExecutionEnvironment.canUseDOM) return;
   live = true;
+  // the tints of the page just left go with it
+  matches.clear();
+  paint();
   queue();
 }

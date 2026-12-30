@@ -14,6 +14,7 @@
    With no script a wide table still scrolls: nothing here needs the script to be readable.
 
    A table with 5 rows or more is striped (no script: the stylesheet counts the rows).
+   A table with 15 rows or more holds a filter box, added by the plugin at build time.
 
    The badges and the legend are in src/components/FieldRequirements/styles.css.
    ========================================================================== */
@@ -62,19 +63,23 @@
    (the user's picks of 30 December 2026, round 2: lavender, faint, row lines kept)
    A stripe is a variable on the row, not a background of its own: the row under
    the pointer still wins, and the pinned first column of a wide table (which
-   paints --tb-surface) takes the stripe too. A group row is not counted. A table
+   paints --tb-surface) takes the stripe too. Only rows that hold a <td> are
+   counted (a header written as a first row of <th> cells is not), without the
+   group rows and the rows hidden by the filter box: the rows in view alternate,
+   and the first one is white. A table
    with cells merged down its rows takes no stripes: a merged cell would carry
    the colour of its first row over the rows beside it. */
 .ia-table table tr:not(thead > tr) { background-color: var(--tb-row, transparent); }
-.ia-table table:has(tr:not(thead > tr):nth-child(5)):not(:has([rowspan])) tr:not(thead > tr):nth-child(even of :not([style*="background"])) {
+.ia-table table:has(tr:not(thead > tr):nth-child(5)):not(:has([rowspan])) tr:not(thead > tr):nth-child(even of tr:has(td):not([hidden], [style*="background"])) {
   --tb-row: var(--tb-stripe);
   --tb-surface: var(--tb-stripe);
 }
 
 /* ---------- the header row: the lavender of the code block title bar ---------- */
-/* A table written without a <thead> keeps its headers in a first row of <th> cells. */
+/* A table written without a <thead> keeps its headers in a first row of <th> cells
+   (first-of-type: the filter puts a <colgroup> before the rows while it is in use). */
 .ia-table table thead th,
-.ia-table table:not(:has(thead)) tr:first-child:not(:has(td)) > th {
+.ia-table table:not(:has(thead)) tr:first-of-type:not(:has(td)) > th {
   padding-top: 0.6rem;
   padding-bottom: 0.6rem;
   border-bottom: 1px solid var(--tb-head-line);
@@ -173,8 +178,72 @@
   100% { opacity: 0; transform: translate(-50%, -100%); }
 }
 
+/* ---------- a long table: a filter box, the card's first line ----------
+   (the user's picks of 30 December 2026, round 3: in the card, 15 rows or more)
+   The plugin adds the box at build time; the script hides the rows that do not
+   match (`hidden`) and sets `data-empty` on the card when none is left. */
+.ia-table > .ia-table__tools {
+  /* it stays put while a wide table moves under it */
+  position: sticky;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--tb-head-line);
+  background: var(--tb-surface);
+}
+.ia-table__filter { position: relative; display: flex; flex: 0 1 240px; align-items: center; margin: 0; }
+.ia-table__filter svg {
+  position: absolute;
+  left: 10px;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--ia-ink-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.ia-table__filter input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px 0 30px;
+  border: 1px solid var(--tb-frame);
+  border-radius: 7px;
+  outline: 0;
+  background: #fff;
+  color: var(--ia-ink);
+  font: 400 0.84375rem/1 var(--ifm-font-family-base);
+  transition: border-color var(--ia-feel-fast, 0.12s), box-shadow var(--ia-feel-fast, 0.12s);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.ia-table__filter input::placeholder { color: #8a8e98; }
+.ia-table__filter input:focus {
+  border-color: var(--ifm-color-primary-light);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ifm-color-primary) 16%, transparent);
+}
+.ia-table__count { color: var(--ia-ink-2); font-size: 0.78125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* no row is left */
+.ia-table[data-empty]::after {
+  content: "No row matches.";
+  position: sticky;
+  left: 0;
+  display: block;
+  width: fit-content;
+  padding: 16px 14px;
+  color: var(--ia-ink-2);
+  font-size: 0.875rem;
+}
+/* the last row in view has no line under it */
+.ia-table table tr:not(thead > tr):nth-last-child(1 of :not([hidden])) > :is(th, td) { border-bottom-color: transparent; }
+/* the text that matched */
+::highlight(ia-table-match) { background-color: color-mix(in srgb, #6240b5 20%, #fff); color: inherit; }
+
 /* ---------- on paper: the whole table, no fade, nothing that sticks ---------- */
 @media print {
+  .ia-table > .ia-table__tools { display: none; }
   .ia-table, .ia-table[data-fits] { overflow: visible; -webkit-mask-image: none; mask-image: none; }
   .ia-table table :is(th, td) { position: static !important; }
 }

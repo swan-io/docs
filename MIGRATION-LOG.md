@@ -1075,3 +1075,11 @@ The user picked three things on pick pages the same day, and asked for one remov
 - **Left after the read, with the reason:** samples whose enum is only a sample value (a card cancel reason, a mandate sequence, a notification channel, a country, a document purpose), requests whose heading already names the case (the SEPA transfer modes, the merchant profile queries), and the v1 capital deposit mutation.
 - **Files:** 24 `.mdx` files, `MIGRATION-MANIFEST.md` (§5), this file.
 - **Sources:** `.claude/handoffs/assets/2026-12-30-code-title/shots/` (`census-tabtitles.py`, `census-variants.py`, `apply-round10.py`, `apply10.json`).
+
+### Explorer badge: the block's corner beside the tab is round (30 December 2026, DOC-1834, the user's report)
+
+- **Problem:** the code block under an "Open in API Explorer" tab had a square top-left corner, while its three other corners are round. The redesign had squared it on purpose (the entry "Explorer badge redesign" lists "the square corner of the block under the tab").
+- **Fix:** the rule that squared the corner is removed from `src/css/custom.css`. The tab starts 8 px in and the block's corner is 6.4 px (`--ifm-code-border-radius`), so the corner fits beside the tab. Under a tab label (a title beside the tab, from 600 px up), the theme squares the code's top corners, and the rule that made the right one round now covers the left one too. The tab, its place, and its two inner corners are unchanged.
+- **Proof:** `yarn build` exit 0 (a private generated-files folder, output in the session scratchpad). In headless Chrome on the built pages `/build/authentication/user-access-tokens` (a block with a tab label) and `/payments/guides/payment-operations/get-transaction-id` (a block with no title), at 1,440 px and 390 px: the block and its code both compute a 6.4 px top-left radius, the tab still starts 8 px in and overlaps the block by 1 px; screenshots at four times the pixel density show the round corner, the straight 1.6 px after it, then the tab's inner corner, with no seam. At 390 px the title bar under the tab takes the round corner.
+- **Not checked:** Safari and Firefox.
+- **Files:** `src/css/custom.css`, this file.

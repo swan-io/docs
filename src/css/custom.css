@@ -569,6 +569,67 @@ pre {
   mask: var(--ct-icon) center / contain no-repeat;
 }
 
+/* A title under an Explorer tab sits beside the tab, on the page, at the end
+   of the tab's row (user's pick of 30 December 2026): two headers on one
+   block were one too many. On a narrow screen there is no room beside the
+   tab, so the bar stays. 250px is the tab's width and a gap: the tab's label
+   is the same everywhere. A title that only repeats the keyword ("Mutation",
+   "Query") is not written at all: see the manifest, section 5. */
+@media (min-width: 600px) {
+  .explorer-badge + .theme-code-block {
+    position: relative;
+  }
+
+  .explorer-badge + .theme-code-block > [class*="codeBlockTitle"] {
+    position: absolute;
+    right: 2px;
+    bottom: 100%;
+    max-width: calc(100% - 250px);
+    padding: 0 0 8px;
+    overflow: hidden;
+    border: 0;
+    background: none;
+    color: var(--ifm-color-emphasis-700);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* Text only (user's pick of 30 December 2026): the tab beside it already
+     shows the brackets, so the title only names the example. */
+  .explorer-badge + .theme-code-block > [class*="codeBlockTitle"]::before {
+    display: none;
+  }
+
+  /* The theme squares the code's top corners under a title; with the title
+     gone from the block, the right one is round again. */
+  .explorer-badge + .theme-code-block > [class*="codeBlockTitle"] + [class*="codeBlockContent"] pre {
+    border-top-right-radius: var(--ifm-code-border-radius);
+  }
+}
+
+/* The keyword of a GraphQL operation, as a chip: violet for a mutation, blue
+   for a query (user's pick of 30 December 2026). It is the first word of the
+   first line. The block says which operation it opens with (op-query,
+   op-mutation, op-subscription: src/theme/CodeBlock/index.js), so a query
+   with no name gets its chip too. A block that opens with "type" or "input"
+   keeps the code theme's keyword. The code theme sets the italic inline,
+   hence the !important. The margins take the padding back, so the columns
+   of the code do not move. */
+.theme-code-block:is(.op-query, .op-mutation, .op-subscription) .token-line:first-child .token.keyword:first-child {
+  margin: 0 -6px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(164, 140, 240, 0.22);
+  color: #ddd5fb;
+  font-style: normal !important;
+  font-weight: 600;
+}
+
+.theme-code-block.op-query .token-line:first-child .token.keyword:first-child {
+  background: rgba(110, 200, 255, 0.16);
+  color: #aee0fb;
+}
+
 /* On paper the dark block is not printed: the title takes the page's violet. */
 @media print {
   .theme-code-block > [class*="codeBlockTitle"] {

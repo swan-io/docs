@@ -528,6 +528,59 @@ pre {
   }
 }
 
+/* The title of a code block (a fence with title="...", such as "Payload"):
+   a slim bar with a violet light that fades from the left (DOC-1834, user's
+   pick of 30 December 2026: the tinted bar, with the icon by language). The
+   label takes the type of the Explorer tab. The icon says what the block
+   holds: braces for JSON, brackets for GraphQL, a prompt for the rest. The
+   theme's own title class is hashed, so the selector reads a part of it. */
+.theme-code-block {
+  --ct-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 7 5 5-5 5M12.5 17H19'/%3E%3C/svg%3E");
+}
+
+.theme-code-block.language-json {
+  --ct-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4C7 4 6 5 6 7v2.5C6 11 5 12 3.5 12 5 12 6 13 6 14.5V17c0 2 1 3 3 3M15 4c2 0 3 1 3 3v2.5c0 1.5 1 2.5 2.5 2.5-1.5 0-2.5 1-2.5 2.5V17c0 2-1 3-3 3'/%3E%3C/svg%3E");
+}
+
+.theme-code-block.language-graphql {
+  --ct-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8.5 6.5-5.5 5.5 5.5 5.5M15.5 6.5 21 12l-5.5 5.5'/%3E%3C/svg%3E");
+}
+
+.theme-code-block > [class*="codeBlockTitle"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 0;
+  border-bottom: 1px solid rgba(164, 140, 240, 0.24);
+  background: linear-gradient(90deg, rgba(164, 140, 240, 0.22), rgba(164, 140, 240, 0) 62%);
+  color: #e4defb;
+  font: 600 13.5px/17px var(--ifm-font-family-base);
+  letter-spacing: -0.003em;
+}
+
+.theme-code-block > [class*="codeBlockTitle"]::before {
+  content: "";
+  flex: none;
+  width: 15px;
+  height: 15px;
+  background: #b9a6f5;
+  -webkit-mask: var(--ct-icon) center / contain no-repeat;
+  mask: var(--ct-icon) center / contain no-repeat;
+}
+
+/* On paper the dark block is not printed: the title takes the page's violet. */
+@media print {
+  .theme-code-block > [class*="codeBlockTitle"] {
+    background: none;
+    color: var(--ifm-color-primary);
+  }
+
+  .theme-code-block > [class*="codeBlockTitle"]::before {
+    background: currentColor;
+  }
+}
+
 .tabs-container {
   background: var(--ifm-background-surface-color);
   border-radius: 10px;

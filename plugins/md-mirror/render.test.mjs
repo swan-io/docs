@@ -1141,6 +1141,39 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<[A-Z]/);
   });
 
+  it("renders the blocks of Respond to a fraud report", () => {
+    const out = render(
+      [
+        "<ActionRows>",
+        '<ActionRow icon="ban">**Stop** now.</ActionRow>',
+        '<ActionRow icon="card">**Block** the card.</ActionRow>',
+        "</ActionRows>",
+        "",
+        "<CallerRules>",
+        '<SayLine kind="never">**Don\'t share** anything.</SayLine>',
+        "</CallerRules>",
+        "",
+        '<MessageDraft foot="Replace the words in brackets.">',
+        "",
+        "Hello <Blank>[First name]</Blank>,",
+        "",
+        "To do:",
+        "",
+        "- One.",
+        "- Two.",
+        "",
+        "Kind regards,<br />",
+        "<Blank>[Name]</Blank>",
+        "",
+        "</MessageDraft>",
+      ].join("\n")
+    );
+    expect(out).toMatch(/1\. \*\*Stop\*\* now\.\n2\. \*\*Block\*\* the card\./);
+    expect(out).toMatch(/[-*] \*\*Don't share\*\* anything\./);
+    expect(out).toContain("```text\nHello [First name],\n\nTo do:\n- One.\n- Two.\n\nKind regards,\n[Name]\n```");
+    expect(out).not.toMatch(/<[A-Z]/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

@@ -20,6 +20,7 @@ import * as ChooseIntegration from '@site/src/components/ChooseIntegration';
 import * as Quickstart from '@site/src/components/Quickstart';
 import * as YourProject from '@site/src/components/YourProject';
 import * as ActivateProject from '@site/src/components/ActivateProject';
+import * as RunOperations from '@site/src/components/RunOperations';
 
 // What a page can write without an import. A file taken whole (`import * as`)
 // registers every one of its exports under the export's own name: such a file
@@ -54,4 +55,5 @@ export default {
   ...Quickstart,
   ...YourProject,
   ...ActivateProject,
+  ...RunOperations,
 };

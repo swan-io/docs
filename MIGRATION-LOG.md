@@ -1484,3 +1484,11 @@ The user, on a capture of the "Partial authorization options" table of `build/ev
 - **Words:** every sentence, link, and anchor is kept; the numbers of the step 9 list went. New titles: "Get ready", "Get into Live", "Finish", "You", "Swan". New with the email block: "To", "Include", "Copy the list", "Paste the list in your email, then fill it in." The nine step titles show twice. In step 7, the picture comes before the sentence on credentials.
 - **Checks:** `yarn test` 69 of 69, `yarn build` exit 0, docs-check 0 error and 0 warning; Chrome from 320 to 1440 px wide in light, 1440 in dark; the copied list read in both emails. The page scrolls sideways by 106 px at 1024 and 42 px at 1280, the same as before. Not checked: Safari, Firefox, a real phone.
 - **Files:** the page, `src/components/ActivateProject/index.jsx`, `src/components/Protections/index.jsx`, `src/theme/MDXComponents.js`, `src/css/ia-how.css`, `plugins/md-mirror/blocks/ActivateProject.mjs`, `plugins/md-mirror/blocks/Protections.mjs`, `plugins/md-mirror/blocks/index.mjs`, `plugins/md-mirror/render.test.mjs`, `MIGRATION-MANIFEST.md`, this file.
+
+### Run your operations redrawn (31 December 2026, DOC-1883)
+
+- **Picks:** round 1, `1B 2A 3B 4B 5B`.
+- **What was built:** `src/components/RunOperations` (`<GuideRows>`), with its Markdown renderer and a test. It takes the look of `<Situations>` from Protections. `<HelpLine>` is reused. The built pages of Activate your project, Orias registration, Protections, and Fraud obligations are identical.
+- **Words:** no new word. The heading "Overview" went (its anchor stays), and so did the column titles "Guide" and "Description", four times each. Every guide name, description, and link is kept. In the Markdown mirror, the guides are lists, not tables.
+- **Checks:** `yarn test` 70 of 70, `yarn build` exit 0, docs-check 0 error and 0 warning; Chrome from 320 to 1440 px wide in light, 1440 in dark. Not checked: Safari, Firefox, a real phone.
+- **Files:** the page, `src/components/RunOperations/index.jsx`, `src/theme/MDXComponents.js`, `src/css/ia-how.css`, `plugins/md-mirror/blocks/RunOperations.mjs`, `plugins/md-mirror/blocks/index.mjs`, `plugins/md-mirror/render.test.mjs`, `MIGRATION-MANIFEST.md`, this file.

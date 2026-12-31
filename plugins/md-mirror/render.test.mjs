@@ -1041,6 +1041,19 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<[A-Z]/);
   });
 
+  it("renders the blocks of Run your operations", () => {
+    const out = render(
+      [
+        "<GuideRows>",
+        '<GuideRow icon="grid" title="Navigate" to="/n">The four sections.</GuideRow>',
+        '<GuideRow icon="shield" title="Respond to fraud" to="/f" urgent>How to secure a user.</GuideRow>',
+        "</GuideRows>",
+      ].join("\n")
+    );
+    expect(out).toMatch(/[-*] \[Navigate\]\(\/n\): The four sections\.\n[-*] \[Respond to fraud\]\(\/f\): How to secure a user\./);
+    expect(out).not.toMatch(/<[A-Z]/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

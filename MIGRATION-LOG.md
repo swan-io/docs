@@ -1430,3 +1430,12 @@ The user, on a capture of the "Partial authorization options" table of `build/ev
 - **Words and anchors:** none changed. The Markdown copy leaves the line out.
 - **Checks:** `yarn test` 64 of 64, `yarn build` exit 0, docs-check 0 error and 0 warning; Chrome from 320 to 2560 px wide in light, 1440 in dark, and with reduced motion. Not checked: Safari, Firefox, a real phone.
 - **Files:** `docs/get-started/become-a-partner/protections/fraud-types.mdx`, `src/components/blocks/index.jsx`, `src/css/ia-shell.css`, `plugins/md-mirror/blocks/blocks.mjs`, `MIGRATION-MANIFEST.md`, this file.
+
+### A line before each topic, ten more pages (31 December 2026, DOC-1883)
+
+- **The ask:** "Apply it to every other page that applies, across the repo."
+- **Pages:** the six country requirements (`belgium`, `france`, `germany`, `italy`, `netherlands`, `spain`), `payments/guides/credit-transfers/sepa/schedule-so`, `payments/reference/merchant-rejection-reasons`, `payments/concepts/merchants/statuses`, and `accounts/guides/account-operations/bank-details/using-the-api`. One tag each, no word or anchor changed.
+- **How they were chosen:** a script measured the headings of all 514 built pages, and the close calls were opened. A page qualifies with three or more topics on the same plan, most of them longer than a screen, and no short section after them.
+- **Left out:** `cards/guides/physical/print`, `cards/guides/virtual/add`, and `accounts/concepts/capital-deposits/statuses` (short sections among or after the long ones would get a line too); `payments/guides/merchants/profiles/get-info`, `payments/guides/sandbox/merchants`, and `payments/reference/schemes` (topics of about one screen); guides whose sections are steps.
+- **Checks:** `yarn test` 64 of 64, `yarn build` exit 0; every line completes at the page end at 1440x1400, 2560x2000, and 390x800. Not checked: Safari, Firefox, a real phone.
+- **Found and left:** the ten pages scroll sideways by 2 px at 1440 px wide. On Belgium and the country requirements index it is 42 px at 1280 and 106 px at 1024, the same with the lines hidden.

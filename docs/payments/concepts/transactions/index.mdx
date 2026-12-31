@@ -31,22 +31,22 @@ In the API, you work **primarily with transactions** to get information about pa
 For example, two transactions are required if you try to send a single SEPA Credit Transfer (SCT) payment to an <Term id="ibans">IBAN</Term> that doesn't exist.
 
 * Transaction #1: Funds sent with an outgoing SCT to the SEPA network.
-* Transaction #2: Funds returned with a separate transaction from the target bank.
+* Transaction #2: [Funds returned](/payments/concepts/credit-transfers/sepa/r-transactions#returned) with a separate transaction from the target bank.
 
-Some Dutch terminals complete card transactions through the [Netherlands Maestro fallback](/payments/concepts/cards#transactions), which returns masked Maestro card information.
+Some Dutch terminals complete card transactions through the [Netherlands Maestro fallback](/cards/concepts/physical/maestro-fallback), which returns masked Maestro card information.
 
 ### Transaction ID {#transactions-id}
 
 Each transaction has a **unique transaction ID**.
 
-Retrieve it with the API or on your Dashboard, where you can filter the transactions list by full ID.
+Retrieve it [with the API](/payments/guides/payment-operations/get-transaction-id) or [on your Dashboard](/payments/guides/payment-operations/from-the-dashboard#transaction-id), where you can filter the transactions list by full ID.
 
 ### Sequence number {#sequence-number}
 
 Swan assigns a `sequenceNumber` to every `Booked` transaction.
 Each time a movement is applied to the account's booked balance, the counter increments, so it rises with every new booked transaction.
 It gives you a reliable chronological order.
-`sequenceNumber` returns `null` for all transaction statuses other than `Booked`.
+`sequenceNumber` returns `null` for all [transaction statuses](/payments/concepts/transactions/statuses#transactions-statuses) other than `Booked`.
 `sequenceNumber` is available for transactions booked since the end of July 2025.
 Historical transactions return `null`.
 
@@ -70,7 +70,7 @@ Users can request a [transaction statement](/payments/concepts/transactions/stat
 
 The European Union's [revised Payment Services Directive (PSD2)](https://eur-lex.europa.eu/legal-content/EN/LSU/?uri=celex:32015L2366) regulates how banking interfaces can display transactions.
 To display or share a user's transactions, you need a recent <Term id="consent">consent</Term> from that user.
-With a [user access token](/build/authentication/user-access-tokens#tokens-user), the user performs a [Strong Customer Authentication (SCA)](/users/concepts/consent), valid for 180 days (as required by PSD2).
+With a [user access token](/build/authentication/user-access-tokens#tokens-user), the user performs a [Strong Customer Authentication (SCA)](/users/concepts/consent/sca), valid for 180 days (as required by PSD2).
 With a [project access token](/build/authentication/project-access-tokens#tokens-project), you can list your project's transactions anytime.
 But sharing them with a user still requires that user's SCA within the last 180 days.
 

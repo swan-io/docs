@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { describe, it, expect } from "vitest";
 import { render, normalizeAdmonitions } from "./mdToMarkdown.mjs";
 
@@ -233,6 +234,49 @@ describe("badge mappings", () => {
     expect(out).toContain("- **France**: Intermediary. You register. [Orias](/o)");
     expect(out).toContain("- **Elsewhere**: Agent. Nothing to do. [Status](/s)");
     expect(out).not.toMatch(/<(Question|Partner|Model|Contract|Rate|Commit|Oper|Country)/);
+  });
+
+  it("renders the blocks of Country coverage as text, lists, and tables", () => {
+    const out = render(
+      [
+        "<CoverageMap />",
+        "",
+        "<FeatureLines>",
+        '<FeatureLine icon="card" title="Cards">Virtual and [physical](/p) cards.</FeatureLine>',
+        "</FeatureLines>",
+        "",
+        "<CoverageTable />",
+        "",
+        "| Territory | Accounts |",
+        "| --- | --- |",
+        "| Mayotte | <Eligible /> |",
+        "| Greenland | <Ineligible /> |",
+        "| Dutch | <Available /> |",
+        "",
+        "<AddressExample>",
+        '<AddressLine label="Country" on>France `FRA`</AddressLine>',
+        "",
+        "- Select France.",
+        "",
+        "</AddressExample>",
+      ].join("\n")
+    );
+    expect(out).toContain("30 with accounts, 19 with cards, 6 with local IBANs, 19 with Apple Pay, and 15 with Google Pay.");
+    expect(out).toContain("- **Cards**: Virtual and [physical](/p) cards.");
+    expect(out).toMatch(/\| Belgium +\| Yes +\| Yes +\| `BE` +\| Yes +\| Yes +\|/);
+    expect(out).toMatch(/\| Cyprus +\| Yes +\| Yes +\| No +\| Yes +\| No +\|/);
+    expect(out).toMatch(/\| Mayotte +\| Eligible +\|/);
+    expect(out).toMatch(/\| Greenland +\| Not eligible +\|/);
+    expect(out).toMatch(/\| Dutch +\| Yes +\|/);
+    expect(out).toContain("**Country**: France `FRA`");
+    expect(out).toContain("Select France.");
+    expect(out).not.toMatch(/<(Coverage|Feature|Address|Available|Eligible|Ineligible)/);
+  });
+
+  it("has an outline for every country of the coverage map", () => {
+    const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
+    const codes = read("countries").map((c) => c.code).sort();
+    expect(Object.keys(read("outlines").lands).sort()).toEqual(codes);
   });
 
   it("renders the legends as plain prose, not a component", () => {

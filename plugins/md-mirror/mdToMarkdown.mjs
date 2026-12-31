@@ -29,6 +29,10 @@ const DATA_MODEL_NODES = JSON.parse(
 const DATA_MODEL_STORY = JSON.parse(
   fs.readFileSync(new URL("../../src/components/DataModel/story.json", import.meta.url), "utf8")
 );
+// The countries of <CoverageMap /> and <CoverageTable /> (src/components/CountryCoverage).
+const COUNTRIES = JSON.parse(
+  fs.readFileSync(new URL("../../src/components/CountryCoverage/countries.json", import.meta.url), "utf8")
+);
 import { directive } from "micromark-extension-directive";
 import { directiveFromMarkdown } from "mdast-util-directive";
 import { frontmatter } from "micromark-extension-frontmatter";
@@ -483,6 +487,49 @@ function renderElement(node, ctx) {
     return {
       inline: [],
       blocks: groups.flatMap((g) => [paragraph([strong([text(stringAttr(g, "title") ?? "")])]), ...transformChildrenAuto(g.children, ctx)]),
+    };
+  }
+  // The blocks of Country coverage (DOC-1883, src/components/CountryCoverage).
+  // The map -> its counts; the countries themselves are in the table.
+  if (name === "CoverageMap") {
+    const n = (key) => COUNTRIES.filter((c) => c[key]).length;
+    return {
+      inline: [],
+      blocks: [paragraph([text(`Number of countries: ${COUNTRIES.length} with accounts, ${n("cards")} with cards, ${n("localIbans")} with local IBANs, ${n("applePay")} with Apple Pay, and ${n("googlePay")} with Google Pay.`)])],
+    };
+  }
+  if (name === "CoverageTable") {
+    const row = (cells) => ({ type: "tableRow", children: cells.map((c) => ({ type: "tableCell", children: [typeof c === "string" ? text(c) : c] })) });
+    const yes = (v) => (v ? "Yes" : "No");
+    return {
+      inline: [],
+      blocks: [
+        {
+          type: "table",
+          children: [
+            row(["Country", "Accounts", "Cards", "Local IBANs", "Apple Pay", "Google Pay"]),
+            ...COUNTRIES.map((c) => row([c.name, "Yes", yes(c.cards), c.localIbans ? inlineCode(c.iso2) : "No", yes(c.applePay), yes(c.googlePay)])),
+          ],
+        },
+      ],
+    };
+  }
+  if (["Available", "Eligible", "Ineligible"].includes(name))
+    return { inline: [text({ Available: "Yes", Eligible: "Eligible", Ineligible: "Not eligible" }[name])], blocks: [] };
+  if (name === "FeatureLine" || name === "AddressLine") {
+    const title = stringAttr(node, name === "FeatureLine" ? "title" : "label") ?? "";
+    return { inline: [strong([text(title)]), text(": "), ...transformInline(node.children, ctx).nodes], blocks: [] };
+  }
+  if (name === "FeatureLines" || name === "AddressExample") {
+    const wanted = new Set([name === "FeatureLines" ? "FeatureLine" : "AddressLine"]);
+    const rows = descendantsNamed(node, wanted, new Set([name]));
+    const rest = (node.children ?? []).filter((c) => !rows.includes(c) && !descendantsNamed(c, wanted).length);
+    return {
+      inline: [],
+      blocks: [
+        { type: "list", ordered: false, spread: false, children: rows.map((r) => ({ type: "listItem", spread: false, children: [paragraph(renderElement(r, ctx).inline)] })) },
+        ...transformChildrenAuto(rest, ctx),
+      ],
     };
   }
   if (name === "TypeLegend")

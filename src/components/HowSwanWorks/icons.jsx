@@ -1,6 +1,6 @@
 import React from "react";
 
-// DOC-1883: the icons of How Swan works, of its data model, and of Become a partner. One 24-unit
+// DOC-1883: the icons of How Swan works, of its data model, of Become a partner, and of Country coverage. One 24-unit
 // grid, drawn with the text colour.
 const PATHS = {
   you: <><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V20h13v-7.5"/><path d="M10 20v-4.5h4V20"/></>,
@@ -23,13 +23,16 @@ const PATHS = {
   eye: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></>,
   pen: <><path d="M4 20l1-4.500L16.5 4l3.5 3.500L8.5 19z"/><path d="m14 6.5 3.5 3.5"/></>,
   undo: <><path d="M8.5 5 4 9.5 8.5 14"/><path d="M4 9.500h10a5.5 5.5 0 0 1 0 11h-3"/></>,
+  phone: <><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10 10.5a4 4 0 0 1 4 0M9 8a6.5 6.5 0 0 1 6 0M11 18h2"/></>,
+  check: <><path d="M4.5 12.5 10 18 19.5 6.5"/></>,
+  cross: <><path d="m6 6 12 12M18 6 6 18"/></>,
   arrow: <><path d="M5 12h14M13 6l6 6-6 6"/></>,
   text: <><path d="M4 6h16M4 12h16M4 18h10"/></>,
 };
 
 export default function Icon({ name }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={name === "arrow" ? 2 : 1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={{ arrow: 2, check: 2.6, cross: 2.4 }[name] ?? 1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {PATHS[name]}
     </svg>
   );

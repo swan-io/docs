@@ -60,6 +60,17 @@ import {
   CountryStep,
   CountryOption,
 } from '@site/src/components/BecomePartner';
+import {
+  CoverageMap,
+  FeatureLines,
+  FeatureLine,
+  CoverageTable,
+  Available,
+  Eligible,
+  Ineligible,
+  AddressExample,
+  AddressLine,
+} from '@site/src/components/CountryCoverage';
 
 export default {
   // Re-use the default mapping
@@ -121,4 +132,14 @@ export default {
   Operation,
   CountryStep,
   CountryOption,
+  // DOC-1883: the blocks of Country coverage
+  CoverageMap,
+  FeatureLines,
+  FeatureLine,
+  CoverageTable,
+  Available,
+  Eligible,
+  Ineligible,
+  AddressExample,
+  AddressLine,
 };

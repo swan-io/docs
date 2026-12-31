@@ -1439,3 +1439,12 @@ The user, on a capture of the "Partial authorization options" table of `build/ev
 - **Left out:** `cards/guides/physical/print`, `cards/guides/virtual/add`, and `accounts/concepts/capital-deposits/statuses` (short sections among or after the long ones would get a line too); `payments/guides/merchants/profiles/get-info`, `payments/guides/sandbox/merchants`, and `payments/reference/schemes` (topics of about one screen); guides whose sections are steps.
 - **Checks:** `yarn test` 64 of 64, `yarn build` exit 0; every line completes at the page end at 1440x1400, 2560x2000, and 390x800. Not checked: Safari, Firefox, a real phone.
 - **Found and left:** the ten pages scroll sideways by 2 px at 1440 px wide. On Belgium and the country requirements index it is 42 px at 1280 and 106 px at 1024, the same with the lines hidden.
+
+### Report a vulnerability redrawn (31 December 2026, DOC-1883)
+
+- **Picks:** round 1, `1A 2C 3B 4C`: the introduction as it was, the two lists side by side before "How to report", the email sentence in a box with a button, and a button that copies the key.
+- **What was built:** `<WhenToReport>` and `<KeyToCopy>` (`src/components/Protections`), and an `icon` for `<Tips>`. `<LinkBox>` and `<Donts>` are reused. The copy button now opens a closed box first when the browser refuses the copy, so the selected text can be seen.
+- **Found on the way:** the key was plain text on the page, so a copy lost its line breaks (49 lines arrived as one, seen in Chrome), and the Markdown copy escaped its first dashes. Both are fixed. Whether GPG refuses the one-line key wasn't tested: it isn't installed here.
+- **Words:** nothing lost except the list numbers. New labels: "Email Swan's security team", "Write the email", "Copy the key", "Show the key". The anchor `#report` is kept, and the key matches the original byte for byte in the page and in its Markdown copy.
+- **Checks:** `yarn test` 65 of 65, `yarn build` exit 0, docs-check 0 error and 0 warning; Chrome from 320 to 1440 px wide in light, 1440 in dark. The page scrolls sideways by 59 px at 1024, the same as before. Not checked: Safari, Firefox, a real phone.
+- **Files:** the page, `src/components/Protections/index.jsx`, `src/components/blocks/parts.jsx`, `src/css/ia-how.css`, `plugins/md-mirror/blocks/Protections.mjs`, `plugins/md-mirror/render.test.mjs`, `MIGRATION-MANIFEST.md`, this file.

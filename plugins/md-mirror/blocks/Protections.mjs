@@ -8,8 +8,8 @@ const fakes = (node) =>
   attr(node, "fakes").replace(/[[\]]/g, "").split(", ").flatMap((fake, i) => [...(i ? [text(" or ")] : []), inlineCode(fake)]);
 
 // DOC-1883: the blocks of Protections, of Data protection, of Financial
-// protections, of Fraud obligations, of Common types of fraud, and of Secure
-// your integration (src/components/Protections).
+// protections, of Fraud obligations, of Common types of fraud, of Secure your
+// integration, and of Report a vulnerability (src/components/Protections).
 export default {
   Protects: unwrap,
   // An area -> "**Title**:", then its list; the overlap -> one sentence.
@@ -123,4 +123,8 @@ export default {
   Deadline: (node, k) => asInline([strong([text(attr(node, "title"))]), text(`, remediate within ${attr(node, "time")}: `), ...k.body(node)]),
   ActNow: unwrap,
   ActNowCase: section,
+
+  // Both lists under a bold title: side by side on the page, they weigh the same.
+  WhenToReport: (node, k) => asBlocks(k.find(node, ["Tips", "Donts"]).flatMap((part) => section(part, k).blocks)),
+  KeyToCopy: section,
 };

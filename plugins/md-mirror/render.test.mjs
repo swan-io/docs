@@ -838,6 +838,42 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<[A-Z]/);
   });
 
+  it("renders the blocks of Report a vulnerability, the key with its line breaks", () => {
+    const out = render(
+      [
+        "<WhenToReport>",
+        '<Tips icon="check" title="Please file a report if...">',
+        "",
+        "- You found one.",
+        "",
+        "</Tips>",
+        '<Donts title="Please don\'t file a report if...">',
+        "",
+        "- You need help.",
+        "",
+        "</Donts>",
+        "</WhenToReport>",
+        "",
+        '<KeyToCopy title="Encryption key">',
+        "",
+        "Use this key.",
+        "",
+        "```text",
+        "-----BEGIN KEY-----",
+        "",
+        "ab+/1",
+        "=cd2",
+        "-----END KEY-----",
+        "```",
+        "",
+        "</KeyToCopy>",
+      ].join("\n")
+    );
+    expect(out).toMatch(/\*\*Please file a report if\.\.\.\*\*\n\n[-*] You found one\.\n\n\*\*Please don't file a report if\.\.\.\*\*\n\n[-*] You need help\./);
+    expect(out).toContain("**Encryption key**\n\nUse this key.\n\n```text\n-----BEGIN KEY-----\n\nab+/1\n=cd2\n-----END KEY-----\n```");
+    expect(out).not.toMatch(/<[A-Z]/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

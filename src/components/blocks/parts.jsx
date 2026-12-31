@@ -85,6 +85,8 @@ export function CopyButton({ label = "Copy", target, read = () => target.current
       await navigator.clipboard.writeText(read());
       setSaid("Copied");
     } catch {
+      // A text in a closed <details> can't be selected: open it first.
+      target.current.closest("details")?.setAttribute("open", "");
       const range = document.createRange();
       range.selectNodeContents(target.current);
       window.getSelection().removeAllRanges();

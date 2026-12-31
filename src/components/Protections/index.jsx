@@ -60,6 +60,9 @@ import { Block, CopyButton, GoLink, IconLine, IconTile, PartyCard, elements, gro
 //   <KeptApart><ApartSide tone title>list</ApartSide> twice, then <NeverMix title>text</NeverMix></KeptApart>
 //   <Deadlines><Deadline level="1 | 2 | 3" title time>description</Deadline></Deadlines>
 //   <ActNow><ActNowCase icon title>what to do</ActNowCase></ActNow>
+// and the ones of its page Report a vulnerability:
+//   <WhenToReport><Tips icon title>list</Tips><Donts title>list</Donts></WhenToReport>
+//   <KeyToCopy title>a sentence, then the key in a code fence</KeyToCopy>
 // Protections, Data protection, and Fraud obligations also draw blocks of src/components/blocks.
 // Every one has a renderer in plugins/md-mirror/blocks/Protections.mjs. The
 // styles are in src/css/ia-how.css, with the ones of How Swan works.
@@ -377,7 +380,7 @@ const ListBox = ({ className = "", icon, title, children }) => (
     {children}
   </Block>
 );
-export const Tips = ({ title, children }) => <ListBox icon="shield" title={title}>{children}</ListBox>;
+export const Tips = ({ icon = "shield", title, children }) => <ListBox icon={icon} title={title}>{children}</ListBox>;
 
 // ---------- three ways to make contact, and the technique all three use ----------
 export function ContactNames({ children }) {
@@ -497,3 +500,27 @@ export function Deadline({ level, title, time, children }) {
 // ---------- something happened: what to do ----------
 export const ActNow = group("ft-rows si-now fo-urgent");
 export const ActNowCase = ({ icon, title, children }) => <IconLine icon={icon} title={title}>{children}</IconLine>;
+
+// ---------- when to report, and when not to ----------
+export const WhenToReport = group("ls-two rv-when");
+
+// ---------- an encryption key: a button that copies it, and the key to open ----------
+// The fence keeps the line breaks: a key copied without them isn't the same text.
+export function KeyToCopy({ title, children }) {
+  const key = useRef(null);
+  const parts = elements(children);
+  const fence = parts.pop();
+  return (
+    <Block grid="rv-key">
+      <div className="rv-key__h">
+        <IconTile name="mem" />
+        <div><b>{title}</b><div>{parts}</div></div>
+        <CopyButton label="Copy the key" target={key} />
+      </div>
+      <details>
+        <summary>Show the key</summary>
+        <pre ref={key} className="thin-scrollbar" tabIndex={0}>{fence.props.children.props.children.trim()}</pre>
+      </details>
+    </Block>
+  );
+}

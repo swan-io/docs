@@ -316,6 +316,127 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<(Reading|Note|Restricted|Activity)/);
   });
 
+  it("renders the blocks of License and regulatory status as titled lists", () => {
+    const out = render(
+      [
+        "<PartDoors>",
+        '<PartDoor kind="swan" title="Swan\'s part" to="#license">Holds the license.</PartDoor>',
+        "</PartDoors>",
+        "",
+        '<LicenseCard title="E-money license" by="Held by Swan">',
+        '<LicenseFact label="Overseen by" note="In English: Authority">The [ACPR](/a)</LicenseFact>',
+        "</LicenseCard>",
+        "",
+        "<Roles>",
+        '<Role kind="you" title="What you can do">',
+        "",
+        "- Prepare [orders](/o)",
+        "",
+        "</Role>",
+        "</Roles>",
+        "",
+        "<StatusCards>",
+        '<StatusCard flag="F" country="France" status="Intermediary" page="Orias" to="/o">You register.</StatusCard>',
+        "</StatusCards>",
+      ].join("\n")
+    );
+    expect(out).toContain("[Swan's part](#license): Holds the license.");
+    expect(out).toContain("**E-money license**: Held by Swan");
+    expect(out).toContain("**Overseen by**: The [ACPR](/a) (In English: Authority)");
+    expect(out).toContain("**What you can do**");
+    expect(out).toContain("Prepare [orders](/o)");
+    expect(out).toContain("**France**: You'll operate as a **Intermediary**. You register. [Orias](/o)");
+    expect(out).not.toMatch(/<(Part|License|Role|Status)/);
+  });
+
+  it("renders the blocks of Orias registration as lists, and the sentence to fill in as a quote", () => {
+    const out = render(
+      [
+        "<OriasCard>",
+        '<OriasFact label="What you become" note="Roughly, Agents">An **MOBSP**</OriasFact>',
+        '<SwanHelp kind="cannot" title="What Swan can\'t do">',
+        "",
+        "- Complete the process for you.",
+        "",
+        "</SwanHelp>",
+        "</OriasCard>",
+        "",
+        "<Waits>",
+        '<Wait kind="you" title="A few hours">Your part</Wait>',
+        "</Waits>",
+        "",
+        "<Lanes>",
+        '<LaneStep kind="you" to="#info-1">Email Swan</LaneStep>',
+        '<LaneStep kind="orias" to="#orias-review">Reviews</LaneStep>',
+        "</Lanes>",
+        "",
+        "<ProofDocs>",
+        '<ProofDoc icon="cert" from="swan" title="Mandate certificate" fr="Attestation de mandat">',
+        "",
+        "See [step 3.3](#registration-3).",
+        "",
+        "</ProofDoc>",
+        "</ProofDocs>",
+        "",
+        "<ProofRoutes>",
+        '<ProofRoute icon="school" title="Training" fr="Formation" proof="a certificate">',
+        "",
+        "- Reasonable length",
+        "",
+        "</ProofRoute>",
+        "</ProofRoutes>",
+        "",
+        "<StepSide>",
+        "<StepText>",
+        "",
+        "1. Read the box.",
+        "",
+        '<Answers from="2">',
+        '<Answer choose="Accessoire">Secondary.</Answer>',
+        '<Answer choose="Oui">Yes.</Answer>',
+        "</Answers>",
+        "",
+        "4. Click **Next**.",
+        "",
+        "</StepText>",
+        "<Shot>",
+        "",
+        "![A form](./form.png)",
+        "",
+        "</Shot>",
+        "</StepSide>",
+        "",
+        "<Moments>",
+        '<Moment kind="swan" title="Swan registers you">As an *MOBSP*.</Moment>',
+        "</Moments>",
+        "",
+        '<HelpLine title="No updates?">Call [Orias](/o).</HelpLine>',
+        "",
+        "<FillIn>",
+        "",
+        '<Blank label="Your brand">MyBrand</Blank>, inscrit sous le numéro <Blank label="Orias number">XXXXX</Blank>.',
+        "",
+        "</FillIn>",
+      ].join("\n")
+    );
+    expect(out).toContain("**What you become**: An **MOBSP** (Roughly, Agents)");
+    expect(out).toContain("**What Swan can't do**");
+    expect(out).toContain("**A few hours**: Your part");
+    expect(out).toContain("1. **You**: [Email Swan](#info-1)");
+    expect(out).toContain("2. **Orias**: [Reviews](#orias-review)");
+    expect(out).toContain("**Mandate certificate** (Attestation de mandat), from Swan");
+    expect(out).toContain("**Training** (Formation)");
+    expect(out).toContain("Proof: a certificate");
+    expect(out).toContain("2) Choose **Accessoire**: Secondary.");
+    expect(out).toContain("3) Choose **Oui**: Yes.");
+    expect(out).toContain("4. Click **Next**.");
+    expect(out).toContain("![A form](");
+    expect(out).toContain("**Swan registers you**. As an _MOBSP_.");
+    expect(out).toContain("**No updates?** Call [Orias](/o).");
+    expect(out).toContain("> MyBrand, inscrit sous le numéro XXXXX.");
+    expect(out).not.toMatch(/<(Orias|Swan|Wait|Lane|Proof|Step|Shot|Answer|Moment|Help|Fill|Blank)/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

@@ -544,6 +544,82 @@ function renderElement(node, ctx) {
     const notes = descendantsNamed(node, new Set(["Note"]), new Set([name]));
     return { inline: [], blocks: notes.map((n) => paragraph(renderElement(n, ctx).inline)) };
   }
+  // The blocks of License and regulatory status (DOC-1883, src/components/LicenseStatus).
+  if (["PartDoor", "LicenseFact", "StatusCard"].includes(name)) {
+    const attr = (k) => stringAttr(node, k) ?? "";
+    const body = transformInline(node.children, ctx).nodes;
+    const row = {
+      PartDoor: () => [link(attr("to"), [text(attr("title"))]), text(": "), ...body],
+      LicenseFact: () => [strong([text(attr("label"))]), text(": "), ...body, ...(attr("note") ? [text(` (${attr("note")})`)] : [])],
+      StatusCard: () => [strong([text(attr("country"))]), text(": You'll operate as a "), strong([text(attr("status"))]), text(". "), ...body, text(" "), link(attr("to"), [text(attr("page"))])],
+    }[name];
+    return { inline: row(), blocks: [] };
+  }
+  if (["PartDoors", "LicenseCard", "StatusCards"].includes(name)) {
+    const rows = descendantsNamed(node, new Set(["PartDoor", "LicenseFact", "StatusCard"]), new Set([name]));
+    const title = stringAttr(node, "title");
+    return {
+      inline: [],
+      blocks: [
+        ...(title ? [paragraph([strong([text(title)]), text(`: ${stringAttr(node, "by") ?? ""}`)])] : []),
+        { type: "list", ordered: false, spread: false, children: rows.map((r) => ({ type: "listItem", spread: false, children: [paragraph(renderElement(r, ctx).inline)] })) },
+      ],
+    };
+  }
+  if (name === "Roles") {
+    const groups = descendantsNamed(node, new Set(["Role"]), new Set([name]));
+    return {
+      inline: [],
+      blocks: groups.flatMap((g) => [paragraph([strong([text(stringAttr(g, "title") ?? "")])]), ...transformChildrenAuto(g.children, ctx)]),
+    };
+  }
+  // The blocks of Orias registration (DOC-1883, src/components/OriasRegistration).
+  if (["OriasFact", "Wait", "LaneStep", "Answer", "Moment", "HelpLine", "Blank"].includes(name)) {
+    const attr = (k) => stringAttr(node, k) ?? "";
+    const WHO = { you: "You", swan: "Swan", orias: "Orias" };
+    const body = transformInline(node.children, ctx).nodes;
+    const row = {
+      OriasFact: () => [strong([text(attr("label"))]), text(": "), ...body, ...(attr("note") ? [text(` (${attr("note")})`)] : [])],
+      Wait: () => [strong([text(attr("title"))]), text(": "), ...body],
+      LaneStep: () => [strong([text(WHO[attr("kind")])]), text(": "), link(attr("to"), body)],
+      Answer: () => [text("Choose "), strong([text(attr("choose"))]), text(": "), ...body],
+      Moment: () => [strong([text(attr("title"))]), text(". "), ...body],
+      HelpLine: () => [strong([text(attr("title"))]), text(" "), ...body],
+      Blank: () => body,
+    }[name]();
+    return name === "HelpLine" ? { inline: [], blocks: [paragraph(row)] } : { inline: row, blocks: [] };
+  }
+  if (["OriasCard", "Waits", "Lanes", "Answers", "Moments"].includes(name)) {
+    const rows = descendantsNamed(node, new Set(["OriasFact", "Wait", "LaneStep", "Answer", "Moment"]), new Set([name]));
+    const helps = descendantsNamed(node, new Set(["SwanHelp"]), new Set([name]));
+    return {
+      inline: [],
+      blocks: [
+        {
+          type: "list",
+          ordered: ["Lanes", "Answers", "Moments"].includes(name),
+          start: Number(stringAttr(node, "from") ?? 1),
+          spread: false,
+          children: rows.map((r) => ({ type: "listItem", spread: false, children: [paragraph(renderElement(r, ctx).inline)] })),
+        },
+        ...helps.flatMap((h) => [paragraph([strong([text(stringAttr(h, "title") ?? "")])]), ...transformChildrenAuto(h.children, ctx)]),
+      ],
+    };
+  }
+  if (name === "ProofDoc" || name === "ProofRoute") {
+    const attr = (k) => stringAttr(node, k);
+    const from = attr("from");
+    return {
+      inline: [],
+      blocks: [
+        paragraph([strong([text(attr("title") ?? "")]), text(`${attr("fr") ? ` (${attr("fr")})` : ""}${from ? `, from ${from === "swan" ? "Swan" : "you"}` : ""}`)]),
+        ...transformChildrenAuto(node.children, ctx),
+        ...(attr("proof") ? [paragraph([text(`Proof: ${attr("proof")}`)])] : []),
+      ],
+    };
+  }
+  if (["ProofDocs", "ProofRoutes", "StepSide", "StepText", "Shot"].includes(name)) return { inline: [], blocks: transformChildrenAuto(node.children, ctx) };
+  if (name === "FillIn") return { inline: [], blocks: [blockquote(transformChildrenAuto(node.children, ctx))] };
   if (name === "TypeLegend")
     return {
       inline: [],

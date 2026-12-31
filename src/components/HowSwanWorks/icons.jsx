@@ -1,7 +1,7 @@
 import React from "react";
 
-// DOC-1883: the icons of How Swan works, of its data model, of Become a partner, of Country coverage, and of Restricted
-// businesses. One 24-unit grid, drawn with the text colour.
+// DOC-1883: the icons of How Swan works, of its data model, of Become a partner, of Country coverage, of Restricted
+// businesses, of License and regulatory status, and of Orias registration. One 24-unit grid, drawn with the text colour.
 const PATHS = {
   you: <><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V20h13v-7.5"/><path d="M10 20v-4.5h4V20"/></>,
   user: <><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20c.6-4 3.4-6 7.2-6s6.6 2 7.2 6"/></>,
@@ -46,11 +46,18 @@ const PATHS = {
   rocket: <><path d="M9 15c-1-1-1-1-2.5-1.5C8 8 12 3.5 20.5 3.5 20.5 12 16 16 10.5 17.5 10 16 10 16 9 15zM6.5 13.5 3.5 13l3-4 3-.5M10.5 17.5l.5 3 4-3 .5-3M5 19l-1.5 1.5"/><circle cx="14.5" cy="9.5" r="1.7"/></>,
   grid: <><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><path d="M16.75 13.5V20M13.5 16.75H20"/></>,
   text: <><path d="M4 6h16M4 12h16M4 18h10"/></>,
+  doc: <><path d="M13 3.5H6.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M13 3.5V8h4.5M8 12.5h6M8 16h6"/></>,
+  cert: <><rect x="3.5" y="4" width="17" height="12" rx="2"/><path d="M7 8h7M7 11.5h4"/><circle cx="16" cy="14.5" r="2.7"/><path d="m14.5 17-.8 4 2.3-1.3 2.3 1.3-.8-4"/></>,
+  medal: <><circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"/></>,
+  school: <><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c1.5 1.5 3.3 2.2 5.5 2.2s4-.7 5.5-2.2v-4.5M21.5 9.5v5"/></>,
+  call: <><path d="M6 3.5h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2 4.5 1.5v3a2.5 2.5 0 0 1-2.5 2.5A14.5 14.5 0 0 1 3.5 6 2.5 2.5 0 0 1 6 3.5z"/></>,
+  expand: <><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></>,
+  copy: <><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 5.5v-1a1 1 0 0 0-1-1h-10a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></>,
 };
 
 export default function Icon({ name }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={{ arrow: 2, check: 2.6, cross: 2.4, dice: 2.1, adult: 1.6 }[name] ?? 1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={{ arrow: 2, expand: 2, check: 2.6, cross: 2.4, dice: 2.1, adult: 1.6 }[name] ?? 1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {PATHS[name]}
     </svg>
   );

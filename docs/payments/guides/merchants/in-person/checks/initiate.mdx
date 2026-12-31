@@ -3,7 +3,7 @@ title: Initiate a transaction
 audience:
   - dev
 related:
-  - /payments/concepts/merchants
+  - /payments/concepts/merchants/french-checks
 ---
 
 # Initiate a transaction with French checks
@@ -11,21 +11,21 @@ related:
 Declare each check your merchant receives so Swan can verify it against the FNCI register and process the <Term id="payments">payment</Term>.
 
 :::tip Prerequisites
-- Merchant's account status: any except `Closing`, `Suspended`, or `Closed`
-- Merchant profile status: `Enabled`
-- Check payment method status: `Enabled`
-- A [project access token](/build/authentication/project-access-tokens#tokens-project), or a [user access token](/build/authentication/user-access-tokens#tokens-user) with the `canManageAccountMembership` membership permission
+- Merchant's [account status](/accounts/concepts/account/statuses#statuses): any except `Closing`, `Suspended`, or `Closed`
+- [Merchant profile status](/payments/concepts/merchants/statuses#profile-statuses): `Enabled`
+- Check [payment method status](/payments/concepts/merchants/statuses#method-statuses): `Enabled`
+- A [project access token](/build/authentication/project-access-tokens#tokens-project), or a [user access token](/build/authentication/user-access-tokens#tokens-user) with the `canManageAccountMembership` [membership permission](/accounts/reference/memberships/membership-permissions#permissions)
 :::
 
 ## Guide {#guide}
 
-1. Call `initiateCheckMerchantPayment`, completing all mandatory fields: `amount` (`value` and `currency`), `cmc7`, `rlmcKey`, and `merchantProfileId` (lines 2-7).
+1. Call `initiateCheckMerchantPayment`, completing all [mandatory fields](/payments/concepts/merchants/french-checks#fields): `amount` (`value` and `currency`), `cmc7`, `rlmcKey`, and `merchantProfileId` (lines 2-7).
 1. Optionally, add a `label` and a `reference` (not shown). The `label` is shown on the merchant's bank statement. It defaults to `Check N°` followed by the first 7 characters of the CMC7.
 1. Add the `InitiateCheckMerchantPaymentSuccessPayload` (line 10).
 1. Add `checkMerchantPayment` to the success payload (line 12).
 1. Add the `fnciInfo` to the success payload (lines 15-21). Refer to [French check verification (FNCI)](/payments/concepts/merchants/fnci) for the results and what to do with them.
 1. Add `CheckRejection` (line 24), then add the `fnciInfo` (lines 27-33).
-1. Add other rejections (not shown).
+1. Add other [rejections](/build/errors-rejections#using-rejections) (not shown).
 
 ### Mutation {#mutation}
 

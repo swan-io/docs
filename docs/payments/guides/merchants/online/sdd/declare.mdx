@@ -3,7 +3,7 @@ title: Declare a payment mandate
 audience:
   - dev
 related:
-  - /payments/concepts/merchants
+  - /payments/concepts/merchants/mandates
 ---
 
 # Declare a payment mandate for SEPA Direct Debit
@@ -14,13 +14,13 @@ Each debtor must have their own payment mandate.
 [Review the requirements](/payments/concepts/merchants/mandates#sdd) for SEPA <Term id="direct-debit">Direct Debit</Term> payment mandates if needed.
 
 :::tip Prerequisites
-- Debtor's account status, if the debtor has a Swan account: any except `Closing` or `Closed`
-- Merchant profile status: `Enabled`
+- Debtor's [account status](/accounts/concepts/account/statuses#statuses), if the debtor has a Swan account: any except `Closing` or `Closed`
+- [Merchant profile status](/payments/concepts/merchants/statuses#profile-statuses): `Enabled`
 - The SEPA Direct Debit payment method the mandate is attached to (Core or B2B): `Enabled`
 - [B2B only] Debtor's account type: `Company`
-- Mandate includes a SEPA Creditor Identifier (SCI)
+- Mandate includes a [SEPA Creditor Identifier (SCI)](/payments/concepts/merchants/sepa-direct-debit#sci)
 - Mandate includes a Unique Mandate Reference (UMR), and the UMR and SCI combination is unique
-- A [project access token](/build/authentication/project-access-tokens#tokens-project), or a [user access token](/build/authentication/user-access-tokens#tokens-user) with the `canManageAccountMembership` membership permission
+- A [project access token](/build/authentication/project-access-tokens#tokens-project), or a [user access token](/build/authentication/user-access-tokens#tokens-user) with the `canManageAccountMembership` [membership permission](/accounts/reference/memberships/membership-permissions#permissions)
 :::
 
 ## Guide {#guide}
@@ -32,7 +32,7 @@ Each debtor must have their own payment mandate.
 1. Choose the language and signature date for the mandate (lines 6-7).
 1. Add information about the debtor, including `name`, `IBAN`, and their `country` of residence (lines 9-11).
 1. Optionally, add a `name` (line 13). It's only a label, such as the [mandate title](/payments/concepts/merchants/mandates#sdd-info). The scheme comes from the `paymentMethodId` you pass (a Core or B2B payment method).
-1. Add the validations and rejections that help you, and optional information such as a `reference` for your internal use.
+1. Add the validations and [rejections](/build/errors-rejections#using-rejections) that help you, and optional information such as a `reference` for your internal use.
 1. B2B only: ask the debtor to [declare the mandate to their bank](/payments/concepts/merchants/mandates#sdd-declare).
 
 Swan creates the mandate with the status `Enabled`. You can use it immediately. `executedAt` records the last transaction executed against it.

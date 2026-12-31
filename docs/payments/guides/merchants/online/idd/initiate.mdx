@@ -3,30 +3,30 @@ title: Initiate a transaction
 audience:
   - dev
 related:
-  - /payments/concepts/merchants
+  - /payments/concepts/merchants/internal-direct-debit
 ---
 
 # Initiate an Internal Direct Debit transaction
 
 :::tip Prerequisites
-- Debtor's account status: any except `Closing` or `Closed`
-- Merchant profile status: `Enabled`
-- Payment method status: `Enabled`
+- Debtor's [account status](/accounts/concepts/account/statuses#statuses): any except `Closing` or `Closed`
+- [Merchant profile status](/payments/concepts/merchants/statuses#profile-statuses): `Enabled`
+- [Payment method status](/payments/concepts/merchants/statuses#method-statuses): `Enabled`
 - <Term id="direct-debit">Direct debit</Term> <Term id="payment-mandates">payment mandate</Term> status: `Enabled`
 - Debtor and <Term id="merchants">merchant</Term> have accounts in the same Swan project
 - [B2B only] Debtor's account type: `Company`
-- A [project access token](/build/authentication/project-access-tokens#tokens-project), or a [user access token](/build/authentication/user-access-tokens#tokens-user) with the `canManageAccountMembership` membership permission
+- A [project access token](/build/authentication/project-access-tokens#tokens-project), or a [user access token](/build/authentication/user-access-tokens#tokens-user) with the `canManageAccountMembership` [membership permission](/accounts/reference/memberships/membership-permissions#permissions)
 :::
 
 ## Guide {#guide}
 
 1. Call the `initiateMerchantPaymentCollection` mutation.
-1. Add an `idempotencyKey` to prevent duplicate <Term id="payments">payments</Term> (line 4). Refer to the [idempotency guide](/build/idempotency) for more information.
+1. Add [an `idempotencyKey`](/build/idempotency) to prevent duplicate <Term id="payments">payments</Term> (line 4).
 1. Include the amount `value` and `currency` (line 5).
-1. Choose `internalDirectDebit` (line 6), and add the payment `mandateId` (line 7) from the [declare a payment mandate](./declare.mdx) guide.
-1. Optional: set `requestedExecutionAt` (line 8). Refer to the Dates note in the Mutation section.
+1. Choose `internalDirectDebit` (line 6), and add the payment `mandateId` (line 7) from the [declare a payment mandate](/payments/guides/merchants/online/idd/declare) guide.
+1. Optional: set `requestedExecutionAt` (line 8). Refer to the [Dates note](#mutation).
 1. Add the `InitiateMerchantPaymentCollectionSuccessPayload` success payload (line 12).
-1. Add the validations and rejections that help you, and optional information such as a `reference` for your internal use.
+1. Add the validations and [rejections](/build/errors-rejections#using-rejections) that help you, and optional information such as a `reference` for your internal use.
 
 ## Mutation {#mutation}
 

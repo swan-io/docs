@@ -60,6 +60,11 @@ const PATHS = {
   both: <><circle cx="9" cy="12" r="5.8"/><circle cx="15" cy="12" r="5.8"/></>,
   code: <><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5"/></>,
   bug: <><rect x="7.5" y="8" width="9" height="12" rx="4.5"/><path d="M9 8a3 3 0 0 1 6 0M12 12v8M3.5 13h4M16.5 13h4M4.5 7l3.3 2.5M19.5 7l-3.3 2.5M4.5 19.5 7.8 17M19.5 19.5 16.2 17"/></>,
+  chat: <><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></>,
+  help: <><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></>,
+  pulse: <><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></>,
+  trust: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></>,
+  map: <><polygon points="1 6 8 3 16 6 23 3 23 18 16 21 8 18 1 21 1 6"/><line x1="8" y1="3" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="21"/></>,
 };
 
 export default function Icon({ name }) {

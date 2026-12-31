@@ -1174,6 +1174,24 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<[A-Z]/);
   });
 
+  it("renders the blocks of Get help", () => {
+    const out = render(
+      [
+        "<GuideRows>",
+        '<GuideRow icon="chat" title="Talk" to="https://a.io/t" address="a.io/t">Sales questions.</GuideRow>',
+        "</GuideRows>",
+        "",
+        "<HelpCards>",
+        '<HelpCard icon="pulse" title="Status" to="https://s.io/" address="s.io">Incidents.</HelpCard>',
+        '<HelpCard icon="map" title="Roadmap" to="https://r.io/" address="r.io">What is next.</HelpCard>',
+        "</HelpCards>",
+      ].join("\n")
+    );
+    expect(out).toMatch(/[-*] \[Talk\]\(https:\/\/a\.io\/t\): Sales questions\./);
+    expect(out).toMatch(/[-*] \[Status\]\(https:\/\/s\.io\/\): Incidents\.\n[-*] \[Roadmap\]\(https:\/\/r\.io\/\): What is next\./);
+    expect(out).not.toMatch(/<[A-Za-z]/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

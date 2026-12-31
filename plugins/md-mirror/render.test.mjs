@@ -1054,6 +1054,56 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<[A-Z]/);
   });
 
+  it("renders the blocks of Navigate your Dashboard", () => {
+    const out = render(
+      [
+        "<DashboardSections>",
+        '<DashboardSection icon="grid" title="Data" to="#data">Daily work</DashboardSection>',
+        '<DashboardSection title="Toggle">Switch</DashboardSection>',
+        "</DashboardSections>",
+        "",
+        "<RoleCards>",
+        '<RoleCard kind="you" title="You">',
+        "",
+        "- Branding",
+        "",
+        "</RoleCard>",
+        "</RoleCards>",
+        "",
+        "<SettingOwners>",
+        '<SettingOwner kind="user" icon="code" title="Developers">',
+        '<Setting title="Redirect URIs">The URLs</Setting>',
+        "</SettingOwner>",
+        "</SettingOwners>",
+        "",
+        "<ActionPaths>",
+        '<ActionPath action="Cancel" to="/c">**Data** > open it with the status `Upcoming` > **Cancel**</ActionPath>',
+        '<ActionPath action="Track">**Data** > select the user</ActionPath>',
+        "</ActionPaths>",
+        "",
+        "<ReadingNotes list>",
+        '<Note icon="undo" caution>One.</Note>',
+        '<Note icon="user" caution>Two.</Note>',
+        "</ReadingNotes>",
+        "",
+        "<SupportLists>",
+        '<SupportList icon="doc" title="Include in your request:">',
+        "",
+        "- Account ID",
+        "",
+        "</SupportList>",
+        "</SupportLists>",
+      ].join("\n")
+    );
+    expect(out).toMatch(/[-*] \[Data\]\(#data\): Daily work\n[-*] \*\*Toggle\*\*: Switch/);
+    expect(out).toMatch(/\*\*You\*\*\n\n[-*] Branding/);
+    expect(out).toMatch(/\*\*Developers\*\*\n\n[-*] \*\*Redirect URIs\*\*: The URLs/);
+    expect(out).toMatch(/[-*] \[Cancel\]\(\/c\): \*\*Data\*\* > open it with the status `Upcoming` > \*\*Cancel\*\*\n[-*] Track: \*\*Data\*\* > select the user/);
+    expect(out).toMatch(/[-*] One\.\n[-*] Two\./);
+    expect(out).toMatch(/\*\*Include in your request:\*\*\n\n[-*] Account ID/);
+    expect(out).not.toMatch(/<[A-Z]/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

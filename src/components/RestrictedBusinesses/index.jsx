@@ -30,6 +30,7 @@ const Kind = createContext("prohibited");
 const Colon = () => <span className="cc-sr">: </span>;
 
 // ---------- sentences beside an icon ----------
+// `list`: the notes end the sentence before them, so the Markdown mirror writes them as a list.
 export const ReadingNotes = group("rb-read");
 export const NoteCards = group("rb-three");
 export function Note({ icon, title, caution, children }) {

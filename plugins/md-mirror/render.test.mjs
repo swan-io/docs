@@ -874,6 +874,52 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<[A-Z]/);
   });
 
+  it("renders the blocks of Choose your integration", () => {
+    const out = render(
+      [
+        "<Ways>",
+        '<Way kind="web" title="No-code" to="#no-code">Ready-made</Way>',
+        "<AlsoUse>You'll also use the **Dashboard**.</AlsoUse>",
+        "</Ways>",
+        "",
+        '<Customization title="Customization">',
+        "",
+        "One accent color.",
+        "",
+        "</Customization>",
+        "",
+        "<Reasons>",
+        '<Reason icon="pen">You need to **customize**.</Reason>',
+        "</Reasons>",
+        "",
+        "<TechStacks>",
+        "<TechStack>",
+        "",
+        "### Frontend {#front}",
+        "",
+        '<Tech title="React" to="https://react.dev/">UI library</Tech>',
+        '<Tech title="URQL" to="https://urql.dev/">GraphQL client</Tech>',
+        "",
+        "</TechStack>",
+        "</TechStacks>",
+        "",
+        "<MethodTable>",
+        "",
+        "| Priority | Method |",
+        "| --- | --- |",
+        "| **Quick** | [Full API](#full-api) |",
+        "",
+        "</MethodTable>",
+      ].join("\n")
+    );
+    expect(out).toMatch(/[-*] \[No-code\]\(#no-code\): Ready-made\n\nYou'll also use the \*\*Dashboard\*\*\./);
+    expect(out).toContain("**Customization**\n\nOne accent color.");
+    expect(out).toMatch(/[-*] You need to \*\*customize\*\*\./);
+    expect(out).toMatch(/### Frontend\n\n[-*] \[React\]\(https:\/\/react\.dev\/\): UI library\n[-*] \[URQL\]/);
+    expect(out).toMatch(/\| \*\*Quick\*\* +\| \[Full API\]\(#full-api\) \|/);
+    expect(out).not.toMatch(/<[A-Z]/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

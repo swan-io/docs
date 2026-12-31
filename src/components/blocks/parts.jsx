@@ -65,6 +65,38 @@ export function Fact({ label, note, children }) {
   );
 }
 
+// The drawing of an interface: "api", "dashboard", "web", or "frontend". It
+// repeats the title beside it, so screen readers skip it.
+const THUMBS = {
+  api: (
+    <span className="hw-th hw-th--api" aria-hidden="true">
+      <i><b>query</b> {"{"}</i>
+      <i>{"\u00a0\u00a0"}<em>accounts</em> {"{"}</i>
+      <i>{"\u00a0\u00a0\u00a0\u00a0..."}</i>
+    </span>
+  ),
+  dashboard: (
+    <span className="hw-th hw-th--dash" aria-hidden="true">
+      <span>
+        {[38, 62, 48, 84, 70].map((h) => <u key={h} style={{ height: `${h}%` }} />)}
+      </span>
+    </span>
+  ),
+  web: (
+    <span className="hw-th hw-th--web" aria-hidden="true">
+      <span><s /><b /><i /><i /><i /></span>
+    </span>
+  ),
+  frontend: (
+    <span className="hw-th hw-th--open" aria-hidden="true">
+      <span><b /><i /></span>
+      <span><b /><i /></span>
+      <span><b /><i /></span>
+    </span>
+  ),
+};
+export const Thumb = ({ kind }) => THUMBS[kind];
+
 // The button that ends a card: the name of a page, then an arrow.
 export function GoLink({ to, children }) {
   return <Link className="bp-go" to={to}>{children}<Icon name="arrow" /></Link>;

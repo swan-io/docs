@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "@docusaurus/Link";
 import Icon from "@site/src/components/blocks/icons";
-import { Block, PartyCard, elements, group } from "@site/src/components/blocks/parts";
+import { Block, PartyCard, Thumb, elements, group } from "@site/src/components/blocks/parts";
 
 // DOC-1883: the blocks of /get-started/how-swan-works. The words stay in the
 // page as Markdown; these components only draw them:
@@ -42,35 +42,6 @@ export function UserConsent({ title, children }) {
   );
 }
 
-const THUMBS = {
-  api: (
-    <span className="hw-th hw-th--api" aria-hidden="true">
-      <i><b>query</b> {"{"}</i>
-      <i>{"\u00a0\u00a0"}<em>accounts</em> {"{"}</i>
-      <i>{"\u00a0\u00a0\u00a0\u00a0..."}</i>
-    </span>
-  ),
-  dashboard: (
-    <span className="hw-th hw-th--dash" aria-hidden="true">
-      <span>
-        {[38, 62, 48, 84, 70].map((h) => <u key={h} style={{ height: `${h}%` }} />)}
-      </span>
-    </span>
-  ),
-  web: (
-    <span className="hw-th hw-th--web" aria-hidden="true">
-      <span><s /><b /><i /><i /><i /></span>
-    </span>
-  ),
-  frontend: (
-    <span className="hw-th hw-th--open" aria-hidden="true">
-      <span><b /><i /></span>
-      <span><b /><i /></span>
-      <span><b /><i /></span>
-    </span>
-  ),
-};
-
 export const Surfaces = group("hw-doors");
 export function SurfaceGroup({ title, children }) {
   return (
@@ -83,7 +54,7 @@ export function SurfaceGroup({ title, children }) {
 export function Surface({ kind, title, to, children }) {
   return (
     <Link className="hw-door" to={to}>
-      {THUMBS[kind]}
+      <Thumb kind={kind} />
       <span className="hw-door__b">
         <b>{title}<span><Icon name="arrow" /></span></b>
         <span className="hw-door__d">{children}</span>

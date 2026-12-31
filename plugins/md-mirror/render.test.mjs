@@ -273,6 +273,49 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<(Coverage|Feature|Address|Available|Eligible|Ineligible)/);
   });
 
+  it("keeps every word of the blocks of Restricted businesses", () => {
+    const out = render(
+      [
+        "<ReadingNotes>",
+        '<Note icon="list">Use this list.</Note>',
+        '<Note icon="warn" title="List may change" caution>Swan may update it.</Note>',
+        "</ReadingNotes>",
+        "",
+        "<RestrictedActivities>",
+        "",
+        "- [Not supported](#no): Prohibited.",
+        "",
+        '<ActivityGroup kind="prohibited">',
+        "",
+        "## Not supported {#no}",
+        "",
+        '<ActivityCategory icon="crypto">',
+        "",
+        '<span id="old" className="ia-old-id" />',
+        "",
+        "### Crypto {#no-crypto}",
+        "",
+        "- Crypto ATMs: Machines.",
+        "- Mixing",
+        "",
+        "</ActivityCategory>",
+        "",
+        "</ActivityGroup>",
+        "",
+        "</RestrictedActivities>",
+        "",
+        "<NoteCards>",
+        '<Note icon="talk">Ask [Swan](/s).</Note>',
+        "</NoteCards>",
+      ].join("\n")
+    );
+    expect(out).toContain("Use this list.\n\n**List may change**: Swan may update it.");
+    expect(out).toContain("- [Not supported](#no): Prohibited.");
+    expect(out).toMatch(/## Not supported[^\n]*\n+(<[^\n]*\n+)?### Crypto[^\n]*\n\n- Crypto ATMs: Machines\.\n- Mixing/);
+    expect(out).toContain("Ask [Swan](/s).");
+    expect(out).not.toMatch(/<(Reading|Note|Restricted|Activity)/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

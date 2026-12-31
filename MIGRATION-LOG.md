@@ -1300,3 +1300,14 @@ The user, on a capture of the "Partial authorization options" table of `build/ev
 - **No longer used:** the four images in `docs/images/get-started/become-a-partner/countries/` (left in place), and on this page the partials `_available-languages.mdx` and `_finnish.mdx`: a new language is now added on this page too.
 - **Checks:** `yarn build` exit 0, `yarn test` 48 of 48, docs-check 0 error and 0 warning; the built page in Chrome at 390, 600, 700, 770, 1100, 1280, and 1560 px, light and dark. Not checked: Safari, Firefox, a real phone.
 - **Files:** `docs/get-started/become-a-partner/country-coverage.mdx`, `src/components/CountryCoverage/` (new), `src/components/HowSwanWorks/icons.jsx`, `src/theme/MDXComponents.js`, `src/css/ia-how.css`, `src/css/ia-dark.css`, `plugins/md-mirror/`, `MIGRATION-MANIFEST.md`, this file.
+
+### Restricted businesses, redrawn (31 December 2026, DOC-1883, the user's picks)
+
+- **The ask:** "Now this page. Beware this needs to be well-transcribed, since this is a legal advice page". Nine questions on a private pick page; the line: `{"ticket":"DOC-1883","scope":"restricted-businesses","round":1,"letters":"1B 2C 3A 4C 5B 6B 7C 8B 9A"}`.
+- **What was built:** a box for how to read the list and the caution; a map of the two groups with their 16 categories and counts; one row per category, with "Prohibited" or "Additional review" under its name; definitions under their terms; three cards at the end; "Where to next" with three questions.
+- **Not taken:** the search (3A), and the live page's words in four passages (9A). The branch keeps: no "Swan builds infrastructure for businesses to embed financial services."; "Swan must" for "We must"; "These activities are prohibited." without "and not supported by Swan"; the additional-information sentence once, not repeated under `#sensitive`.
+- **Words:** unchanged. One sentence moved: "If you're unsure how to classify your activity" now comes before Eligibility (7C). The two boxes are no longer admonitions. Added words: the two labels, the counts, and the last section.
+- **Anchors:** all 34 kept (18 anchors and 16 old ids). New: `#next`.
+- **Checks:** a script compared the built page and its Markdown copy with the committed file: 124 lines and 93 activities, 0 differences, and it caught two planted errors. `yarn build` exit 0, `yarn test` 49 of 49, docs-check 0 error and 0 warning; Chrome at ten widths from 320 to 1560 px in light, 390 and 1280 in dark. Not checked: Safari, Firefox, a real phone.
+- **Found, not from this page:** at 1024 and 1100 px wide, pages with the right rail scroll sideways by 59 and 40 px (`how-swan-works` does the same).
+- **Files:** `docs/get-started/become-a-partner/restricted-businesses.mdx`, `src/components/RestrictedBusinesses/` (new), `src/components/HowSwanWorks/icons.jsx`, `src/theme/MDXComponents.js`, `src/css/ia-how.css`, `src/css/ia-dark.css`, `plugins/md-mirror/`, `MIGRATION-MANIFEST.md`, this file.

@@ -71,6 +71,14 @@ import {
   AddressExample,
   AddressLine,
 } from '@site/src/components/CountryCoverage';
+import {
+  ReadingNotes,
+  NoteCards,
+  Note,
+  RestrictedActivities,
+  ActivityGroup,
+  ActivityCategory,
+} from '@site/src/components/RestrictedBusinesses';
 
 export default {
   // Re-use the default mapping
@@ -142,4 +150,11 @@ export default {
   Ineligible,
   AddressExample,
   AddressLine,
+  // DOC-1883: the blocks of Restricted businesses
+  ReadingNotes,
+  NoteCards,
+  Note,
+  RestrictedActivities,
+  ActivityGroup,
+  ActivityCategory,
 };

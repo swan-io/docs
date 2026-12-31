@@ -532,6 +532,18 @@ function renderElement(node, ctx) {
       ],
     };
   }
+  // The blocks of Restricted businesses (DOC-1883, src/components/RestrictedBusinesses).
+  // A legal text: the wrappers go, every word stays.
+  if (["RestrictedActivities", "ActivityGroup", "ActivityCategory"].includes(name))
+    return { inline: [], blocks: transformChildrenAuto(node.children, ctx) };
+  if (name === "Note") {
+    const title = stringAttr(node, "title");
+    return { inline: [...(title ? [strong([text(title)]), text(": ")] : []), ...transformInline(node.children, ctx).nodes], blocks: [] };
+  }
+  if (name === "ReadingNotes" || name === "NoteCards") {
+    const notes = descendantsNamed(node, new Set(["Note"]), new Set([name]));
+    return { inline: [], blocks: notes.map((n) => paragraph(renderElement(n, ctx).inline)) };
+  }
   if (name === "TypeLegend")
     return {
       inline: [],

@@ -129,6 +129,13 @@ import {
   OfferExample,
   OfferNote,
 } from '@site/src/components/BrandRules';
+import {
+  Protects,
+  Protect,
+  Situations,
+  Situation,
+  LinkBox,
+} from '@site/src/components/Protections';
 
 export default {
   // Re-use the default mapping
@@ -254,4 +261,10 @@ export default {
   Ability,
   OfferExample,
   OfferNote,
+  // DOC-1883: the blocks of Protections
+  Protects,
+  Protect,
+  Situations,
+  Situation,
+  LinkBox,
 };

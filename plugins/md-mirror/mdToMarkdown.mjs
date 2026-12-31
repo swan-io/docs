@@ -648,6 +648,24 @@ function renderElement(node, ctx) {
     return { inline: [], blocks: [paragraph([strong([to ? link(to, [title]) : title, ...avoid])]), ...transformChildrenAuto(node.children, ctx)] };
   }
   if (["RuleSets", "TellUsers", "Limits", "Limit", "Allowed", "Wordings"].includes(name)) return { inline: [], blocks: transformChildrenAuto(node.children, ctx) };
+  // The blocks of Protections (DOC-1883, src/components/Protections).
+  if (name === "Protects") return { inline: [], blocks: transformChildrenAuto(node.children, ctx) };
+  if (name === "Protect") {
+    const title = strong([text(stringAttr(node, "title") ?? "")]);
+    if (stringAttr(node, "kind") === "both") return { inline: [], blocks: [paragraph([title, text(" "), ...transformInline(node.children, ctx).nodes, text(".")])] };
+    return { inline: [], blocks: [paragraph([title, text(":")]), ...transformChildrenAuto(node.children, ctx)] };
+  }
+  if (name === "Situation") {
+    return { inline: [...transformInline(node.children, ctx).nodes, text(": "), link(stringAttr(node, "to") ?? "", [text(stringAttr(node, "title") ?? "")])], blocks: [] };
+  }
+  if (name === "Situations") {
+    const rows = descendantsNamed(node, new Set(["Situation"]), new Set([name]));
+    return { inline: [], blocks: [{ type: "list", ordered: false, spread: false, children: rows.map((r) => ({ type: "listItem", spread: false, children: [paragraph(renderElement(r, ctx).inline)] })) }] };
+  }
+  if (name === "LinkBox") {
+    const attr = (k) => stringAttr(node, k) ?? "";
+    return { inline: [], blocks: [paragraph([strong([text(attr("title"))]), text(": "), ...transformInline(node.children, ctx).nodes, text(" "), link(attr("to"), [text(attr("action"))])])] };
+  }
   if (name === "TypeLegend")
     return {
       inline: [],

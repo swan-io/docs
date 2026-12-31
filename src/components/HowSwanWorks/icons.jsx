@@ -1,7 +1,7 @@
 import React from "react";
 
 // DOC-1883: the icons of How Swan works, of its data model, of Become a partner, of Country coverage, of Restricted
-// businesses, of License and regulatory status, of Orias registration, and of Brand and communication rules. One 24-unit grid, drawn with the text colour.
+// businesses, of License and regulatory status, of Orias registration, of Brand and communication rules, and of Protections. One 24-unit grid, drawn with the text colour.
 const PATHS = {
   you: <><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V20h13v-7.5"/><path d="M10 20v-4.5h4V20"/></>,
   user: <><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20c.6-4 3.4-6 7.2-6s6.6 2 7.2 6"/></>,
@@ -54,6 +54,9 @@ const PATHS = {
   mail: <><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></>,
   expand: <><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></>,
   copy: <><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 5.5v-1a1 1 0 0 0-1-1h-10a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></>,
+  both: <><circle cx="9" cy="12" r="5.8"/><circle cx="15" cy="12" r="5.8"/></>,
+  code: <><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5"/></>,
+  bug: <><rect x="7.5" y="8" width="9" height="12" rx="4.5"/><path d="M9 8a3 3 0 0 1 6 0M12 12v8M3.5 13h4M16.5 13h4M4.5 7l3.3 2.5M19.5 7l-3.3 2.5M4.5 19.5 7.8 17M19.5 19.5 16.2 17"/></>,
 };
 
 export default function Icon({ name }) {

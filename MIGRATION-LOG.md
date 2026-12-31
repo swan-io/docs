@@ -1346,3 +1346,12 @@ The user, on a capture of the "Partial authorization options" table of `build/ev
 - **No longer used:** `docs/images/get-started/become-a-partner/offer-example.png` (left in place).
 - **Checks:** `yarn test` 52 of 52, `yarn build` exit 0, docs-check 0 error and 0 warning; every link kept, and each word gone from the page checked by hand; Chrome on the built page at seven widths from 320 to 1440 px in light, 390 and 1440 in dark. Not checked: Safari, Firefox, a real phone.
 - **Files:** `docs/get-started/become-a-partner/brand-communication.mdx`, `src/components/BrandRules/` (new), `src/components/OriasRegistration/index.jsx` (`HelpLine` takes an icon), `src/components/HowSwanWorks/icons.jsx`, `src/theme/MDXComponents.js`, `src/css/ia-how.css`, `plugins/md-mirror/`, `MIGRATION-MANIFEST.md`, this file.
+
+### Protections, redrawn (31 December 2026, DOC-1883, the user's picks)
+
+- **The ask:** four questions on a private pick page. The user asked whether the options made up, repeated, dropped, or changed anything; reading each option against the child pages found four faults, fixed before the picks. The line: `{"ticket":"DOC-1883","scope":"protections","round":1,"letters":"1C 2B 3B 4C"}`, with "2B: would it make more sense with 2 col 3 rows?" (yes: the pages go two by two).
+- **What was built:** two areas that overlap on preventing fraud; the six pages as questions, in pairs; "Is something wrong?" with four situations, each a link to the page or section that answers it; the Trust Center in one box, moved from the top to the end.
+- **Added:** "between you, your users, and Swan" (source: `fraud-obligations#prevent`), and the four situations (sources: `fraud-obligations#report`, `respond-fraud-report`, `secure-integration#events` and its line on vulnerabilities).
+- **Anchors:** `#in-this-section` kept. New: `#something-wrong`.
+- **Checks:** `yarn test` 53 of 53, `yarn build` exit 0, docs-check 0 error and 0 warning; all links kept; Chrome on the built page at seven widths from 320 to 1440 px in light, 390 and 1440 in dark. Not checked: Safari, Firefox, a real phone.
+- **Files:** `docs/get-started/become-a-partner/protections/index.mdx`, `src/components/Protections/` (new), `src/components/BecomePartner/index.jsx` (`QuestionCards` takes `pairs`), `src/components/HowSwanWorks/icons.jsx`, `src/theme/MDXComponents.js`, `src/css/ia-how.css`, `plugins/md-mirror/`, `MIGRATION-MANIFEST.md`, this file.

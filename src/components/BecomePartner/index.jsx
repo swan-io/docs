@@ -33,10 +33,11 @@ function Pair({ between }) {
 }
 
 // ---------- the six pages ----------
-export function QuestionCards({ children }) {
+// `pairs`: two columns, for pages that go two by two (Protections).
+export function QuestionCards({ pairs, children }) {
   return (
     <div className="hw">
-      <div className="bp-six">{children}</div>
+      <div className={`bp-six${pairs ? " bp-six--pairs" : ""}`}>{children}</div>
     </div>
   );
 }

@@ -512,6 +512,38 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<(Rule|Mention|Tell|Limit|Allowed|Wording|Abilit|Offer|Help)/);
   });
 
+  it("renders the blocks of Protections as sentences and lists", () => {
+    const out = render(
+      [
+        "<Protects>",
+        '<Protect kind="swan" title="Swan protects">',
+        "",
+        "- Your funds",
+        "",
+        "</Protect>",
+        '<Protect kind="both" title="Preventing fraud">is a shared responsibility</Protect>',
+        "</Protects>",
+        "",
+        "<QuestionCards pairs>",
+        '<QuestionCard icon="lock" title="Data protection" to="/d">How does Swan protect data?</QuestionCard>',
+        "</QuestionCards>",
+        "",
+        "<Situations>",
+        '<Situation icon="warn" title="Report fraud" to="/f#report">You suspect fraud</Situation>',
+        "</Situations>",
+        "",
+        '<LinkBox icon="shield" title="Trust Center" action="Visit it" to="https://trust.swan.io/">Live information.</LinkBox>',
+      ].join("\n")
+    );
+    expect(out).toContain("**Swan protects**:\n\n- Your funds");
+    expect(out).toContain("**Preventing fraud** is a shared responsibility.");
+    expect(out).toContain("- [Data protection](/d): How does Swan protect data?");
+    // two lists in a row alternate their marker
+    expect(out).toContain("* You suspect fraud: [Report fraud](/f#report)");
+    expect(out).toContain("**Trust Center**: Live information. [Visit it](https://trust.swan.io/)");
+    expect(out).not.toMatch(/<(Protect|Question|Situation|LinkBox)/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

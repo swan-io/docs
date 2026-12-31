@@ -771,6 +771,62 @@ html .markdown .os-side .tabs-container > ul.tabs::after { content: none; }
   .hw .br-ex { gap: 14px; }
 }
 
+/* ========== Protections (DOC-1883) ========== */
+/* the pages two by two: the icon beside the question, so a wide card stays low */
+@container (min-width: 34.01rem) {
+  .hw .bp-six--pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .markdown .hw .bp-six--pairs a.bp-q { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 13px; }
+  .bp-six--pairs .hw-ic { grid-row: 1 / 3; }
+  .hw .bp-six--pairs .bp-q b { margin: 0 0 5px; }
+  .hw .bp-six--pairs .bp-q small { margin-top: 0; }
+}
+@container (max-width: 34rem) {
+  .hw .bp-six--pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* two areas that overlap on what is shared */
+.hw-party--both { --c: var(--ia-ink-2); }
+.pr-lap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 172px minmax(0, 1fr); align-items: center; gap: 18px; padding: 24px 28px; }
+.pr-lap__a { position: absolute; top: 0; bottom: 0; left: 0; width: calc(50% + 100px); border: 1.5px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 34px; background: color-mix(in srgb, var(--c) 9%, transparent); }
+.pr-lap__a--you { right: 0; left: auto; }
+.pr-lap__p { position: relative; }
+.pr-lap__p b { display: block; margin-top: 11px; font-size: 1.1rem; line-height: 1.3; }
+.markdown .hw .pr-lap__p ul { margin: 5px 0 0; padding: 0; list-style: none; }
+.markdown .hw .pr-lap__p li { margin: 0; padding: 3px 0; font-size: 0.97rem; line-height: 1.45; }
+.pr-lap__p--you { padding-left: 26px; }
+.pr-lap__p--both { text-align: center; }
+.pr-lap__p--both .hw-ic { margin: 0 auto; }
+.pr-lap__p--both small { display: block; font-size: 0.88rem; line-height: 1.4; color: var(--ia-ink-2); }
+
+/* what happens, and the page to open */
+.pr-list { overflow: hidden; border: 1px solid var(--ia-line); border-radius: 14px; background: var(--ia-surface); }
+.markdown .hw a.pr-row { --c: var(--cc-no); display: flex; align-items: center; gap: 13px; padding: 13px 16px; color: inherit; transition: background 0.16s; }
+.markdown .hw a.pr-row + a.pr-row { border-top: 1px solid var(--ia-line); }
+.markdown .hw a.pr-row:hover { background: color-mix(in srgb, var(--c) 6%, transparent); }
+.markdown .hw a.pr-row:focus-visible { outline-offset: -3px; border-radius: 14px; }
+.pr-row .hw-ic { flex: none; }
+.pr-row__t { flex: 1; min-width: 0; }
+.pr-row__t b { display: block; font-size: 1rem; line-height: 1.45; }
+.pr-row__t small { display: block; font-size: 0.92rem; line-height: 1.45; color: var(--ia-ink-2); }
+.pr-row > svg { width: 18px; color: var(--c); transition: transform 0.16s; }
+.pr-row:hover > svg { transform: translateX(3px); }
+
+/* one box, one button */
+.pr-box { --c: var(--ia-primary); display: flex; align-items: center; gap: 16px; padding: 17px 18px; border: 1px solid color-mix(in srgb, var(--c) 28%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--c) 6%, transparent); }
+.pr-box .hw-ic { flex: none; }
+.pr-box__t { flex: 1; min-width: 0; }
+.pr-box__t b { font-size: 1.05rem; }
+.pr-box__t > div { margin-top: 2px; font-size: 0.93rem; line-height: 1.5; color: var(--ia-ink-2); }
+
+/* a phone: the two areas stack, and still overlap */
+@container (max-width: 34rem) {
+  .hw .pr-lap { grid-template-columns: minmax(0, 1fr); gap: 44px; padding: 20px; }
+  .hw .pr-lap__a { right: 0; bottom: calc(50% - 80px); width: auto; }
+  .hw .pr-lap__a--you { top: calc(50% - 80px); bottom: 0; left: 0; }
+  .hw .pr-lap__p--you { padding-left: 0; }
+  .hw .pr-box { flex-direction: column; align-items: stretch; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hw *, .hw-q > summary { transition: none !important; }
 }

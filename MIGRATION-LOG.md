@@ -1410,3 +1410,14 @@ The user, on a capture of the "Partial authorization options" table of `build/ev
 - **Anchors:** all kept, and the table of contents is the same. None new.
 - **Checks:** `yarn test` 63 of 63, `yarn build` exit 0, docs-check 0 error and 0 warning; no other page's Markdown copy changed; Chrome on the built page at seven widths from 320 to 1440 px in light, 1440 in dark. Not checked: Safari, Firefox, a real phone.
 - **Files:** `docs/get-started/become-a-partner/protections/fraud-types.mdx`, `src/components/Protections/index.jsx`, `src/css/ia-how.css`, `plugins/md-mirror/`, `MIGRATION-MANIFEST.md`, this file.
+
+### Secure your integration, redrawn (31 December 2026, DOC-1883, the user's picks)
+
+- **The ask:** nine questions on a private pick page. The line: `{"ticket":"DOC-1883","scope":"secure-integration","round":1,"letters":"1B 2B 3C 4B 5B 6C 7B 8B 9C"}`.
+- **What was built:** nine doors, one per section; a violet box for each of the six "You must" lists, and no box for advice; where secrets never go, beside what you must do; one card per token; the password policy and the application controls as rows by topic; the methods ranked, and a tile per action that needs multi-factor authentication or the five-minute timeout; the pre-production and Live sides with a lock between them, and the caution under them; one card per severity; three red rows for an incident.
+- **Words:** every fact and link kept (compared on the built page). Gone: the title "Token lifetimes" and the column names "Severity" and "Description". "You must" is repeated on two token cards, because their lines left the "You must" list. New: the topic names, "Live environment", "Rotate", "Email Swan", "Report", and "5 min". The doors repeat the section titles.
+- **Shared code:** `Recovery` and `TokenCard` draw one card, `Tips`, `YouMust`, and `Donts` one list box.
+- **Anchors:** all 19 kept, and the table of contents is the same. None new.
+- **Found and left:** the page scrolls sideways by 106 px at 1024 px wide and 42 px at 1280, the same as before this work. At 1024, the two audience tags of the right rail stick out.
+- **Checks:** `yarn test` 64 of 64, `yarn build` exit 0, docs-check 0 error and 0 warning; no other page's Markdown copy changed; Chrome on the built page at seven widths from 320 to 1440 px in light, 1440 in dark. Not checked: Safari, Firefox, a real phone.
+- **Files:** `docs/get-started/become-a-partner/protections/secure-integration.mdx`, `src/components/Protections/index.jsx`, `src/css/ia-how.css`, `plugins/md-mirror/`, `MIGRATION-MANIFEST.md`, this file.

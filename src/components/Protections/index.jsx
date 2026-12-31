@@ -49,6 +49,17 @@ import { Block, CopyButton, GoLink, IconLine, IconTile, PartyCard, elements, gro
 //   <AttackSteps><AttackStep by="user | fraudster">step</AttackStep></AttackSteps>
 //   <AccessFlow><AccessSide urgent title><AreaFact icon>line</AreaFact></AccessSide></AccessFlow>
 //   <FakeEmail>the subject, the paragraphs with <RedFlag>words</RedFlag>, then <WhatToDo></FakeEmail>
+// and the ones of its page Secure your integration:
+//   <SectionDoors><SectionDoor icon to="#section">title of the section</SectionDoor></SectionDoors>
+//   <YouMust>list</YouMust>                                                 obligations only, never advice
+//   <DontAndMust><Donts title>list</Donts><YouMust>list</YouMust></DontAndMust>
+//   <TokenCards><TokenCard tone icon title tag>text</TokenCard></TokenCards>
+//   <Topics><Topic icon title>list</Topic></Topics>                         one long list, cut by topic
+//   <Methods><Method>line</Method><Method fallback>line</Method></Methods>
+//   <ActionTiles minutes>a sentence, then <ActionTile icon>action</ActionTile></ActionTiles>
+//   <KeptApart><ApartSide tone title>list</ApartSide> twice, then <NeverMix title>text</NeverMix></KeptApart>
+//   <Deadlines><Deadline level="1 | 2 | 3" title time>description</Deadline></Deadlines>
+//   <ActNow><ActNowCase icon title>what to do</ActNowCase></ActNow>
 // Protections, Data protection, and Fraud obligations also draw blocks of src/components/blocks.
 // Every one has a renderer in plugins/md-mirror/blocks/Protections.mjs. The
 // styles are in src/css/ia-how.css, with the ones of How Swan works.
@@ -310,17 +321,16 @@ export function EmailDraft({ to, children }) {
 }
 
 // ---------- after a report: what Swan might do, and what to tell users ----------
+const TaggedCard = ({ className = "", tone, icon, title, tag, children }) => (
+  <div className={`hw-party fo-recovery hw-a--${tone} ${className}`}>
+    <IconTile name={icon} />
+    <b>{title}</b>
+    <div className="hw-party__d">{children}</div>
+    <span className="fo-tag">{tag}</span>
+  </div>
+);
 export const Recoveries = group("ls-two");
-export function Recovery({ tone, icon, title, tag, children }) {
-  return (
-    <div className={`hw-party fo-recovery hw-a--${tone}`}>
-      <IconTile name={icon} />
-      <b>{title}</b>
-      <div className="hw-party__d">{children}</div>
-      <span className="fo-tag">{tag}</span>
-    </div>
-  );
-}
+export const Recovery = (props) => <TaggedCard {...props} />;
 export const WhatToSay = group("fo-say");
 export function SayLine({ kind, children }) {
   return <div className={`br--${kind === "never" ? "cant" : "can"}`}><Icon name={kind === "never" ? "cross" : "check"} /><span>{children}</span></div>;
@@ -360,14 +370,14 @@ export function Story({ icon, children }) {
     </Block>
   );
 }
-export function Tips({ title, children }) {
-  return (
-    <Block grid="ft-list ft-tips">
-      <div className="ft-tips__h"><IconTile name="shield" size="s" /><b>{title}</b></div>
-      {children}
-    </Block>
-  );
-}
+// A list in a box, under its title.
+const ListBox = ({ className = "", icon, title, children }) => (
+  <Block grid={`ft-list ft-tips ${className}`}>
+    <div className="ft-tips__h"><IconTile name={icon} size="s" /><b>{title}</b></div>
+    {children}
+  </Block>
+);
+export const Tips = ({ title, children }) => <ListBox icon="shield" title={title}>{children}</ListBox>;
 
 // ---------- three ways to make contact, and the technique all three use ----------
 export function ContactNames({ children }) {
@@ -415,3 +425,75 @@ export function FakeEmail({ children }) {
   );
 }
 export const RedFlag = ({ children }) => <mark className="ft-flag">{children}</mark>;
+
+// ---------- the sections of a long page: a door to each ----------
+export const SectionDoors = group("hw-three");
+export function SectionDoor({ icon, to, children }) {
+  return <Link className="ft-door si-door hw-a--accounts" to={to}><IconTile name={icon} size="s" /><b>{children}</b></Link>;
+}
+
+// ---------- obligations: this box always means "You must" ----------
+export const YouMust = ({ children }) => <ListBox className="si-must" icon="check" title="You must:">{children}</ListBox>;
+export const DontAndMust = group("si-pair");
+export const Donts = ({ title, children }) => <ListBox className="si-dont" icon="cross" title={title}>{children}</ListBox>;
+
+// ---------- the tokens: what each one is for, and how long it lasts ----------
+export const TokenCards = group("hw-three");
+export const TokenCard = (props) => <TaggedCard className="si-token" {...props} />;
+
+// ---------- a long list, cut by topic ----------
+export const Topics = group("ft-rows ft-list si-topics");
+export const Topic = ({ icon, title, children }) => <IconLine icon={icon} title={title}>{children}</IconLine>;
+
+// ---------- the methods to use, then the fallback ----------
+export const Methods = group("fo-say si-methods");
+export function Method({ fallback, children }) {
+  return <div className={fallback ? "si-fallback" : "br--can"}><Icon name={fallback ? "undo" : "check"} /><span>{children}</span></div>;
+}
+
+// ---------- the actions that need more protection ----------
+// `minutes` draws a clock. It repeats the sentence, so screen readers skip it.
+export function ActionTiles({ minutes, children }) {
+  return (
+    <Block grid="si-acts">
+      {minutes && <span className="si-clock" aria-hidden="true"><b>{minutes}</b>min</span>}
+      <div>
+        {elements(children).filter((c) => c.type !== ActionTile)}
+        <ul>{elements(children, ActionTile)}</ul>
+      </div>
+    </Block>
+  );
+}
+export const ActionTile = ({ icon, children }) => <li><Icon name={icon} /><span>{children}</span></li>;
+
+// ---------- two sides, a lock between them, then what never crosses ----------
+export function KeptApart({ children }) {
+  const [one, other] = elements(children, ApartSide);
+  return (
+    <Block grid="si-apart">
+      {one}
+      <i aria-hidden="true"><Icon name="lock" /></i>
+      {other}
+      {elements(children, NeverMix)}
+    </Block>
+  );
+}
+export const ApartSide = ({ tone, title, children }) => <div className={`hw-a--${tone}`}><b>{title}</b>{children}</div>;
+export const NeverMix = ({ title, children }) => <div className="si-never fo-urgent"><Icon name="cross" /><div><b>{title}</b>{children}</div></div>;
+
+// ---------- how fast to fix, by severity: 1 is the worst ----------
+export const Deadlines = group("hw-three");
+export function Deadline({ level, title, time, children }) {
+  return (
+    <div className={`hw-party si-due si-due--${level}`}>
+      <b>{title}</b>
+      <small>Remediate within</small>
+      <strong>{time}</strong>
+      <div className="hw-party__d">{children}</div>
+    </div>
+  );
+}
+
+// ---------- something happened: what to do ----------
+export const ActNow = group("ft-rows si-now fo-urgent");
+export const ActNowCase = ({ icon, title, children }) => <IconLine icon={icon} title={title}>{children}</IconLine>;

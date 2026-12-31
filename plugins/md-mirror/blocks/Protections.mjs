@@ -8,8 +8,8 @@ const fakes = (node) =>
   attr(node, "fakes").replace(/[[\]]/g, "").split(", ").flatMap((fake, i) => [...(i ? [text(" or ")] : []), inlineCode(fake)]);
 
 // DOC-1883: the blocks of Protections, of Data protection, of Financial
-// protections, of Fraud obligations, and of Common types of fraud
-// (src/components/Protections).
+// protections, of Fraud obligations, of Common types of fraud, and of Secure
+// your integration (src/components/Protections).
 export default {
   Protects: unwrap,
   // An area -> "**Title**:", then its list; the overlap -> one sentence.
@@ -99,4 +99,28 @@ export default {
   FakeEmail: (node, k) =>
     asBlocks([blockquote(k.flow(k.rest(node, ["WhatToDo"]))), ...k.find(node, ["WhatToDo"]).flatMap((todo) => k.render(todo).blocks)]),
   RedFlag: (node, k) => asInline(k.body(node)),
+
+  SectionDoors: rows(["SectionDoor"]),
+  SectionDoor: (node, k) => asInline([link(attr(node, "to"), k.body(node))]),
+  YouMust: (node, k) => asBlocks([paragraph([text("You must:")]), ...k.flow(node)]),
+  DontAndMust: unwrap,
+  Donts: (node, k) => asBlocks([paragraph([text(attr(node, "title"))]), ...k.flow(node)]),
+  TokenCards: rows(["TokenCard"]),
+  TokenCard: (node, k) => asInline([...titled(node, k), text(` ${attr(node, "tag")}.`)]),
+  Topics: unwrap,
+  Topic: section,
+  // One paragraph: the methods, then the fallback.
+  Methods: (node, k) => asBlocks([paragraph(k.find(node, ["Method"]).flatMap((m, i) => [...(i ? [text(" ")] : []), ...k.render(m).inline]))]),
+  Method: (node, k) => asInline(k.body(node)),
+  ActionTiles: (node, k) => asBlocks([...k.flow(k.rest(node, ["ActionTile"])), k.rows(node, ["ActionTile"])]),
+  ActionTile: (node, k) => asInline(k.body(node)),
+  // The text before the drawing names both sides already.
+  KeptApart: (node, k) => asBlocks(k.find(node, ["NeverMix"]).flatMap((never) => k.render(never).blocks)),
+  ApartSide: () => asBlocks([]),
+  NeverMix: section,
+  Deadlines: rows(["Deadline"]),
+  // "**Critical**, remediate within 14 days: description".
+  Deadline: (node, k) => asInline([strong([text(attr(node, "title"))]), text(`, remediate within ${attr(node, "time")}: `), ...k.body(node)]),
+  ActNow: unwrap,
+  ActNowCase: section,
 };

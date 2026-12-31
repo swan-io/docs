@@ -754,6 +754,90 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<[A-Z]/);
   });
 
+  it("renders the blocks of Secure your integration", () => {
+    const out = render(
+      [
+        "<SectionDoors>",
+        '<SectionDoor icon="bug" to="#patch">Patch</SectionDoor>',
+        "</SectionDoors>",
+        "",
+        "<DontAndMust>",
+        '<Donts title="Don\'t embed secrets in:">',
+        "",
+        "- Logs",
+        "",
+        "</Donts>",
+        "<YouMust>",
+        "",
+        "- Restrict access.",
+        "",
+        "</YouMust>",
+        "</DontAndMust>",
+        "",
+        "<TokenCards>",
+        '<TokenCard tone="users" icon="user" title="User tokens" tag="Single-use">Store each one.</TokenCard>',
+        "</TokenCards>",
+        "",
+        "<Topics>",
+        '<Topic icon="warn" title="Errors">',
+        "",
+        "- Hide them.",
+        "",
+        "</Topic>",
+        "</Topics>",
+        "",
+        "<Methods>",
+        "<Method>Use passkeys.</Method>",
+        "<Method fallback>Use codes.</Method>",
+        "</Methods>",
+        "",
+        '<ActionTiles minutes="5">',
+        "",
+        "A **five-minute** timeout:",
+        "",
+        '<ActionTile icon="pay">Send payments</ActionTile>',
+        '<ActionTile icon="card">Manage cards</ActionTile>',
+        "</ActionTiles>",
+        "",
+        "<KeptApart>",
+        '<ApartSide tone="users" title="Before">',
+        "",
+        "- Testing",
+        "",
+        "</ApartSide>",
+        '<NeverMix title="Never mix">',
+        "",
+        "Don't use Live data.",
+        "",
+        "</NeverMix>",
+        "</KeptApart>",
+        "",
+        "<Deadlines>",
+        '<Deadline level="1" title="Critical" time="14 days">Full control.</Deadline>',
+        "</Deadlines>",
+        "",
+        "<ActNow>",
+        '<ActNowCase icon="mem" title="Rotate">',
+        "",
+        "Rotate them.",
+        "",
+        "</ActNowCase>",
+        "</ActNow>",
+      ].join("\n")
+    );
+    expect(out).toContain("- [Patch](#patch)");
+    expect(out).toMatch(/Don't embed secrets in:\n\n[-*] Logs\n\nYou must:\n\n[-*] Restrict access\./);
+    expect(out).toContain("**User tokens**: Store each one. Single-use.");
+    expect(out).toMatch(/\*\*Errors\*\*\n\n[-*] Hide them\./);
+    expect(out).toContain("Use passkeys. Use codes.");
+    expect(out).toMatch(/A \*\*five-minute\*\* timeout:\n\n[-*] Send payments\n[-*] Manage cards/);
+    expect(out).toContain("**Never mix**\n\nDon't use Live data.");
+    expect(out).not.toContain("Testing");
+    expect(out).toContain("**Critical**, remediate within 14 days: Full control.");
+    expect(out).toContain("**Rotate**\n\nRotate them.");
+    expect(out).not.toMatch(/<[A-Z]/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

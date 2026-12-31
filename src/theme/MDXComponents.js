@@ -135,6 +135,12 @@ import {
   Situations,
   Situation,
   LinkBox,
+  FactCards,
+  FactCard,
+  InEurope,
+  InEuropeFact,
+  AccessTeams,
+  KeepFor,
 } from '@site/src/components/Protections';
 
 export default {
@@ -261,10 +267,16 @@ export default {
   Ability,
   OfferExample,
   OfferNote,
-  // DOC-1883: the blocks of Protections
+  // DOC-1883: the blocks of Protections and of Data protection
   Protects,
   Protect,
   Situations,
   Situation,
   LinkBox,
+  FactCards,
+  FactCard,
+  InEurope,
+  InEuropeFact,
+  AccessTeams,
+  KeepFor,
 };

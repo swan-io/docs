@@ -11,6 +11,11 @@ import Icon from "@site/src/components/HowSwanWorks/icons";
 //   </Protects>
 //   <Situations><Situation icon title to>what happens</Situation></Situations>
 //   <LinkBox icon title action to>text</LinkBox>
+// and the ones of its page Data protection (GDPR):
+//   <FactCards><FactCard icon title>sentence</FactCard></FactCards>
+//   <InEurope note><InEuropeFact icon title>end of the sentence</InEuropeFact></InEurope>
+//   <AccessTeams title>list</AccessTeams>
+//   <KeepFor time>a bold line, then a sentence</KeepFor>
 // Every one has a renderer in plugins/md-mirror/mdToMarkdown.mjs. The styles
 // are in src/css/ia-how.css, with the ones of How Swan works.
 
@@ -54,6 +59,67 @@ export function Situation({ icon, title, to, children }) {
       </span>
       <Icon name="arrow" />
     </Link>
+  );
+}
+
+// ---------- two facts, side by side ----------
+export function FactCards({ children }) {
+  return (
+    <div className="hw">
+      <div className="ls-two">{children}</div>
+    </div>
+  );
+}
+export function FactCard({ icon, title, children }) {
+  return (
+    <div className="hw-party hw-party--swan">
+      <span className="hw-ic"><Icon name={icon} /></span>
+      <b>{title}</b>
+      <div className="hw-party__d">{children}</div>
+    </div>
+  );
+}
+
+// ---------- what stays in Europe, and who can access it ----------
+export function InEurope({ note, children }) {
+  return (
+    <div className="hw">
+      <div className="dp-eu">
+        {children}
+        <div className="dp-eu__n"><Icon name="globe" />{note}</div>
+      </div>
+    </div>
+  );
+}
+export function InEuropeFact({ icon, title, children }) {
+  return (
+    <div className="dp-eu__f">
+      <span className="hw-ic"><Icon name={icon} /></span>
+      <b>{title}</b>
+      <small>{children}</small>
+    </div>
+  );
+}
+export function AccessTeams({ title, children }) {
+  return (
+    <div className="hw">
+      <div className="dp-who">
+        <b><Icon name="eye" />{title}</b>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ---------- how long data is kept ----------
+export function KeepFor({ time, children }) {
+  return (
+    <div className="hw">
+      <div className="dp-keep">
+        <span className="dp-keep__t">{time}</span>
+        <div>{children}</div>
+      </div>
+    </div>
   );
 }
 

@@ -544,6 +544,39 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<(Protect|Question|Situation|LinkBox)/);
   });
 
+  it("renders the blocks of Data protection as sentences and lists", () => {
+    const out = render(
+      [
+        "<FactCards>",
+        '<FactCard icon="onb" title="A requirement">Swan has to [verify](/v) it.</FactCard>',
+        "</FactCards>",
+        "",
+        '<InEurope note="Never outside of Europe.">',
+        '<InEuropeFact icon="lock" title="Encrypted">in Swan\'s systems</InEuropeFact>',
+        "</InEurope>",
+        "",
+        '<AccessTeams title="Only these teams">',
+        "",
+        "- Swan teams",
+        "",
+        "</AccessTeams>",
+        "",
+        '<KeepFor time="5 years">',
+        "",
+        "**after an [account is closed](/c)**",
+        "",
+        "Required by law.",
+        "",
+        "</KeepFor>",
+      ].join("\n")
+    );
+    expect(out).toContain("**A requirement**: Swan has to [verify](/v) it.");
+    expect(out).toContain("- Encrypted in Swan's systems\n\nNever outside of Europe.");
+    expect(out).toContain("Only these teams:\n\n- Swan teams");
+    expect(out).toContain("**5 years** **after an [account is closed](/c)**\n\nRequired by law.");
+    expect(out).not.toMatch(/<(Fact|InEurope|Access|Keep)/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

@@ -1355,3 +1355,14 @@ The user, on a capture of the "Partial authorization options" table of `build/ev
 - **Anchors:** `#in-this-section` kept. New: `#something-wrong`.
 - **Checks:** `yarn test` 53 of 53, `yarn build` exit 0, docs-check 0 error and 0 warning; all links kept; Chrome on the built page at seven widths from 320 to 1440 px in light, 390 and 1440 in dark. Not checked: Safari, Firefox, a real phone.
 - **Files:** `docs/get-started/become-a-partner/protections/index.mdx`, `src/components/Protections/` (new), `src/components/BecomePartner/index.jsx` (`QuestionCards` takes `pairs`), `src/components/HowSwanWorks/icons.jsx`, `src/theme/MDXComponents.js`, `src/css/ia-how.css`, `plugins/md-mirror/`, `MIGRATION-MANIFEST.md`, this file.
+
+### Data protection, redrawn (31 December 2026, DOC-1883, the user's picks)
+
+- **The ask:** five questions on a private pick page. The line: `{"ticket":"DOC-1883","scope":"data-protection","round":1,"letters":"1B 2C 3B 4A 5B"}`.
+- **What was built:** the requirement and the video in two cards; a frame for what stays in Europe, then the two teams that can access the videos; "5 years" in large; the Trust Center in the box of the Protections hub.
+- **Words:** every fact and link kept. "Has a regulatory requirement to verify" is now the title "A regulatory requirement" and "has to verify"; "five years" is "5 years".
+- **Not confirmed at the source:** Notion, Slack, and Linear were out of reach. The claims on encryption, European data centers, and five years are carried over as they were.
+- **Anchors:** `#identity-videos` and `#retention` kept. None new.
+- **No longer used:** `docs/get-started/become-a-partner/partials/_trust-center.mdx` (left in place).
+- **Checks:** `yarn test` 54 of 54, `yarn build` exit 0, docs-check 0 error and 0 warning; Chrome on the built page at seven widths from 320 to 1440 px in light, 390 and 1440 in dark. Not checked: Safari, Firefox, a real phone.
+- **Files:** `docs/get-started/become-a-partner/protections/data-protection.mdx`, `src/components/Protections/index.jsx`, `src/components/HowSwanWorks/icons.jsx`, `src/theme/MDXComponents.js`, `src/css/ia-how.css`, `plugins/md-mirror/`, `MIGRATION-MANIFEST.md`, this file.

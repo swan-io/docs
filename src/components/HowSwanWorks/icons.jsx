@@ -54,6 +54,8 @@ const PATHS = {
   mail: <><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></>,
   expand: <><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></>,
   copy: <><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 5.5v-1a1 1 0 0 0-1-1h-10a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></>,
+  video: <><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3v9l-6-3"/></>,
+  server: <><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M7.5 7.5h.01M7.5 16.5h.01M11 7.5h5.5M11 16.5h5.5"/></>,
   both: <><circle cx="9" cy="12" r="5.8"/><circle cx="15" cy="12" r="5.8"/></>,
   code: <><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5"/></>,
   bug: <><rect x="7.5" y="8" width="9" height="12" rx="4.5"/><path d="M9 8a3 3 0 0 1 6 0M12 12v8M3.5 13h4M16.5 13h4M4.5 7l3.3 2.5M19.5 7l-3.3 2.5M4.5 19.5 7.8 17M19.5 19.5 16.2 17"/></>,

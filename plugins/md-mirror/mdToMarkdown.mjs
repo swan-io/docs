@@ -662,6 +662,27 @@ function renderElement(node, ctx) {
     const rows = descendantsNamed(node, new Set(["Situation"]), new Set([name]));
     return { inline: [], blocks: [{ type: "list", ordered: false, spread: false, children: rows.map((r) => ({ type: "listItem", spread: false, children: [paragraph(renderElement(r, ctx).inline)] })) }] };
   }
+  // The ones of Data protection, same file.
+  if (name === "FactCards") return { inline: [], blocks: transformChildrenAuto(node.children, ctx) };
+  if (name === "FactCard") {
+    return { inline: [], blocks: [paragraph([strong([text(stringAttr(node, "title") ?? "")]), text(": "), ...transformInline(node.children, ctx).nodes])] };
+  }
+  if (name === "InEuropeFact") return { inline: [text(`${stringAttr(node, "title") ?? ""} `), ...transformInline(node.children, ctx).nodes], blocks: [] };
+  if (name === "InEurope") {
+    const rows = descendantsNamed(node, new Set(["InEuropeFact"]), new Set([name]));
+    return {
+      inline: [],
+      blocks: [
+        { type: "list", ordered: false, spread: false, children: rows.map((r) => ({ type: "listItem", spread: false, children: [paragraph(renderElement(r, ctx).inline)] })) },
+        paragraph([text(stringAttr(node, "note") ?? "")]),
+      ],
+    };
+  }
+  if (name === "AccessTeams") return { inline: [], blocks: [paragraph([text(`${stringAttr(node, "title") ?? ""}:`)]), ...transformChildrenAuto(node.children, ctx)] };
+  if (name === "KeepFor") {
+    const [first, ...rest] = transformChildrenAuto(node.children, ctx);
+    return { inline: [], blocks: [paragraph([strong([text(stringAttr(node, "time") ?? "")]), text(" "), ...(first?.children ?? [])]), ...rest] };
+  }
   if (name === "LinkBox") {
     const attr = (k) => stringAttr(node, k) ?? "";
     return { inline: [], blocks: [paragraph([strong([text(attr("title"))]), text(": "), ...transformInline(node.children, ctx).nodes, text(" "), link(attr("to"), [text(attr("action"))])])] };

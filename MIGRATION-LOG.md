@@ -1378,3 +1378,14 @@ The user, on a capture of the "Partial authorization options" table of `build/ev
 - **Homepage:** split into `src/components/Home/`; its tools come from `docs/build/index.mdx`, its steps from the sidebar. One reduced-motion test for the site, `src/lessMotion.js`, in place of seven.
 - **Checks:** `yarn test` 60 of 60; build exit 0; the 1,731 built files (HTML and Markdown) compared with a build made after the bug fix: same content, bundle names aside; computed styles of 13 pages at 1440 and 390 px, light and dark: same, apart from the notation of one colour. Hover, the country switch, and the path of the homepage tried in Chrome. Not checked: Safari, Firefox, a real phone.
 - **Files:** `src/components/`, `src/pages/index.js`, `src/lessMotion.js`, `src/clientModules/`, `src/theme/`, `src/css/ia-how.css`, `src/css/ia-shell.css`, `plugins/md-mirror/`, `plugins/ia-home/index.js`, `MIGRATION-MANIFEST.md`, this file. No `.mdx`.
+
+### Financial protections, redrawn (31 December 2026, DOC-1883, the user's picks)
+
+- **The ask:** five questions on a private pick page. The line: `{"ticket":"DOC-1883","scope":"financial-protections","round":1,"letters":"1B 2B 3A 4C 5A"}`. Built after the clean-code pass, on its shared blocks.
+- **What was built:** the two layers around the funds, each a link to its section; one card per safeguarding bank; the FGDR in one box, with what it protects when one bank fails and when both fail. Both lists stay as they were.
+- **Words:** every fact and link kept. Gone: "This means that". The two layer cards repeat the section titles and when each layer applies.
+- **Checked at the source:** Swan's support article "Protecting your funds" (updated 23 November 2026) gives the same two banks and the same amounts.
+- **Open for Compliance:** "extends to all accounts at French e-money institutions" (see the manifest). The live page has the same sentence.
+- **Anchors:** `#protecting-funds`, `#protecting-funds-account`, and `#protecting-funds-operator` kept. None new.
+- **Checks:** `yarn test` 61 of 61, `yarn build` exit 0, docs-check 0 error and 0 warning; no other page's Markdown copy changed; Chrome on the built page at seven widths from 320 to 1440 px in light, 390 and 1440 in dark. Not checked: Safari, Firefox, a real phone.
+- **Files:** `docs/get-started/become-a-partner/protections/financial-protections.mdx`, `src/components/Protections/index.jsx`, `src/components/blocks/icons.jsx` (the `safe` icon), `src/css/ia-how.css`, `plugins/md-mirror/`, `MIGRATION-MANIFEST.md`, this file.

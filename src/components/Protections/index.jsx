@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "@docusaurus/Link";
 import Icon from "@site/src/components/blocks/icons";
-import { Block, IconTile, PartyCard, group } from "@site/src/components/blocks/parts";
+import { Block, IconTile, PartyCard, elements, group } from "@site/src/components/blocks/parts";
 
 // DOC-1883: the blocks of /get-started/become-a-partner/protections. The words stay in the
 // page; these components only draw them:
@@ -16,7 +16,14 @@ import { Block, IconTile, PartyCard, group } from "@site/src/components/blocks/p
 //   <InEurope note><InEuropeFact icon title>end of the sentence</InEuropeFact></InEurope>
 //   <AccessTeams title>list</AccessTeams>
 //   <KeepFor time>a bold line, then a sentence</KeepFor>
-// Both pages also draw <LinkBox> and <QuestionCards>, blocks of src/components/blocks.
+// and the ones of its page Financial protections:
+//   <Layers><Layer title to>when it protects the funds</Layer></Layers>     first the closest to the funds
+//   <SafeBanks><SafeBank title>its group</SafeBank></SafeBanks>             repeats the sentence before it
+//   <GuaranteeFund title to>
+//     a sentence
+//     <FundCase down="1 | 2" when amount>middle of the sentence</FundCase>  `down`: how many of the two banks failed
+//   </GuaranteeFund>
+// Protections and Data protection also draw <LinkBox> and <QuestionCards>, blocks of src/components/blocks.
 // Every one has a renderer in plugins/md-mirror/blocks/Protections.mjs. The
 // styles are in src/css/ia-how.css, with the ones of How Swan works.
 
@@ -56,7 +63,7 @@ export function Situation({ icon, title, to, children }) {
 }
 
 // ---------- two facts, side by side ----------
-export { TwoUp as FactCards } from "@site/src/components/blocks/parts";
+export { TwoUp as FactCards, TwoUp as SafeBanks } from "@site/src/components/blocks/parts";
 export function FactCard({ icon, title, children }) {
   return (
     <PartyCard kind="swan" icon={icon} title={title}>
@@ -99,5 +106,72 @@ export function KeepFor({ time, children }) {
       <span className="dp-keep__t">{time}</span>
       <div>{children}</div>
     </Block>
+  );
+}
+
+// ---------- the two layers around the funds, each a door to its section ----------
+export function Layers({ children }) {
+  return (
+    <Block grid="fp-top">
+      <div className="fp-rings" aria-hidden="true">
+        <span className="fp-ring fp--2"><i className="fp-n">2</i></span>
+        <span className="fp-ring fp--1"><i className="fp-n">1</i></span>
+        <span className="fp-core"><Icon name="coins" />Funds</span>
+      </div>
+      <div className="fp-legs">
+        {elements(children, Layer).map((layer, i) => React.cloneElement(layer, { key: i, n: i + 1 }))}
+      </div>
+    </Block>
+  );
+}
+export function Layer({ n, title, to, children }) {
+  return (
+    <Link className={`fp-leg fp--${n}`} to={to}>
+      <i className="fp-n">{n}</i>
+      <span><b>{title}</b><small>{children}</small></span>
+      <Icon name="arrow" />
+    </Link>
+  );
+}
+
+// ---------- the banks that hold the funds: a safe, never the "swan" icon ----------
+export function SafeBank({ title, children }) {
+  return (
+    <div className="fp-bank">
+      <IconTile name="safe" tone="swan" />
+      <span><b>{title}</b>{children && <small>{children}</small>}</span>
+    </div>
+  );
+}
+
+// ---------- the fund, and what it protects when one or both banks fail ----------
+export function GuaranteeFund({ title, to, children }) {
+  return (
+    <Block grid="fp-fund">
+      <div className="fp-fund__h">
+        <IconTile name="life" />
+        <div>
+          <b><Link to={to}>{title}</Link></b>
+          {elements(children).filter((c) => c.type !== FundCase)}
+        </div>
+      </div>
+      <div className="fp-cases">{elements(children, FundCase)}</div>
+    </Block>
+  );
+}
+export function FundCase({ down, when, amount, children }) {
+  return (
+    <div className="fp-case">
+      <div className="fp-pair" aria-hidden="true">
+        {[1, 2].map((bank) =>
+          bank <= Number(down)
+            ? <span key={bank} className="fp-off"><Icon name="safe" /></span>
+            : <IconTile key={bank} name="safe" tone="swan" />
+        )}
+      </div>
+      <b>{when}</b>{" "}
+      <small>{children}</small>{" "}
+      <strong>{amount}</strong>
+    </div>
   );
 }

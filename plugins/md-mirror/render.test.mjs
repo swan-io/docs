@@ -577,6 +577,39 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<(Fact|InEurope|Access|Keep)/);
   });
 
+  it("renders the blocks of Financial protections, with the banks named once", () => {
+    const out = render(
+      [
+        "<Layers>",
+        '<Layer title="Safeguarding accounts" to="#one">If Swan goes bankrupt</Layer>',
+        '<Layer title="Crisis operator" to="#two">If a bank goes bankrupt</Layer>',
+        "</Layers>",
+        "",
+        "Funds are at Bank A and Bank B.",
+        "",
+        "<SafeBanks>",
+        '<SafeBank title="Bank A" />',
+        '<SafeBank title="Bank B">Its group</SafeBank>',
+        "</SafeBanks>",
+        "",
+        '<GuaranteeFund title="The fund" to="https://fund.example/">',
+        "",
+        "It's a *French* fund.",
+        "",
+        '<FundCase down="1" when="If a bank goes bankrupt," amount="up to €100,000">the fund protects each account holder for</FundCase>',
+        '<FundCase down="2" when="If both go bankrupt," amount="up to €200,000">the fund protects each account holder for</FundCase>',
+        "",
+        "</GuaranteeFund>",
+      ].join("\n")
+    );
+    expect(out).toContain("1. [Safeguarding accounts](#one): If Swan goes bankrupt\n2. [Crisis operator](#two): If a bank goes bankrupt");
+    expect(out.match(/Bank A/g)).toHaveLength(1);
+    expect(out).toContain("[The fund](https://fund.example/)\n\nIt's a _French_ fund.");
+    expect(out).toContain("- If a bank goes bankrupt, the fund protects each account holder for **up to €100,000**.");
+    expect(out).toContain("- If both go bankrupt, the fund protects each account holder for **up to €200,000**.");
+    expect(out).not.toMatch(/<(Layer|SafeBank|GuaranteeFund|FundCase)/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

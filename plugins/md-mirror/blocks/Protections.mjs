@@ -1,7 +1,8 @@
 import { asBlocks, asInline, attr, link, paragraph, strong, text } from "../mdast.mjs";
-import { rows, unwrap } from "./shapes.mjs";
+import { door, rows, unwrap } from "./shapes.mjs";
 
-// DOC-1883: the blocks of Protections and of Data protection (src/components/Protections).
+// DOC-1883: the blocks of Protections, of Data protection, and of Financial
+// protections (src/components/Protections).
 export default {
   Protects: unwrap,
   // An area -> "**Title**:", then its list; the overlap -> one sentence.
@@ -23,4 +24,14 @@ export default {
     const [first, ...rest] = k.flow(node);
     return asBlocks([paragraph([strong([text(attr(node, "time"))]), text(" "), ...(first?.children ?? [])]), ...rest]);
   },
+
+  Layers: rows(["Layer"], { ordered: true }),
+  Layer: door,
+  // The sentence before the cards names the banks already.
+  SafeBanks: () => asBlocks([]),
+  SafeBank: () => asBlocks([]),
+  // "[Fund](to)", its sentence, then one line per case.
+  GuaranteeFund: (node, k) =>
+    asBlocks([paragraph([link(attr(node, "to"), [text(attr(node, "title"))])]), ...k.flow(k.rest(node, ["FundCase"])), k.rows(node, ["FundCase"])]),
+  FundCase: (node, k) => asInline([text(`${attr(node, "when")} `), ...k.body(node), text(" "), strong([text(attr(node, "amount"))]), text(".")]),
 };

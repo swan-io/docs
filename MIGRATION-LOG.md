@@ -1334,3 +1334,15 @@ The user, on a capture of the "Partial authorization options" table of `build/ev
 - **No longer used:** `docs/images/get-started/become-a-partner/orias/orias-document-examples.png` (left in place).
 - **Checks:** `yarn test` and `yarn build` exit 0, docs-check 0 error and 0 warning; Chrome on the built page at nine widths from 320 to 1440 px in light, 390 and 1280 in dark. Not checked: Safari, Firefox, a real phone.
 - **Files:** `docs/get-started/become-a-partner/orias-registration.mdx`, `src/components/OriasRegistration/` (new), `src/components/HowSwanWorks/icons.jsx`, `src/theme/MDXComponents.js`, `src/css/ia-how.css`, `plugins/md-mirror/`, `MIGRATION-MANIFEST.md`, this file.
+
+### Brand and communication rules, redrawn (31 December 2026, DOC-1883, the user's picks)
+
+- **The ask:** eight questions on a private pick page. The user asked whether the options made up, repeated, dropped, or changed anything; a word-by-word comparison found five faults, fixed before the picks. The line: `{"ticket":"DOC-1883","scope":"brand-communication","round":1,"letters":"1C 2C 3B 4C 5B 6B 7C 8A"}`.
+- **What was built:** the rules at a glance in three cards that lead to their sections; where to mention Swan as a partner; three cards for what to tell your users; two limits, then the words to use and avoid; one row per ability; the example offer drawn on the page, each number lit with its note; one box with the email.
+- **Moved:** "Make sure to mention Swan as a partner in your Terms and Conditions" (from Can) and "you might be asked to mention Swan" (from the example) are now under `#mention`. "Without any obligation to mention Swan" reads "In your branding: You don't have to", the only reading that fits the two other lines.
+- **The example offer:** the Orias number of the picture, which could be a real one, is `XXXXX`; `9.90€` is `€9.90`; the step bar and the cart are left out. "Non-exclusive agent" stays: it translates the Orias title "Mandataire non-exclusif". The old picture's alt text was wrong ("Dashboard consent notification").
+- **Open:** "sell and present Swan's commercial offer" against "You can't sell payment services" (Racene). Also seen: `accounts/guides/billing/compliant-billing` asks to name Swan when an offer mentions its fees.
+- **Anchors:** all five kept. New: `#mention`, `#wording`.
+- **No longer used:** `docs/images/get-started/become-a-partner/offer-example.png` (left in place).
+- **Checks:** `yarn test` 52 of 52, `yarn build` exit 0, docs-check 0 error and 0 warning; every link kept, and each word gone from the page checked by hand; Chrome on the built page at seven widths from 320 to 1440 px in light, 390 and 1440 in dark. Not checked: Safari, Firefox, a real phone.
+- **Files:** `docs/get-started/become-a-partner/brand-communication.mdx`, `src/components/BrandRules/` (new), `src/components/OriasRegistration/index.jsx` (`HelpLine` takes an icon), `src/components/HowSwanWorks/icons.jsx`, `src/theme/MDXComponents.js`, `src/css/ia-how.css`, `plugins/md-mirror/`, `MIGRATION-MANIFEST.md`, this file.

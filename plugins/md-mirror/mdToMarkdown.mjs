@@ -584,7 +584,7 @@ function renderElement(node, ctx) {
       LaneStep: () => [strong([text(WHO[attr("kind")])]), text(": "), link(attr("to"), body)],
       Answer: () => [text("Choose "), strong([text(attr("choose"))]), text(": "), ...body],
       Moment: () => [strong([text(attr("title"))]), text(". "), ...body],
-      HelpLine: () => [strong([text(attr("title"))]), text(" "), ...body],
+      HelpLine: () => [strong([text(attr("title"))]), text(/[?.!]$/.test(attr("title")) ? " " : ": "), ...body],
       Blank: () => body,
     }[name]();
     return name === "HelpLine" ? { inline: [], blocks: [paragraph(row)] } : { inline: row, blocks: [] };
@@ -620,6 +620,34 @@ function renderElement(node, ctx) {
   }
   if (["ProofDocs", "ProofRoutes", "StepSide", "StepText", "Shot"].includes(name)) return { inline: [], blocks: transformChildrenAuto(node.children, ctx) };
   if (name === "FillIn") return { inline: [], blocks: [blockquote(transformChildrenAuto(node.children, ctx))] };
+  // The blocks of Brand and communication rules (DOC-1883, src/components/BrandRules).
+  if (["Mention", "Ability", "OfferNote"].includes(name)) {
+    const attr = (k) => stringAttr(node, k) ?? "";
+    const body = transformInline(node.children, ctx).nodes;
+    const row = {
+      Mention: () => [strong([text(`${attr("where")}: ${attr("rule").toLowerCase()}`)]), text(". "), ...body],
+      Ability: () => [strong([text(attr("title"))]), text(": "), ...body, ...(attr("sure") ? [text(` Make sure to ${attr("sure")}`)] : [])],
+      OfferNote: () => [text(`"${attr("shows")}": `), ...body],
+    }[name]();
+    return { inline: row, blocks: [] };
+  }
+  if (["Mentions", "Abilities", "OfferExample"].includes(name)) {
+    const rows = descendantsNamed(node, new Set(["Mention", "Ability", "OfferNote"]), new Set([name]));
+    return {
+      inline: [],
+      blocks: [
+        ...(name === "OfferExample" ? [paragraph([text("What the example offer page of a partner, MyBrand, shows, and what each part means:")])] : []),
+        { type: "list", ordered: name !== "Mentions", spread: false, children: rows.map((r) => ({ type: "listItem", spread: false, children: [paragraph(renderElement(r, ctx).inline)] })) },
+      ],
+    };
+  }
+  if (["RuleSet", "Tell", "Wording"].includes(name)) {
+    const title = text(stringAttr(node, "title") ?? "");
+    const to = stringAttr(node, "to");
+    const avoid = stringAttr(node, "kind") === "avoid" ? [text(", words to avoid")] : [];
+    return { inline: [], blocks: [paragraph([strong([to ? link(to, [title]) : title, ...avoid])]), ...transformChildrenAuto(node.children, ctx)] };
+  }
+  if (["RuleSets", "TellUsers", "Limits", "Limit", "Allowed", "Wordings"].includes(name)) return { inline: [], blocks: transformChildrenAuto(node.children, ctx) };
   if (name === "TypeLegend")
     return {
       inline: [],

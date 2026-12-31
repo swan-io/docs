@@ -112,6 +112,23 @@ import {
   FillIn,
   Blank,
 } from '@site/src/components/OriasRegistration';
+import {
+  RuleSets,
+  RuleSet,
+  Mentions,
+  Mention,
+  TellUsers,
+  Tell,
+  Limits,
+  Limit,
+  Allowed,
+  Wordings,
+  Wording,
+  Abilities,
+  Ability,
+  OfferExample,
+  OfferNote,
+} from '@site/src/components/BrandRules';
 
 export default {
   // Re-use the default mapping
@@ -221,4 +238,20 @@ export default {
   HelpLine,
   FillIn,
   Blank,
+  // DOC-1883: the blocks of Brand and communication rules
+  RuleSets,
+  RuleSet,
+  Mentions,
+  Mention,
+  TellUsers,
+  Tell,
+  Limits,
+  Limit,
+  Allowed,
+  Wordings,
+  Wording,
+  Abilities,
+  Ability,
+  OfferExample,
+  OfferNote,
 };

@@ -437,6 +437,81 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<(Orias|Swan|Wait|Lane|Proof|Step|Shot|Answer|Moment|Help|Fill|Blank)/);
   });
 
+  it("renders the blocks of Brand and communication rules as lists", () => {
+    const out = render(
+      [
+        "<RuleSets>",
+        '<RuleSet kind="cant" title="Can\'t" to="#restrictions">',
+        "",
+        "- Sell payment services",
+        "",
+        "</RuleSet>",
+        "</RuleSets>",
+        "",
+        "<Mentions>",
+        '<Mention kind="can" where="In your branding" rule="You don\'t have to">You might be [asked](/a).</Mention>',
+        "</Mentions>",
+        "",
+        "<TellUsers>",
+        '<Tell icon="lock" title="Privacy policy">Share it.</Tell>',
+        '<Tell icon="stamp" title="Legal status" wide>',
+        "",
+        "Add this:",
+        "",
+        "- Postal address",
+        "",
+        "</Tell>",
+        "</TellUsers>",
+        "",
+        "<Limits>",
+        '<Limit icon="shield">',
+        "",
+        "**Manage it yourself**",
+        "",
+        "For example, [SCA](/s).",
+        "",
+        "<Allowed>You may help.</Allowed>",
+        "",
+        "</Limit>",
+        "</Limits>",
+        "",
+        "<Wordings>",
+        '<Wording kind="avoid" title="Your company">',
+        "",
+        "- Neobank",
+        "",
+        "</Wording>",
+        '<Wording kind="use" title="You may use">',
+        "",
+        "- Payment account",
+        "",
+        "</Wording>",
+        "</Wordings>",
+        "",
+        "<Abilities>",
+        '<Ability icon="onb" title="Collect documents" sure="say so.">For example, [proof](/p).</Ability>',
+        "</Abilities>",
+        "",
+        "<OfferExample>",
+        '<OfferNote shows="More details">You can share details.</OfferNote>',
+        "</OfferExample>",
+        "",
+        '<HelpLine title="Send it" icon="mail">Email us.</HelpLine>',
+      ].join("\n")
+    );
+    expect(out).toContain("**[Can't](#restrictions)**\n\n- Sell payment services");
+    expect(out).toContain("**In your branding: you don't have to**. You might be [asked](/a).");
+    expect(out).toMatch(/\*\*Privacy policy\*\*\n\nShare it\./);
+    expect(out).toMatch(/\*\*Legal status\*\*\n\nAdd this:\n\n- Postal address/);
+    expect(out).toMatch(/\*\*Manage it yourself\*\*\n\nFor example, \[SCA\]\(\/s\)\.\n\nYou may help\./);
+    expect(out).toMatch(/\*\*Your company, words to avoid\*\*\n\n- Neobank/);
+    expect(out).toMatch(/\*\*You may use\*\*\n\n- Payment account/);
+    expect(out).toContain("1. **Collect documents**: For example, [proof](/p). Make sure to say so.");
+    expect(out).toContain('1. "More details": You can share details.');
+    expect(out).toContain("**Send it**: Email us.");
+    expect(out).not.toMatch(/<(Rule|Mention|Tell|Limit|Allowed|Wording|Abilit|Offer|Help)/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

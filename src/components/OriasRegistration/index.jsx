@@ -14,7 +14,7 @@ import Icon from "@site/src/components/HowSwanWorks/icons";
 //   <StepSide><StepText>steps</StepText> a Shot, or Tabs of Shots</StepSide>
 //   <Shot>![alt](image)</Shot>                                  a picture that opens larger
 //   <Answers from="2"><Answer choose="French text">meaning</Answer></Answers>
-//   <Moments><Moment kind title>line</Moment></Moments>, <HelpLine title>line</HelpLine>
+//   <Moments><Moment kind title>line</Moment></Moments>, <HelpLine title icon>line</HelpLine>
 //   <FillIn>sentence with <Blank label="field">placeholder</Blank></FillIn>
 // kind is "you", "swan", or "orias". Every block has a renderer in
 // plugins/md-mirror/mdToMarkdown.mjs; the styles are in src/css/ia-how.css.
@@ -154,10 +154,10 @@ export function Moment({ kind, title, children }) {
     </div>
   );
 }
-export function HelpLine({ title, children }) {
+export function HelpLine({ title, icon = "call", children }) {
   return (
     <div className="hw">
-      <div className="os-call"><Face name="call" /><div><b>{title}</b><div>{children}</div></div></div>
+      <div className="os-call"><Face name={icon} /><div><b>{title}</b><div>{children}</div></div></div>
     </div>
   );
 }

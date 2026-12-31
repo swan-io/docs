@@ -993,6 +993,54 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<[A-Z]/);
   });
 
+  it("renders the blocks of Activate your project", () => {
+    const out = render(
+      [
+        '<ProgressBox title="Activation progress">',
+        "<StepText>",
+        "",
+        "Click **Activate**.",
+        "",
+        "</StepText>",
+        "",
+        "![The button](https://img.example/b.png)",
+        "",
+        "</ProgressBox>",
+        "",
+        "<OnDashboard>Go to **Activate** > **Talk**.</OnDashboard>",
+        "",
+        "<OnDashboard missing>Not on the list.</OnDashboard>",
+        "",
+        "<TaskTiles>",
+        '<TaskTile icon="pen">[Design](/d)</TaskTile>',
+        '<TaskTile icon="card">Issue a card</TaskTile>',
+        "</TaskTiles>",
+        "",
+        "<PartySides>",
+        '<PartySide kind="swan" title="Swan">Reviews it.</PartySide>',
+        '<PartySide kind="you" title="You">',
+        "",
+        "1. Open **Branding**.",
+        "",
+        "</PartySide>",
+        '<PartyResult icon="rocket">Both are needed.</PartyResult>',
+        "</PartySides>",
+        "",
+        '<EmailDraft to="a@b.example">',
+        "",
+        "- Your offer. <NotCopied>Review the [guidelines](/g).</NotCopied>",
+        "",
+        "</EmailDraft>",
+      ].join("\n")
+    );
+    expect(out).toContain("**Activation progress**\n\nClick **Activate**.\n\n![The button](https://img.example/b.png)");
+    expect(out).toMatch(/Go to \*\*Activate\*\* \\?> \*\*Talk\*\*\.\n\nNot on the list\./);
+    expect(out).toMatch(/[-*] \[Design\]\(\/d\)\n[-*] Issue a card/);
+    expect(out).toContain("**Swan**\n\nReviews it.\n\n**You**\n\n1. Open **Branding**.\n\nBoth are needed.");
+    expect(out).toMatch(/[-*] Your offer\. Review the \[guidelines\]\(\/g\)\./);
+    expect(out).not.toMatch(/<[A-Z]/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

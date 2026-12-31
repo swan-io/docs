@@ -73,6 +73,7 @@ export default {
     const to = attr(node, "to");
     return asBlocks([paragraph([text("Email "), link(`mailto:${to}`, [text(to)]), text(" and include:")]), ...k.flow(node)]);
   },
+  NotCopied: (node, k) => asInline(k.body(node)),
   Recoveries: rows(["Recovery"]),
   Recovery: (node, k) => asInline([...titled(node, k), text(` ${attr(node, "tag")}.`)]),
   WhatToSay: rows(["SayLine"]),

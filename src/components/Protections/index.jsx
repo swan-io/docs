@@ -33,7 +33,7 @@ import { Block, CopyButton, GoLink, IconLine, IconTile, PartyCard, elements, gro
 //   <StepCards><StepCard icon urgent>step</StepCard></StepCards>
 //   <NeverAsk>a sentence, then a list</NeverAsk>
 //   <Channels><Channel icon action to>the situation in bold, then what to do</Channel></Channels>
-//   <EmailDraft to>list</EmailDraft>
+//   <EmailDraft to>list</EmailDraft>                           <NotCopied>advice</NotCopied> in a line stays out of the copy
 //   <Recoveries><Recovery tone icon title tag>text</Recovery></Recoveries>
 //   <WhatToSay><SayLine kind="do | never">line</SayLine></WhatToSay>
 // and <LanguageLinks>list of links</LanguageLinks>, of the partial it shares with Common types of fraud,
@@ -308,9 +308,16 @@ export function Channel({ icon, action, to, children }) {
 }
 
 // ---------- an email to send: its address, and the list to fill in ----------
+// The copy gives each line of the list without its full stop, then a colon to fill in.
+const lineToFill = (li) => {
+  const line = li.cloneNode(true);
+  line.querySelectorAll("[data-not-copied]").forEach((advice) => advice.remove());
+  return `- ${line.textContent.trim().replace(/\.$/, "")}: `;
+};
+export const NotCopied = ({ children }) => <span data-not-copied>{children}</span>;
 export function EmailDraft({ to, children }) {
   const body = useRef(null);
-  const outline = () => [...body.current.querySelectorAll("li")].map((li) => `- ${li.textContent.trim()}: `).join("\n");
+  const outline = () => [...body.current.querySelectorAll("li")].map(lineToFill).join("\n");
   return (
     <Block grid="fo-mail">
       <div className="fo-mail__h"><Icon name="mail" /><span>To</span><Link to={`mailto:${to}`}>{to}</Link></div>

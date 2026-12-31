@@ -1389,3 +1389,15 @@ The user, on a capture of the "Partial authorization options" table of `build/ev
 - **Anchors:** `#protecting-funds`, `#protecting-funds-account`, and `#protecting-funds-operator` kept. None new.
 - **Checks:** `yarn test` 61 of 61, `yarn build` exit 0, docs-check 0 error and 0 warning; no other page's Markdown copy changed; Chrome on the built page at seven widths from 320 to 1440 px in light, 390 and 1440 in dark. Not checked: Safari, Firefox, a real phone.
 - **Files:** `docs/get-started/become-a-partner/protections/financial-protections.mdx`, `src/components/Protections/index.jsx`, `src/components/blocks/icons.jsx` (the `safe` icon), `src/css/ia-how.css`, `plugins/md-mirror/`, `MIGRATION-MANIFEST.md`, this file.
+
+### Fraud obligations, redrawn (31 December 2026, DOC-1883, the user's picks)
+
+- **The ask:** ten questions on a private pick page. The line: `{"ticket":"DOC-1883","scope":"fraud-obligations","round":1,"letters":"1C 2B 3B 4A 5B 6B 7C 8C 9B 10C"}`, with "9B: keep the original "Don't" final paragraph as text."
+- **What was built:** a red box with a button to the report section; the table as three areas; the fake addresses with their wrong characters marked; three goals beside their actions, and four article cards; three steps in a row, twice; four things never to ask for; one card per channel; the email to send, with a button that copies its list; two cards and two lines for what follows a report. "Protect accounts and payments" stays as it was.
+- **Words:** every fact and link kept. Two sentences became short lines: "it isn't guaranteed" is the tag "Not guaranteed", and "explain the process, but never promise a refund" is two lines. New: the button labels, "The real address", "To", "Include", and "Paste the list in your email, then fill it in."
+- **Shared code:** the copy button of Orias registration moved to `src/components/blocks/parts.jsx` as `CopyButton`; `LinkBox` takes `urgent`.
+- **Also changed:** `fraud-types` shows the language list as chips, through the shared partial. Its Markdown copy is the same.
+- **Anchors:** all 12 kept. None new.
+- **Found and left:** at 1024 px wide, the audience tag of the right rail makes pages scroll sideways by 59 px. It was there before, on the three pages measured (Fraud obligations, Data protection, Common types of fraud).
+- **Checks:** `yarn test` 62 of 62, `yarn build` exit 0, docs-check 0 error and 0 warning; no other page's Markdown copy changed; Chrome on the built page at eight widths from 320 to 1440 px in light, 1440 in dark; both copy buttons and the keyboard focus. Not checked: Safari, Firefox, a real phone.
+- **Files:** `docs/get-started/become-a-partner/protections/fraud-obligations.mdx`, `docs/get-started/become-a-partner/partials/_report-fraud.mdx`, `src/components/Protections/index.jsx`, `src/components/OriasRegistration/index.jsx`, `src/components/blocks/`, `src/css/ia-how.css`, `plugins/md-mirror/`, `MIGRATION-MANIFEST.md`, this file.

@@ -1,6 +1,6 @@
-import React, { Children, createContext, isValidElement, useContext, useEffect, useRef, useState } from "react";
+import React, { Children, createContext, isValidElement, useContext, useRef, useState } from "react";
 import Icon from "@site/src/components/blocks/icons";
-import { Block, Fact, IconTile, elements, group } from "@site/src/components/blocks/parts";
+import { Block, CopyButton, Fact, IconTile, elements, group } from "@site/src/components/blocks/parts";
 
 // DOC-1883: the blocks of /get-started/become-a-partner/orias-registration.
 // The words stay in the page; these components only draw them:
@@ -148,24 +148,6 @@ function blanks(children) {
 export function FillIn({ children }) {
   const text = useRef(null);
   const [typed, setTyped] = useState({});
-  const [said, setSaid] = useState("Copy");
-  useEffect(() => {
-    if (said === "Copy") return undefined;
-    const t = setTimeout(() => setSaid("Copy"), 1800);
-    return () => clearTimeout(t);
-  }, [said]);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text.current.textContent.trim());
-      setSaid("Copied");
-    } catch {
-      const range = document.createRange();
-      range.selectNodeContents(text.current);
-      window.getSelection().removeAllRanges();
-      window.getSelection().addRange(range);
-      setSaid("Selected");
-    }
-  };
   return (
     <Block grid="os-legal">
       <div className="os-in">
@@ -176,7 +158,7 @@ export function FillIn({ children }) {
       <Typed.Provider value={typed}><div className="os-legal__t" lang="fr" ref={text}>{children}</div></Typed.Provider>
       <div className="os-legal__f">
         <small>What you type stays in your browser.</small>
-        <button type="button" onClick={copy}><Icon name={said === "Copied" ? "check" : "copy"} /><span aria-live="polite">{said}</span></button>
+        <CopyButton target={text} />
       </div>
     </Block>
   );

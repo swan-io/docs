@@ -610,6 +610,69 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<(Layer|SafeBank|GuaranteeFund|FundCase)/);
   });
 
+  it("renders the blocks of Fraud obligations", () => {
+    const out = render(
+      [
+        "<ProtectionAreas>",
+        '<ProtectionArea tone="accounts" icon="talk" title="Contact">',
+        '<AreaFact icon="call">**No calls**.</AreaFact>',
+        '<AreaFact icon="mail">Tickets.</AreaFact>',
+        "",
+        "*A note.*",
+        "",
+        "</ProtectionArea>",
+        "</ProtectionAreas>",
+        "",
+        '<FakeAddresses real="swan.io">',
+        '<FakeAddress title="Missing letters" fakes="sw[]n.io" />',
+        `<FakeAddress title="Lookalike characters" fakes="swan.i[0], sw[-]an.io">such as a "0"</FakeAddress>`,
+        "</FakeAddresses>",
+        "",
+        "<Goals>",
+        '<Goal tone="users" icon="warn" title="Make it easy" line="The sooner, the better.">',
+        "",
+        "- One action.",
+        "",
+        "</Goal>",
+        "</Goals>",
+        "",
+        "<StepCards>",
+        '<StepCard icon="lock">**Secure** it.</StepCard>',
+        '<StepCard icon="warn" urgent>[Report](#report) it.</StepCard>',
+        "</StepCards>",
+        "",
+        "<Channels>",
+        '<Channel icon="user" action="File a dispute" to="https://form.example/">',
+        "",
+        "**A victim**",
+        "",
+        "File a [dispute](https://form.example/).",
+        "",
+        "</Channel>",
+        "</Channels>",
+        "",
+        '<EmailDraft to="a@b.example">',
+        "",
+        "- What happened",
+        "",
+        "</EmailDraft>",
+        "",
+        "<Recoveries>",
+        '<Recovery tone="cards" icon="card" title="For card payments" tag="Not guaranteed">Swan might start one.</Recovery>',
+        "</Recoveries>",
+      ].join("\n")
+    );
+    expect(out).toContain("**Contact**:\n\n- **No calls**.\n- Tickets.\n\n_A note._");
+    expect(out).toContain("- Missing letters: `swn.io` instead of `swan.io`");
+    expect(out).toContain('- Lookalike characters, such as a "0": `swan.i0` or `sw-an.io` instead of `swan.io`');
+    expect(out).toContain("**Make it easy**. The sooner, the better.\n\n- One action.");
+    expect(out).toContain("1. **Secure** it.\n2. [Report](#report) it.");
+    expect(out).toContain("- **A victim**: File a [dispute](https://form.example/).");
+    expect(out).toContain("Email [a@b.example](mailto:a@b.example) and include:");
+    expect(out).toContain("* **For card payments**: Swan might start one. Not guaranteed.");
+    expect(out).not.toMatch(/<(ProtectionArea|AreaFact|FakeAddress|Goal|StepCard|Channel|EmailDraft|Recover)/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

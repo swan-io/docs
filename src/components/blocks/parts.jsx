@@ -1,4 +1,4 @@
-import React, { Children, forwardRef, isValidElement } from "react";
+import React, { Children, forwardRef, isValidElement, useEffect, useState } from "react";
 import Link from "@docusaurus/Link";
 import Icon from "./icons";
 
@@ -68,4 +68,29 @@ export function Fact({ label, note, children }) {
 // The button that ends a card: the name of a page, then an arrow.
 export function GoLink({ to, children }) {
   return <Link className="bp-go" to={to}>{children}<Icon name="arrow" /></Link>;
+}
+
+// The button that copies a text, then says so. `target` is the ref of the text
+// on the page, selected when the browser refuses the copy; `read` gives the text
+// to copy when it isn't the one on the page.
+export function CopyButton({ label = "Copy", target, read = () => target.current.textContent.trim() }) {
+  const [said, setSaid] = useState(label);
+  useEffect(() => {
+    if (said === label) return undefined;
+    const t = setTimeout(() => setSaid(label), 1800);
+    return () => clearTimeout(t);
+  }, [said, label]);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(read());
+      setSaid("Copied");
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(target.current);
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      setSaid("Selected");
+    }
+  };
+  return <button type="button" onClick={copy}><Icon name={said === "Copied" ? "check" : "copy"} /><span aria-live="polite">{said}</span></button>;
 }

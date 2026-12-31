@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useRef } from "react";
 import Link from "@docusaurus/Link";
 import Icon from "@site/src/components/blocks/icons";
-import { Block, IconTile, PartyCard, elements, group } from "@site/src/components/blocks/parts";
+import { Block, CopyButton, GoLink, IconTile, PartyCard, elements, group } from "@site/src/components/blocks/parts";
 
 // DOC-1883: the blocks of /get-started/become-a-partner/protections. The words stay in the
 // page; these components only draw them:
@@ -23,7 +23,21 @@ import { Block, IconTile, PartyCard, elements, group } from "@site/src/component
 //     a sentence
 //     <FundCase down="1 | 2" when amount>middle of the sentence</FundCase>  `down`: how many of the two banks failed
 //   </GuaranteeFund>
-// Protections and Data protection also draw <LinkBox> and <QuestionCards>, blocks of src/components/blocks.
+// and the ones of its page Fraud obligations:
+//   <ProtectionAreas><ProtectionArea tone icon title>
+//     <AreaFact icon>text</AreaFact>, then a note
+//   </ProtectionArea></ProtectionAreas>
+//   <FakeAddresses real><FakeAddress title fakes="sw[-]an.io, sw[]n.io">note</FakeAddress></FakeAddresses>
+//   <Goals><Goal tone icon title line>list</Goal></Goals>
+//   <ArticleLinks><ArticleLink to>title</ArticleLink></ArticleLinks>
+//   <StepCards><StepCard icon urgent>step</StepCard></StepCards>
+//   <NeverAsk>a sentence, then a list</NeverAsk>
+//   <Channels><Channel icon action to>the situation in bold, then what to do</Channel></Channels>
+//   <EmailDraft to>list</EmailDraft>
+//   <Recoveries><Recovery tone icon title tag>text</Recovery></Recoveries>
+//   <WhatToSay><SayLine kind="do | never">line</SayLine></WhatToSay>
+// and <LanguageLinks>list of links</LanguageLinks>, of the partial it shares with Common types of fraud.
+// Protections, Data protection, and Fraud obligations also draw blocks of src/components/blocks.
 // Every one has a renderer in plugins/md-mirror/blocks/Protections.mjs. The
 // styles are in src/css/ia-how.css, with the ones of How Swan works.
 
@@ -174,4 +188,126 @@ export function FundCase({ down, when, amount, children }) {
       <strong>{amount}</strong>
     </div>
   );
+}
+
+// ---------- how Swan protects partners and users, area by area ----------
+// `tone` takes the colour of a product area ("accounts", "payments", "users", "cards").
+export const ProtectionAreas = group("fo-areas");
+export function ProtectionArea({ tone, icon, title, children }) {
+  return (
+    <div className={`fo-area hw-a--${tone}`}>
+      <div className="fo-area__h"><IconTile name={icon} size="s" /><b>{title}</b></div>
+      <div className="fo-area__l">{children}</div>
+    </div>
+  );
+}
+export function AreaFact({ icon, children }) {
+  return <div className="fo-fact"><IconTile name={icon} size="s" /><div>{children}</div></div>;
+}
+
+// ---------- the real address, then the fakes with their wrong characters marked ----------
+const Address = ({ icon, children }) => <span className="fo-url"><Icon name={icon} /><span>{children}</span></span>;
+// "sw[-]an.io" marks the "-"; "sw[]n.io" marks a gap, where a letter is missing.
+const marked = (address) =>
+  address.split(/(\[[^\]]*\])/).map((part, i) =>
+    part.startsWith("[") ? <mark key={i} className={part === "[]" ? "is-gap" : undefined}>{part.slice(1, -1)}</mark> : part
+  );
+export function FakeAddresses({ real, children }) {
+  return (
+    <Block grid="fo-ads">
+      <div className="fo-ad is-real"><b>The real address</b><Address icon="check">{real}</Address></div>
+      {children}
+    </Block>
+  );
+}
+export function FakeAddress({ title, fakes, children }) {
+  return (
+    <div className="fo-ad">
+      <b>{title}{children && <small>{children}</small>}</b>
+      <span className="fo-ad__u">{fakes.split(", ").map((fake) => <Address key={fake} icon="cross">{marked(fake)}</Address>)}</span>
+    </div>
+  );
+}
+
+// ---------- goals, each beside its actions ----------
+export const Goals = group("fo-goals");
+export function Goal({ tone, icon, title, line, children }) {
+  return (
+    <div className={`fo-goal hw-a--${tone}`}>
+      <div className="fo-goal__h"><IconTile name={icon} /><b>{title}</b><small>{line}</small></div>
+      {children}
+    </div>
+  );
+}
+export const ArticleLinks = group("ls-two");
+export function ArticleLink({ to, children }) {
+  return <Link className="fo-art" to={to}><Icon name="doc" /><span>{children}</span><Icon name="arrow" /></Link>;
+}
+// One article in several languages: a list of links, drawn side by side.
+export const LanguageLinks = group("fo-langs");
+
+// ---------- steps in a row; `urgent` marks the one that can't wait ----------
+export function StepCards({ children }) {
+  return (
+    <div className="hw">
+      <ol className="fo-path">
+        {elements(children, StepCard).map((step, i) => React.cloneElement(step, { key: i, n: i + 1 }))}
+      </ol>
+    </div>
+  );
+}
+export function StepCard({ n, icon, urgent, children }) {
+  return (
+    <li className={urgent ? "fo-urgent" : "hw-a--accounts"}>
+      <span className="fo-path__h"><IconTile name={icon} /><i aria-hidden="true">{n}</i></span>
+      <div>{children}</div>
+    </li>
+  );
+}
+// A sentence, then the list of what never to ask for.
+export const NeverAsk = group("fo-never fo-urgent");
+
+// ---------- the channel that matches the situation ----------
+export const Channels = group("hw-three");
+export function Channel({ icon, action, to, children }) {
+  return (
+    <div className="hw-party fo-channel fo-urgent">
+      <IconTile name={icon} />
+      {children}
+      <GoLink to={to}>{action}</GoLink>
+    </div>
+  );
+}
+
+// ---------- an email to send: its address, and the list to fill in ----------
+export function EmailDraft({ to, children }) {
+  const body = useRef(null);
+  const outline = () => [...body.current.querySelectorAll("li")].map((li) => `- ${li.textContent.trim()}: `).join("\n");
+  return (
+    <Block grid="fo-mail">
+      <div className="fo-mail__h"><Icon name="mail" /><span>To</span><Link to={`mailto:${to}`}>{to}</Link></div>
+      <div className="fo-mail__b"><b>Include</b><div ref={body}>{children}</div></div>
+      <div className="os-legal__f">
+        <small>Paste the list in your email, then fill it in.</small>
+        <CopyButton label="Copy the list" target={body} read={outline} />
+      </div>
+    </Block>
+  );
+}
+
+// ---------- after a report: what Swan might do, and what to tell users ----------
+export const Recoveries = group("ls-two");
+export function Recovery({ tone, icon, title, tag, children }) {
+  return (
+    <div className={`hw-party fo-recovery hw-a--${tone}`}>
+      <IconTile name={icon} />
+      <b>{title}</b>
+      <div className="hw-party__d">{children}</div>
+      <span className="fo-tag">{tag}</span>
+    </div>
+  );
+}
+export const WhatToSay = group("fo-say");
+export function SayLine({ kind, children }) {
+  return <div className={`br--${kind === "never" ? "cant" : "can"}`}><Icon name={kind === "never" ? "cross" : "check"} /><span>{children}</span></div>;
 }

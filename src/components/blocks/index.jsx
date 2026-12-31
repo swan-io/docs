@@ -6,7 +6,7 @@ import { Block, GoLink, IconTile } from "./parts";
 // components only draw them:
 //   <QuestionCards pairs><QuestionCard icon title to>question</QuestionCard></QuestionCards>
 //   <HelpLine title icon>line</HelpLine>
-//   <LinkBox icon title action to>text</LinkBox>
+//   <LinkBox icon title action to urgent>text</LinkBox>
 // Every export of this file is a block a page can write: src/theme/MDXComponents.js
 // registers them all, and each has a renderer in plugins/md-mirror/blocks/.
 // A part that only builds blocks goes in ./parts.jsx.
@@ -37,9 +37,10 @@ export function HelpLine({ title, icon = "call", children }) {
 }
 
 // ---------- one box, one button ----------
-export function LinkBox({ icon, title, action, to, children }) {
+// `urgent`: in red, for what can't wait.
+export function LinkBox({ icon, title, action, to, urgent, children }) {
   return (
-    <Block grid="pr-box">
+    <Block grid={`pr-box${urgent ? " pr-box--urgent" : ""}`}>
       <IconTile name={icon} />
       <div className="pr-box__t">
         <b>{title}</b>

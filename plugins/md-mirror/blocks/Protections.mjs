@@ -1,8 +1,14 @@
-import { asBlocks, asInline, attr, link, paragraph, strong, text } from "../mdast.mjs";
+import { asBlocks, asInline, attr, inlineCode, link, list, paragraph, strong, text } from "../mdast.mjs";
 import { door, rows, unwrap } from "./shapes.mjs";
 
-// DOC-1883: the blocks of Protections, of Data protection, and of Financial
-// protections (src/components/Protections).
+// "**Title**: content", as a row.
+const titled = (node, k) => [strong([text(attr(node, "title"))]), text(": "), ...k.body(node)];
+// "`swn.io` or `swan-io.com`", without the marks around the wrong characters.
+const fakes = (node) =>
+  attr(node, "fakes").replace(/[[\]]/g, "").split(", ").flatMap((fake, i) => [...(i ? [text(" or ")] : []), inlineCode(fake)]);
+
+// DOC-1883: the blocks of Protections, of Data protection, of Financial
+// protections, and of Fraud obligations (src/components/Protections).
 export default {
   Protects: unwrap,
   // An area -> "**Title**:", then its list; the overlap -> one sentence.
@@ -15,7 +21,7 @@ export default {
   Situation: (node, k) => asInline([...k.body(node), text(": "), link(attr(node, "to"), [text(attr(node, "title"))])]),
 
   FactCards: unwrap,
-  FactCard: (node, k) => asBlocks([paragraph([strong([text(attr(node, "title"))]), text(": "), ...k.body(node)])]),
+  FactCard: (node, k) => asBlocks([paragraph(titled(node, k))]),
   InEurope: (node, k) => asBlocks([k.rows(node, ["InEuropeFact"]), paragraph([text(attr(node, "note"))])]),
   InEuropeFact: (node, k) => asInline([text(`${attr(node, "title")} `), ...k.body(node)]),
   AccessTeams: (node, k) => asBlocks([paragraph([text(`${attr(node, "title")}:`)]), ...k.flow(node)]),
@@ -34,4 +40,39 @@ export default {
   GuaranteeFund: (node, k) =>
     asBlocks([paragraph([link(attr(node, "to"), [text(attr(node, "title"))])]), ...k.flow(k.rest(node, ["FundCase"])), k.rows(node, ["FundCase"])]),
   FundCase: (node, k) => asInline([text(`${attr(node, "when")} `), ...k.body(node), text(" "), strong([text(attr(node, "amount"))]), text(".")]),
+
+  ProtectionAreas: unwrap,
+  // "**Area**:", its facts, then its note.
+  ProtectionArea: (node, k) =>
+    asBlocks([paragraph([strong([text(attr(node, "title"))]), text(":")]), k.rows(node, ["AreaFact"]), ...k.flow(k.rest(node, ["AreaFact"]))]),
+  AreaFact: (node, k) => asInline(k.body(node)),
+  // "Missing letters: `swn.io` instead of `swan.io`".
+  FakeAddresses: (node, k) =>
+    asBlocks([list(k.find(node, ["FakeAddress"]).map((fake) => [...k.render(fake).inline, text(" instead of "), inlineCode(attr(node, "real"))]))]),
+  FakeAddress: (node, k) => {
+    const note = k.body(node);
+    return asInline([text(attr(node, "title")), ...(note.length ? [text(", "), ...note] : []), text(": "), ...fakes(node)]);
+  },
+  Goals: unwrap,
+  Goal: (node, k) => asBlocks([paragraph([strong([text(attr(node, "title"))]), text(`. ${attr(node, "line")}`)]), ...k.flow(node)]),
+  ArticleLinks: rows(["ArticleLink"]),
+  ArticleLink: (node, k) => asInline([link(attr(node, "to"), k.body(node))]),
+  LanguageLinks: unwrap,
+  StepCards: rows(["StepCard"], { ordered: true }),
+  StepCard: (node, k) => asInline(k.body(node)),
+  NeverAsk: unwrap,
+  Channels: rows(["Channel"]),
+  // "**Situation**: what to do". The text links to the channel already, so the button is left out.
+  Channel: (node, k) => {
+    const [situation, ...rest] = k.flow(node);
+    return asInline([...situation.children, text(": "), ...rest.flatMap((p) => p.children)]);
+  },
+  EmailDraft: (node, k) => {
+    const to = attr(node, "to");
+    return asBlocks([paragraph([text("Email "), link(`mailto:${to}`, [text(to)]), text(" and include:")]), ...k.flow(node)]);
+  },
+  Recoveries: rows(["Recovery"]),
+  Recovery: (node, k) => asInline([...titled(node, k), text(` ${attr(node, "tag")}.`)]),
+  WhatToSay: rows(["SayLine"]),
+  SayLine: (node, k) => asInline(k.body(node)),
 };

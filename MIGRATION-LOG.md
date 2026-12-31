@@ -1457,3 +1457,22 @@ The user, on a capture of the "Partial authorization options" table of `build/ev
 - **Found, text left as it is:** the page asks for an accent color that passes WCAG AA with both white and black. At 4.5:1 (normal text) about 1.7% of colors do, and Swan's purple `#6240b5` has 2.92 with black. At 3:1 (large text) about 38% do. The rule is on the live docs since 2024. The user was told on 31 December 2026 and hasn't answered.
 - **Checks:** `yarn test` 66 of 66, `yarn build` exit 0, docs-check 0 error and 0 warning; Chrome from 320 to 1440 px wide in light, 1440 in dark. The page scrolls sideways by 106 px at 1024 and 42 px at 1280, the same as before. Not checked: Safari, Firefox, a real phone.
 - **Files:** the page, `src/components/ChooseIntegration/index.jsx`, `src/components/HowSwanWorks/index.jsx`, `src/components/blocks/parts.jsx`, `src/theme/MDXComponents.js`, `src/css/ia-how.css`, `plugins/md-mirror/blocks/ChooseIntegration.mjs`, `plugins/md-mirror/blocks/index.mjs`, `plugins/md-mirror/render.test.mjs`, `MIGRATION-MANIFEST.md`, this file.
+
+### Sandbox quickstart redrawn (31 December 2026, DOC-1883)
+
+- **Picks:** round 1, `1C 2B 3B 4B 5B 6B 7B 8B 9B 10B`.
+- **What was built:** `src/components/Quickstart` (`<StepParts>`, `<PhoneLogin>`, `<SiteCards>`), with its Markdown renderers and a test. `<Moments>`, `<StepSide>`, `<Shot>`, `<NoteCards>`, `<ReadingNotes>`, `<StepCards>`, and `<LinkBox>` are reused. The built pages of Fraud obligations, Restricted businesses, and Orias registration are identical.
+- **Words:** every sentence, link, and anchor is kept; only the label "note" went. New titles: "Get in", "Set up", "Try it", "You", "Swan", "Your phone", "API Explorer", "Activate your project". New buttons: "Open the API Explorer" (it was a link), "Open the guide". The seven step titles show twice: at the top, and over each step.
+- **Fixed on the way:** in the Markdown mirror, a `<StepCard>` of two paragraphs ran them together with no space.
+- **Checks:** `yarn test` 67 of 67, `yarn build` exit 0, docs-check 0 error and 0 warning; Chrome from 320 to 1440 px wide in light, 1440 in dark. The page scrolls sideways by 106 px at 1024 and 42 px at 1280, the same as before. Not checked: Safari, Firefox, a real phone.
+- **Files:** the page, its partials `_swan-access`, `_connect-mobile`, and `_create-project`, `src/components/Quickstart/index.jsx`, `src/theme/MDXComponents.js`, `src/css/ia-how.css`, `src/css/ia-dark.css`, `plugins/md-mirror/blocks/Quickstart.mjs`, `plugins/md-mirror/blocks/Protections.mjs`, `plugins/md-mirror/blocks/index.mjs`, `plugins/md-mirror/render.test.mjs`, `MIGRATION-MANIFEST.md`, this file.
+
+### Your project redrawn (31 December 2026, DOC-1883)
+
+- **Picks:** round 1, `1C 2B 3B 4A 5B 6C 7B 8A 9B`.
+- **What was built:** `src/components/YourProject` (`<ProjectUse>`, `<TextMessages>`), with its Markdown renderers and a test. `<AlsoUse>` takes an `icon`. `<ReadingNotes>`, `<StepSide>`, `<Shot>`, and `<LinkBox>` are reused, and the statuses use the group rows of the site's tables. The built pages of Choose your integration, Sandbox quickstart, and Restricted businesses are identical.
+- **Words:** every sentence, link, and anchor is kept. "Live available" is said once per group of statuses, not once per status. New words: "Project" (in the drawing), "Before Live", "Live", and "Stopped" (the groups), "Open the guide" (the button). In the Markdown mirror, the text messages are a list, not a table.
+- **Checked against the schema:** the ten statuses are the values of `ProjectStatus`, without its two deprecated ones (`ToReview`, `Enabled`).
+- **Not confirmed:** no source says whether the five text messages are word for word what a user receives. The page drew them under "Notification" before; the user was told on 31 December 2026 and picked the drawing.
+- **Checks:** `yarn test` 68 of 68, `yarn build` exit 0, docs-check 0 error and 0 warning; Chrome from 320 to 1440 px wide in light, 1440 in dark. The page scrolls sideways by 106 px at 1024 and 42 px at 1280, the same as before. Not checked: Safari, Firefox, a real phone.
+- **Files:** the page, `src/components/YourProject/index.jsx`, `src/components/ChooseIntegration/index.jsx`, `src/theme/MDXComponents.js`, `src/css/ia-how.css`, `plugins/md-mirror/blocks/YourProject.mjs`, `plugins/md-mirror/blocks/index.mjs`, `plugins/md-mirror/render.test.mjs`, `MIGRATION-MANIFEST.md`, this file.

@@ -920,6 +920,79 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<[A-Z]/);
   });
 
+  it("renders the blocks of Sandbox quickstart", () => {
+    const out = render(
+      [
+        "<StepParts>",
+        '<StepPart icon="mem" title="Get in" from="1">',
+        '<StepLink to="#one">Step one</StepLink>',
+        "</StepPart>",
+        '<StepPart icon="pen" title="Set up" from="2">',
+        '<StepLink to="#two">Step two</StepLink>',
+        '<StepLink to="#three">Step three</StepLink>',
+        "</StepPart>",
+        "</StepParts>",
+        "",
+        "<PhoneLogin>",
+        "",
+        "Use your **phone**.",
+        "",
+        "</PhoneLogin>",
+        "",
+        "<StepCards>",
+        '<StepCard icon="coins">',
+        "",
+        "Credit your account.",
+        "",
+        "[Simulate](/s) it.",
+        "",
+        "</StepCard>",
+        "</StepCards>",
+        "",
+        "<SiteCards>",
+        '<SiteCard icon="code" title="API Reference" to="https://api.example/">Review the types.</SiteCard>',
+        "</SiteCards>",
+      ].join("\n")
+    );
+    expect(out).toMatch(/\*\*Get in\*\*\n\n1\. \[Step one\]\(#one\)\n\n\*\*Set up\*\*\n\n2\. \[Step two\]\(#two\)\n3\. \[Step three\]\(#three\)/);
+    expect(out).toContain("Use your **phone**.");
+    expect(out).toMatch(/1\. Credit your account\. \[Simulate\]\(\/s\) it\./);
+    expect(out).toMatch(/[-*] \[API Reference\]\(https:\/\/api\.example\/\): Review the types\./);
+    expect(out).not.toMatch(/<[A-Z]/);
+  });
+
+  it("renders the blocks of Your project", () => {
+    const out = render(
+      [
+        "<ProjectUse>",
+        '<ProjectSide kind="you">**Partners** have projects.</ProjectSide>',
+        '<ProjectSide kind="user">**Users** belong to projects.</ProjectSide>',
+        '<AlsoUse icon="lock">See [SSO](/sso).</AlsoUse>',
+        "</ProjectUse>",
+        "",
+        "<TextMessages>",
+        '<TextMessage permission="canViewAccount">',
+        "",
+        "Payment **rejected**",
+        "",
+        "Your payment was rejected.",
+        "",
+        "</TextMessage>",
+        "<TextMessage>",
+        "",
+        "Card [canceled](/c)",
+        "",
+        "Please order a new card.",
+        "",
+        "</TextMessage>",
+        "</TextMessages>",
+      ].join("\n")
+    );
+    expect(out).toContain("**Partners** have projects.\n\n**Users** belong to projects.\n\nSee [SSO](/sso).");
+    expect(out).toMatch(/[-*] Payment \*\*rejected\*\*: Your payment was rejected\. \(permission required: `canViewAccount`\)\n[-*] Card \[canceled\]\(\/c\): Please order a new card\. \(permission required: _None_\)/);
+    expect(out).not.toMatch(/<[A-Z]/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

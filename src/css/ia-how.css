@@ -24,7 +24,7 @@
 /* ---------- the three parties ---------- */
 .hw-ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c); }
 .hw-ic svg { width: 23px; height: 23px; }
-.hw-three, .bp-six, .bp-cols, .rb-three, .br-sets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.hw-three, .bp-six, .bp-cols, .rb-three, .br-sets { display: grid; grid-template-columns: repeat(var(--hw-cols, 3), minmax(0, 1fr)); gap: 12px; }
 .hw-party { padding: 16px; border: 1px solid var(--ia-line); border-radius: 12px; background: linear-gradient(color-mix(in srgb, var(--c) 8%, transparent), transparent 70%) var(--ia-surface); }
 .hw-party b { display: block; margin: 12px 0 2px; font-size: 1.05rem; }
 .hw-party__d { font-size: 0.9rem; line-height: 1.5; color: var(--ia-ink-2); }
@@ -906,7 +906,7 @@ html .markdown .os-side .tabs-container > ul.tabs::after { content: none; }
 .fo-url mark { padding: 0 3px; border-radius: 5px; background: color-mix(in srgb, var(--c) 20%, transparent); color: var(--c); }
 .fo-url mark.is-gap { width: 0.72em; height: 1.2em; margin: 0 2px; border: 1.5px dashed var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); }
 /* steps in a row, and what never to ask for */
-.markdown .hw ol.fo-path { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; margin: 0; padding: 0; list-style: none; }
+.markdown .hw ol.fo-path { display: grid; grid-template-columns: repeat(var(--hw-cols, 3), minmax(0, 1fr)); gap: 26px; margin: 0; padding: 0; list-style: none; }
 .markdown .hw .fo-path > li { position: relative; margin: 0; padding: 15px 16px; border: 1px solid color-mix(in srgb, var(--c) 30%, var(--ia-line)); border-radius: 13px; background: linear-gradient(color-mix(in srgb, var(--c) 9%, transparent), transparent 80%) var(--ia-surface); }
 .fo-path > li + li::before { content: ""; position: absolute; top: 50%; left: -19px; width: 9px; height: 9px; margin-top: -5px; border: solid var(--ia-ink-3); border-width: 2px 2px 0 0; transform: rotate(45deg); }
 .fo-path__h { display: flex; align-items: center; justify-content: space-between; }
@@ -1169,6 +1169,72 @@ html .markdown .os-side .tabs-container > ul.tabs::after { content: none; }
   .markdown .hw .ci-recs td + td { padding: 4px 0.875rem 0.625rem; }
   .hw .ci-recs td + td::before { display: none; }
   .hw .ci-cust, .hw .ci-tech { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Sandbox quickstart (src/components/Quickstart) ---------- */
+/* two cards where three usually go: two columns */
+:is(.rb-three, .fo-path):not(:has(> :nth-child(3))) { --hw-cols: 2; }
+/* the seven steps, in three parts */
+.qs-parts { --c: var(--ia-primary); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.qs-parts > div { padding: 15px 14px 9px; border: 1px solid var(--ia-line); border-radius: 14px; background: linear-gradient(color-mix(in srgb, var(--c) 8%, transparent), transparent 80px) var(--ia-surface); }
+.qs-parts > div > b { display: flex; align-items: center; gap: 11px; font-size: 1.05rem; }
+.markdown .hw .qs-parts ol { margin: 9px 0 0; padding: 0; list-style: none; }
+.markdown .hw .qs-parts li { margin: 0; }
+.markdown .hw .qs-parts a { display: flex; align-items: center; gap: 11px; padding: 6px 0; font-size: 0.93rem; line-height: 1.35; color: var(--ifm-heading-color); }
+.qs-n { display: grid; flex: none; place-items: center; width: 26px; height: 26px; margin: 0 3px; border: 1.5px solid var(--c); border-radius: 50%; background: var(--ia-surface); font-size: 0.85rem; font-weight: 600; color: var(--c); transition: background 0.15s, color 0.15s; }
+.qs-parts a:hover .qs-n { background: var(--hw-fill); color: #fff; }
+/* the phone, then the Dashboard */
+.qs-log { display: grid; grid-template-columns: 208px minmax(0, 1fr); align-items: center; gap: 22px; overflow: hidden; padding-right: 20px; border: 1px solid color-mix(in srgb, var(--ia-primary) 28%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--ia-primary) 6%, transparent); }
+.qs-log__d { display: flex; align-items: center; align-self: stretch; justify-content: center; gap: 9px; color: var(--ia-primary); background: color-mix(in srgb, var(--ia-primary) 7%, transparent); }
+.qs-log__d > svg { width: 20px; }
+.qs-log__d .hw-th { min-height: 0; overflow: visible; background: none; }
+.qs-ph { display: grid; place-items: center; align-content: center; gap: 8px; width: 46px; height: 84px; border: 3px solid var(--qs-phone, #1c1e21); border-radius: 11px; background: var(--ia-surface); }
+.qs-ph svg { width: 20px; }
+.qs-ph i { width: 24px; height: 7px; border-radius: 4px; background: var(--hw-fill); }
+.markdown .hw .qs-log > div { padding: 16px 0; }
+.markdown .hw .qs-log p { font-size: 0.95rem; line-height: 1.55; }
+.markdown .hw .qs-log p + p { margin-top: 9px; }
+/* a step card with a second paragraph */
+.markdown .hw .fo-path p + p { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--ia-line); }
+/* the two other sites */
+.qs-site { --c: var(--ia-primary); display: flex; gap: 13px; padding: 15px 16px; border: 1px solid var(--ia-line); border-radius: 14px; background: var(--ia-surface); }
+.qs-site .hw-ic { flex: none; }
+.qs-site > div { font-size: 0.94rem; line-height: 1.5; }
+.markdown .hw .qs-site a { display: block; margin-bottom: 2px; font-weight: 600; }
+@container (max-width: 34rem) {
+  .hw .qs-parts, .hw .qs-log { grid-template-columns: minmax(0, 1fr); }
+  .hw .qs-log { gap: 0; padding: 0; }
+  .hw .qs-log__d { padding: 16px 0; }
+  .markdown .hw .qs-log > div { padding: 14px 18px 16px; }
+}
+
+/* ---------- Your project (src/components/YourProject) ---------- */
+/* partners and users, the projects between them */
+.yp-map { display: grid; grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr); }
+.hw .yp-who > div { margin-top: 11px; font-size: 0.94rem; line-height: 1.5; }
+.yp-mid { position: relative; display: grid; align-content: center; justify-items: center; gap: 9px; }
+/* a wire to each project: the lines over, in, and under the box */
+.yp-mid > i { --w: color-mix(in srgb, var(--hw-you) 45%, transparent); position: absolute; top: 50%; left: 0; width: 50%; height: 100px; margin-top: -50px; border: solid var(--w); border-width: 2px 0; background: linear-gradient(var(--w), var(--w)) 0 50% / 100% 2px no-repeat; }
+.yp-mid > i:last-child { --w: color-mix(in srgb, var(--hw-users) 45%, transparent); left: 50%; }
+.yp-mid > span { z-index: 1; display: flex; align-items: center; gap: 7px; height: 41px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--ia-primary) 35%, var(--ia-line)); border-radius: 10px; background: var(--ia-surface); font-size: 0.88rem; font-weight: 600; color: var(--ifm-heading-color); }
+.yp-mid svg { width: 16px; color: var(--ia-primary); }
+/* an event, then its text message */
+.yp-sms { overflow: hidden; border: 1px solid var(--ia-line); border-radius: 14px; background: var(--ia-surface); }
+.yp-sms > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 22px; align-items: center; padding: 14px 18px; }
+.yp-sms > div + div { border-top: 1px solid var(--ia-line); }
+.yp-ev { font-size: 0.95rem; line-height: 1.5; }
+.yp-ev small { display: block; margin-top: 3px; font-size: 0.86rem; color: var(--ia-ink-2); }
+.yp-bub { padding: 11px 15px; border-radius: 16px 16px 16px 4px; background: color-mix(in srgb, var(--ia-primary) 10%, transparent); font-size: 0.93rem; line-height: 1.45; color: var(--ifm-heading-color); }
+@container (max-width: 34rem) {
+  .hw .yp-map, .hw .yp-sms > div { grid-template-columns: minmax(0, 1fr); }
+  .hw .yp-sms > div { gap: 10px; }
+  .hw .yp-mid { display: flex; justify-content: center; gap: 6px; padding: 16px 0; }
+  .hw .yp-mid > i { top: 0; left: 50%; width: 2px; height: 50%; margin: 0; border: 0; background: var(--w); }
+  .hw .yp-mid > i:last-child { top: 50%; }
+  .hw .yp-mid > span { height: 36px; padding: 0 9px; font-size: 0.82rem; }
+}
+@container (max-width: 20rem) {
+  .hw .yp-mid svg { display: none; }
 }
 
 /* a phone: the two areas stack, and still overlap */

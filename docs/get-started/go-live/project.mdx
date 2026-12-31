@@ -14,27 +14,35 @@ related:
 
 Using Swan means using projects.
 
-**Partners** can have anywhere from one project to a large number of projects depending on the implementation.
-Typically, there's one project per use case.
-**Users** can belong to as many projects as needed.
-They always use the **same identifier** (their phone number) to sign in.
-For the Dashboard, your team can instead sign in with your company's identity provider.
-Learn more about [single sign-on (SSO)](/get-started/partner-operations/sso).
+<ProjectUse>
+<ProjectSide kind="you">**Partners** can have anywhere from one project to a large number of projects depending on the implementation. Typically, there's one project per use case.</ProjectSide>
+<ProjectSide kind="user">**Users** can belong to as many projects as needed. They always use the **same identifier** (their phone number) to sign in.</ProjectSide>
+<AlsoUse icon="lock">For the Dashboard, your team can instead sign in with your company's identity provider. Learn more about [single sign-on (SSO)](/get-started/partner-operations/sso).</AlsoUse>
+</ProjectUse>
 
 ## Project owner {#owner}
 
-Projects are owned by the **legal entity** that opens a **project's first Live account** when activating a Swan project.
-
-The project owner's **<Term id="legal-representative">legal representative</Term>** can perform specific actions, for example implementing security measures such as server <Term id="consent">consent</Term> or viewing their own card numbers with the API.
-
-In Sandbox, you can use the mutation `promoteAccountHolderToProjectOwner` to promote any <Term id="account-holder">account holder</Term> to test project owner behavior.
+<ReadingNotes>
+<Note icon="briefcase">Projects are owned by the **legal entity** that opens a **project's first Live account** when activating a Swan project.</Note>
+<Note icon="user">The project owner's **<Term id="legal-representative">legal representative</Term>** can perform specific actions, for example implementing security measures such as server <Term id="consent">consent</Term> or viewing their own card numbers with the API.</Note>
+<Note icon="code">In Sandbox, you can use the mutation `promoteAccountHolderToProjectOwner` to promote any <Term id="account-holder">account holder</Term> to test project owner behavior.</Note>
+</ReadingNotes>
 
 ## Project ID {#id}
+
+<StepSide>
+<StepText>
 
 Each project has a unique project ID (`projectId`).
 On the Dashboard, click to copy your project ID from any page.
 
+</StepText>
+<Shot>
+
 ![Screenshot of Swan Dashboard with a callout of project name and ID](../../images/get-started/projects/retrieve-project-id.png)
+
+</Shot>
+</StepSide>
 
 ## Project access tokens {#access-tokens}
 
@@ -52,27 +60,83 @@ From there, more and more Live access is granted (assuming the project passes re
 After a project is Live, you can switch between Sandbox and Live.
 Use Sandbox to test new features before releasing them to your Live users.
 
-For regulatory reasons, it's **not possible to delete projects** or clear data from a project.
-
-:::caution Can't move between projects
-You can't migrate work between projects.
-If you have a Live project and you'd like to test an implementation in Sandbox before launching, use that Live project's Sandbox mode.
-:::
+<ReadingNotes>
+<Note icon="ban" caution>For regulatory reasons, it's **not possible to delete projects** or clear data from a project.</Note>
+<Note icon="lock" title="Can't move between projects" caution>You can't migrate work between projects. If you have a Live project and you'd like to test an implementation in Sandbox before launching, use that Live project's Sandbox mode.</Note>
+</ReadingNotes>
 
 ## Project statuses {#statuses}
 
-| Status | Explanation |  Live available | Onboarding available |
-| --- | --- | --- | --- |
-| `Initiated` | Swan creates the project<br/><br/>**Next**: Swan schedules a meeting with the Partner | <No /> No | <No /> No |
-| `MeetingScheduled` | Swan schedules a meeting with the Partner<br/><br/>**Next**: Partner and Swan meet to discuss the Partner's use case and implementation before requesting a review | <No /> No | <No /> No |
-| `PendingCompliance` | Swan performs a review of the project for risk and compliance reasons<br/><br/>**Next**: Partner starts investigative development of their implementation while Swan performs the review  | <No /> No |<br/><Yes /> Yes for project owner only<br/><br/><No /> No for users and companies |
-| `LimitedLiveAccess` | Review accepted; Partner can use Swan for *their own account only*<br/><br/>**Next**: Partner continues testing their development, then requests a review | <Yes /> Yes | <No /> No |
-| `PendingLiveReview` | Partner asks Swan to review; Swan performs a technical review of the Live implementation<br/><br/>**Next**: Partner stays responsive to questions as Swan performs Live review | <Yes /> Yes | <No /> No |
-| `BetaLiveAccess` | Swan approves implementation for a limited number of Live accounts<br/><br/>**Next**: Partner begins onboarding a limited number of accounts  | <Yes /> Yes | <Yes /> Yes *(limited)* |
-| `FullLiveAccess` | Swan approves implementation for full Live access<br/><br/>**Next**: Partner uses their Swan implementation | <Yes /> Yes | <Yes /> Yes *(unlimited)* |
-| `Disabled` | Project is no longer active (could be due to Partner request, Swan's choice, or a mutual decision)<br/><br/>**Next**: *No next steps* | <No /> No | <No /> No |
-| `Suspended` | Project is suspended, either pending a review by Swan or at the Partner's request<br/><br/>**Next**: If due to *Swan review*, Partner stays responsive to questions as Swan performs the review; if due to *Partner request*, the Partner should communicate with Swan about reactivating the project | <No /> No | <No /> No |
-| `Rejected` | Swan rejects the project (reasons vary and are communicated to the Partner or main point of contact)<br/><br/>**Next**: *No next steps* | <No /> No | <No /> No |
+<table>
+  <thead>
+    <tr>
+      <th>Status</th>
+      <th>Explanation</th>
+      <th>Onboarding available</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr style={{backgroundColor: '#E0D9F0'}}>
+      <td colSpan="3"><strong>Before Live</strong> (Live available: <No /> No)</td>
+    </tr>
+    <tr>
+      <td><code>Initiated</code></td>
+      <td>Swan creates the project<br/><strong>Next</strong>: Swan schedules a meeting with the Partner</td>
+      <td><No /> No</td>
+    </tr>
+    <tr>
+      <td><code>MeetingScheduled</code></td>
+      <td>Swan schedules a meeting with the Partner<br/><strong>Next</strong>: Partner and Swan meet to discuss the Partner's use case and implementation before requesting a review</td>
+      <td><No /> No</td>
+    </tr>
+    <tr>
+      <td><code>PendingCompliance</code></td>
+      <td>Swan performs a review of the project for risk and compliance reasons<br/><strong>Next</strong>: Partner starts investigative development of their implementation while Swan performs the review</td>
+      <td><Yes /> Yes for project owner only<br/><No /> No for users and companies</td>
+    </tr>
+    <tr style={{backgroundColor: '#E0D9F0'}}>
+      <td colSpan="3"><strong>Live</strong> (Live available: <Yes /> Yes)</td>
+    </tr>
+    <tr>
+      <td><code>LimitedLiveAccess</code></td>
+      <td>Review accepted; Partner can use Swan for <em>their own account only</em><br/><strong>Next</strong>: Partner continues testing their development, then requests a review</td>
+      <td><No /> No</td>
+    </tr>
+    <tr>
+      <td><code>PendingLiveReview</code></td>
+      <td>Partner asks Swan to review; Swan performs a technical review of the Live implementation<br/><strong>Next</strong>: Partner stays responsive to questions as Swan performs Live review</td>
+      <td><No /> No</td>
+    </tr>
+    <tr>
+      <td><code>BetaLiveAccess</code></td>
+      <td>Swan approves implementation for a limited number of Live accounts<br/><strong>Next</strong>: Partner begins onboarding a limited number of accounts</td>
+      <td><Yes /> Yes <em>(limited)</em></td>
+    </tr>
+    <tr>
+      <td><code>FullLiveAccess</code></td>
+      <td>Swan approves implementation for full Live access<br/><strong>Next</strong>: Partner uses their Swan implementation</td>
+      <td><Yes /> Yes <em>(unlimited)</em></td>
+    </tr>
+    <tr style={{backgroundColor: '#E0D9F0'}}>
+      <td colSpan="3"><strong>Stopped</strong> (Live available: <No /> No)</td>
+    </tr>
+    <tr>
+      <td><code>Disabled</code></td>
+      <td>Project is no longer active (could be due to Partner request, Swan's choice, or a mutual decision)<br/><strong>Next</strong>: <em>No next steps</em></td>
+      <td><No /> No</td>
+    </tr>
+    <tr>
+      <td><code>Suspended</code></td>
+      <td>Project is suspended, either pending a review by Swan or at the Partner's request<br/><strong>Next</strong>: If due to <em>Swan review</em>, Partner stays responsive to questions as Swan performs the review; if due to <em>Partner request</em>, the Partner should communicate with Swan about reactivating the project</td>
+      <td><No /> No</td>
+    </tr>
+    <tr>
+      <td><code>Rejected</code></td>
+      <td>Swan rejects the project (reasons vary and are communicated to the Partner or main point of contact)<br/><strong>Next</strong>: <em>No next steps</em></td>
+      <td><No /> No</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Notifications {#notifications}
 
@@ -84,13 +148,43 @@ Use the `notificationReminderPlannings` query to check your project's reminder s
 
 ### Text message notifications {#notifications-text-message}
 
-| Event | Notification | Permission required |
-| --- | --- | --- |
-| Card payment rejected due to **insufficient funds** | Your card payment was rejected due to insufficient funds. Please add money to your account before trying again. | `canViewAccount` |
-| Card payment rejected because the cardholder has already **reached their [spending limit](/cards/reference/spending-limits)** | Your card payment was rejected because you reached the card's spending limit. Try again when your spending limit resets, or ask to increase it. | *None* |
-| Card payment rejected because the card is **permanently blocked [(canceled)](/cards/concepts/physical/statuses)** | Your card payment was rejected because the card is permanently blocked. Please order a new card. | *None* |
-| Card payment rejected because the cardholder entered the **[incorrect PIN](/cards/concepts/physical/pin#pin-incorrect-attempts)** | Your card payment was rejected because the PIN wasn't correct. Please check your PIN before trying again. | *None* |
-| Card payment rejected because the cardholder entered an **invalid expiration date** | Your card payment was rejected because the expiration date is invalid. Please confirm your card isn't expired before trying again. | *None* |
+<TextMessages>
+<TextMessage permission="canViewAccount">
+
+Card payment rejected due to **insufficient funds**
+
+Your card payment was rejected due to insufficient funds. Please add money to your account before trying again.
+
+</TextMessage>
+<TextMessage>
+
+Card payment rejected because the cardholder has already **reached their [spending limit](/cards/reference/spending-limits)**
+
+Your card payment was rejected because you reached the card's spending limit. Try again when your spending limit resets, or ask to increase it.
+
+</TextMessage>
+<TextMessage>
+
+Card payment rejected because the card is **permanently blocked [(canceled)](/cards/concepts/physical/statuses)**
+
+Your card payment was rejected because the card is permanently blocked. Please order a new card.
+
+</TextMessage>
+<TextMessage>
+
+Card payment rejected because the cardholder entered the **[incorrect PIN](/cards/concepts/physical/pin#pin-incorrect-attempts)**
+
+Your card payment was rejected because the PIN wasn't correct. Please check your PIN before trying again.
+
+</TextMessage>
+<TextMessage>
+
+Card payment rejected because the cardholder entered an **invalid expiration date**
+
+Your card payment was rejected because the expiration date is invalid. Please confirm your card isn't expired before trying again.
+
+</TextMessage>
+</TextMessages>
 
 ### Email notifications {#notifications-email}
 
@@ -104,4 +198,4 @@ Use the `notificationReminderPlannings` query to check your project's reminder s
 
 ## Guides {#guides}
 
-- [Activate your project](/get-started/go-live/activate): the nine steps that take your project from Sandbox to Live.
+<LinkBox icon="rocket" title="Activate your project" action="Open the guide" to="/get-started/go-live/activate">The nine steps that take your project from Sandbox to Live.</LinkBox>

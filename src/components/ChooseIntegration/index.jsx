@@ -6,7 +6,7 @@ import { Block, IconTile, Thumb, elements, group } from "@site/src/components/bl
 // page; these components only draw them:
 //   <Ways>                                                        three, on one line: the order means something
 //     <Way kind="web | frontend | api" title to="#section">line</Way>
-//     <AlsoUse>sentence</AlsoUse>
+//     <AlsoUse icon>sentence</AlsoUse>
 //   </Ways>
 //   <Customization title>paragraphs</Customization>               beside a drawing of the interface
 //   <Reasons><Reason icon>sentence</Reason></Reasons>
@@ -33,7 +33,7 @@ export function Way({ kind, title, to, children }) {
     </Link>
   );
 }
-export const AlsoUse = ({ children }) => <div className="ci-dash"><IconTile name="grid" size="s" /><div>{children}</div></div>;
+export const AlsoUse = ({ icon = "grid", children }) => <div className="ci-dash"><IconTile name={icon} size="s" /><div>{children}</div></div>;
 
 // ---------- what you can change: a logo, and one accent color ----------
 // The drawing shows white and black text on the accent color. The color passes

@@ -17,6 +17,8 @@ import * as OriasRegistration from '@site/src/components/OriasRegistration';
 import * as BrandRules from '@site/src/components/BrandRules';
 import * as Protections from '@site/src/components/Protections';
 import * as ChooseIntegration from '@site/src/components/ChooseIntegration';
+import * as Quickstart from '@site/src/components/Quickstart';
+import * as YourProject from '@site/src/components/YourProject';
 
 // What a page can write without an import. A file taken whole (`import * as`)
 // registers every one of its exports under the export's own name: such a file
@@ -48,4 +50,6 @@ export default {
   ...BrandRules,
   ...Protections,
   ...ChooseIntegration,
+  ...Quickstart,
+  ...YourProject,
 };

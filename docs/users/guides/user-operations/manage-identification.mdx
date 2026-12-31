@@ -37,11 +37,11 @@ Identification is how Swan confirms a user is who they say they are. Your users 
 
 - [Account onboarding](/accounts/guides/onboarding)
 - Accepting an [account membership](/accounts/concepts/memberships)
-- Resetting their passcode
+- [Resetting their passcode](/users/concepts/user/login#reset-passcode)
 
 Your users can complete identification 24 hours a day, 7 days a week. They need to log in to Swan first.
 
-Swan supports [three identification processes](/users/concepts/identifications/levels-processes): Expert, PVID, and QES. Accepted processes vary by country and account type: see [Identification levels and processes](/users/concepts/identifications/levels-processes).
+Swan supports [three identification processes](/users/concepts/identifications/levels-processes): Expert, PVID, and QES. [Accepted processes](/users/reference/identity-methods/recommendations) vary by country and account type.
 
 :::note Not every user needs identification
 
@@ -53,9 +53,9 @@ Users with non-sensitive access to an account may not need to identify themselve
 
 Ask your development team to:
 
-- Surface identification status and `Invalid` reason codes inside your own product using Swan's [Identifications](/users/concepts/identifications) API, so you can see why an identification failed without opening the Dashboard.
-- Send authentication links to users who haven't identified themselves, by adding the `identificationLevel` parameter to the authorization URL. See [Get a user access token](/build/authentication/user-access-tokens#auth-code).
-- Test status and reason code combinations with the Event Simulator in **Dashboard** > **Developers** > **Event Simulator** > **Sandbox identifications**.
+- Surface identification status and `Invalid` reason codes inside your own product using Swan's [Identifications](/users/guides/user-operations/get-info/identifications) API, so you can see why an identification failed without opening the Dashboard.
+- Send authentication links to users who haven't identified themselves, by adding the `identificationLevel` parameter to the [authorization URL](/build/authentication/user-access-tokens#auth-code).
+- Test status and reason code combinations with the Event Simulator in **Dashboard** > **Developers** > **Event Simulator** > [**Sandbox identifications**](/users/guides/sandbox-identifications).
 
 :::
 
@@ -108,14 +108,14 @@ For what each status means, see [identification statuses](/users/concepts/identi
 | --- | --- |
 | `Started` | Remind your user to complete identification. It expires automatically if they don't finish in time. |
 | `Pending` | Wait for the review to finish. Expert and QES include a manual review, so these take longer than PVID. Contact Swan Support only if the status has been `Pending` for more than one business day.|
-| `Valid` | No action needed. Account holder verification starts next. |
+| `Valid` | No action needed. [Account holder verification](/accounts/concepts/account-holders/verification) starts next. |
 | `Invalid` | Check the reason code, then see [Handle an Invalid identification](#invalid). |
-| `Expired` | Send a new identification link and tell your user to finish in one sitting. |
+| `Expired` | Send a new [identification link](#share-links) and tell your user to finish in one sitting. |
 | `Canceled` | Ask your user to start again. You can't restart an identification for them. |
 
 :::note Two different Pending statuses
 
-`Pending` on an identification means a review is in progress. Account holder verification has its own `Pending` status, which means Swan is reviewing the account holder's information. Check which object you're looking at in the Dashboard before you act.
+`Pending` on an identification means a review is in progress. Account holder verification has its own [`Pending` status](/accounts/concepts/account-holders/verification-statuses#statuses), which means Swan is reviewing the account holder's information. Check which object you're looking at in the Dashboard before you act.
 
 :::
 
@@ -127,7 +127,7 @@ For what each status means, see [identification statuses](/users/concepts/identi
 
 ### Handle an `Invalid` identification {#invalid}
 
-Every `Invalid` identification carries a reason code. Check it in **Dashboard** > **Data** > **Users**. For what each code means, see [invalid reason codes](/users/concepts/identifications/statuses#tracking-reason-codes).
+Every `Invalid` identification carries a [reason code](/users/concepts/identifications/statuses#tracking-reason-codes). Check it in **Dashboard** > **Data** > **Users**.
 
 Some reason codes mean your user should try again with a better capture or a different document. Others, including data mismatches like `NonMatchingIdentity` and `InvalidOrMissingData`, can't be fixed by retrying, and you can't correct the details yourself. If a retry won't help, contact [Swan Support](https://partner-support.swan.io/hc/en-gb/requests/new).
 

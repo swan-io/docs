@@ -272,7 +272,7 @@ export function ArticleLink({ to, children }) {
 // One article in several languages: a list of links, drawn side by side.
 export const LanguageLinks = group("fo-langs");
 
-// ---------- steps in a row; `urgent` marks the one that can't wait ----------
+// ---------- steps in a row; `urgent` marks the one that can't wait, `title` is optional ----------
 export function StepCards({ children }) {
   return (
     <div className="hw">
@@ -282,11 +282,11 @@ export function StepCards({ children }) {
     </div>
   );
 }
-export function StepCard({ n, icon, urgent, children }) {
+export function StepCard({ n, icon, title, urgent, children }) {
   return (
     <li className={urgent ? "fo-urgent" : "hw-a--accounts"}>
       <span className="fo-path__h"><IconTile name={icon} /><i aria-hidden="true">{n}</i></span>
-      <div>{children}</div>
+      <div>{title && <b className="fo-path__t">{title}</b>}{children}</div>
     </li>
   );
 }

@@ -1104,6 +1104,43 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<[A-Z]/);
   });
 
+  it("renders the blocks of Single sign-on", () => {
+    const out = render(
+      [
+        "<StepCards>",
+        '<StepCard icon="lock" title="Your IdP">The user signs in.</StepCard>',
+        "</StepCards>",
+        "",
+        "<NameChips>",
+        "",
+        "- Okta",
+        "- OneLogin",
+        "",
+        '<AlsoUse icon="code">Or a custom one.</AlsoUse>',
+        "</NameChips>",
+        "",
+        "<StepLine>",
+        '<StepLink to="#a">Invite</StepLink>',
+        '<StepLink to="#b">Test</StepLink>',
+        "</StepLine>",
+        "",
+        "<SessionViews>",
+        '<SessionView kind="user" icon="phone" title="Team">Lists users.</SessionView>',
+        "</SessionViews>",
+        "",
+        "<Fixes>",
+        '<Fix icon="lock" title="No sign-in">Check the domain. <BackTo>[Step 3](#a) [Step 4](#b)</BackTo></Fix>',
+        "</Fixes>",
+      ].join("\n")
+    );
+    expect(out).toMatch(/1\. \*\*Your IdP\*\*: The user signs in\./);
+    expect(out).toMatch(/[-*] Okta\n[-*] OneLogin\n\nOr a custom one\./);
+    expect(out).toMatch(/1\. \[Invite\]\(#a\)\n2\. \[Test\]\(#b\)/);
+    expect(out).toMatch(/[-*] \*\*Team\*\*: Lists users\./);
+    expect(out).toMatch(/[-*] \*\*No sign-in\*\*: Check the domain\. \(\[Step 3\]\(#a\) \[Step 4\]\(#b\)\)/);
+    expect(out).not.toMatch(/<[A-Z]/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

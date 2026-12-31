@@ -18,18 +18,31 @@ SSO is self-serve: you configure it yourself, <Term id="projects">project</Term>
 
 ## How SSO works {#how-it-works}
 
-1. Your user opens the Swan Dashboard sign-in page, selects **Sign in with SSO**, and enters their company email address.
-2. The SSO provider detects your SSO configuration based on the email domain and redirects the user to your IdP's sign-in page.
-3. The user authenticates with their company credentials.
-4. The user is redirected back to the Swan Dashboard, signed in.
+<StepCards>
+<StepCard icon="grid" title="Swan Dashboard">Your user opens the Swan Dashboard sign-in page, selects **Sign in with SSO**, and enters their company email address.</StepCard>
+<StepCard icon="arrow" title="SSO provider">The SSO provider detects your SSO configuration based on the email domain and redirects the user to your IdP's sign-in page.</StepCard>
+<StepCard icon="lock" title="Your IdP">The user authenticates with their company credentials.</StepCard>
+<StepCard icon="check" title="Swan Dashboard">The user is redirected back to the Swan Dashboard, signed in.</StepCard>
+</StepCards>
 
 The first time a user signs in with SSO, Swan creates their Dashboard access automatically and assigns their Swan role based on your group-to-role mapping.
 
 ## Supported identity providers {#providers}
 
-The SSO provider's admin portal includes dedicated setup guides for Okta, Google Workspace, Microsoft Entra ID (Azure AD), OneLogin, Ping Identity, JumpCloud, and Rippling.
+The SSO provider's admin portal includes dedicated setup guides for:
 
-You can also configure a custom SAML or OpenID Connect connection, so any IdP that supports SAML 2.0 works with Swan SSO.
+<NameChips>
+
+- Okta
+- Google Workspace
+- Microsoft Entra ID (Azure AD)
+- OneLogin
+- Ping Identity
+- JumpCloud
+- Rippling
+
+<AlsoUse icon="code">You can also configure a custom SAML or OpenID Connect connection, so any IdP that supports SAML 2.0 works with Swan SSO.</AlsoUse>
+</NameChips>
 
 ## Prerequisites {#prerequisites}
 
@@ -42,6 +55,14 @@ You can also configure a custom SAML or OpenID Connect connection, so any IdP th
 ## Set up SSO {#setup}
 
 Setup typically takes 15 to 30 minutes once your IT team has your IdP configuration ready.
+
+<StepLine>
+<StepLink to="#setup-invite">Invite your IT administrator</StepLink>
+<StepLink to="#setup-activate">Activate the IT administrator account</StepLink>
+<StepLink to="#setup-idp">Configure your IdP</StepLink>
+<StepLink to="#setup-domain">Verify your domain</StepLink>
+<StepLink to="#setup-test">Test your setup</StepLink>
+</StepLine>
 
 ### Step 1: Invite your IT administrator {#setup-invite}
 
@@ -74,12 +95,16 @@ Your IT administrator completes the following steps:
 
 ### Step 4: Verify your domain {#setup-domain}
 
-Domain verification is required before SSO can be activated.
+<ReadingNotes>
+<Note icon="warn" caution>Domain verification is required before SSO can be activated.</Note>
+</ReadingNotes>
 
 1. Select **Continue to claim domain**, then enter your company's email domain.
 2. Copy the DNS TXT record the admin portal generates, then add it to your domain's DNS settings.
 
-DNS changes can take a while to propagate, so verification might not complete immediately.
+<ReadingNotes>
+<Note icon="globe" caution>DNS changes can take a while to propagate, so verification might not complete immediately.</Note>
+</ReadingNotes>
 
 ### Step 5: Test your setup {#setup-test}
 
@@ -93,29 +118,41 @@ If you change a user's group or role mapping, that user must sign out and sign i
 
 Optionally, you can require all team members added to your IdP to sign in with SSO only. Phone number sign-in is then disabled for them. Enforcement applies per project, so repeat it for each project with SSO.
 
-1. Sign in with SSO and open **SSO configuration** in the upper-right menu.
-2. Turn off **Sign-in with a phone number**.
-3. Select **Disable** to confirm.
+<StepCards>
+<StepCard icon="lock">Sign in with SSO and open **SSO configuration** in the upper-right menu.</StepCard>
+<StepCard icon="phone">Turn off **Sign-in with a phone number**.</StepCard>
+<StepCard icon="check">Select **Disable** to confirm.</StepCard>
+</StepCards>
 
 ## Manage users {#manage-users}
 
-- **Add users**: assign them to the Swan application in your IdP. Their Dashboard access is created the first time they sign in with SSO.
-- **Assign roles**: map your IdP groups to Swan roles during setup. Role changes apply the next time the user signs in.
-- **Remove users**: deactivate or unassign them in your IdP. Deactivating a user in your IdP doesn't revoke their phone number sign-in on Swan, so also [remove their phone-based Dashboard access](/get-started/partner-operations/navigate-dashboard#manage-your-team) to revoke access completely.
+<Tricks>
+<Trick icon="user" title="Add users">Assign them to the Swan application in your IdP. Their Dashboard access is created the first time they sign in with SSO.</Trick>
+<Trick icon="both" title="Assign roles">Map your IdP groups to Swan roles during setup. Role changes apply the next time the user signs in.</Trick>
+<Trick icon="ban" title="Remove users">Deactivate or unassign them in your IdP. Deactivating a user in your IdP doesn't revoke their phone number sign-in on Swan, so also [remove their phone-based Dashboard access](/get-started/partner-operations/navigate-dashboard#manage-your-team) to revoke access completely.</Trick>
+</Tricks>
 
 ## Notes and limitations {#limitations}
 
-- SSO is configured per project, not for your whole organization. You can have some projects with SSO and others without.
-- To use SSO on multiple projects, you must enable SCIM provisioning in the SSO provider's admin portal.
-- The **Sign in with SSO** option is visible to everyone on the Dashboard sign-in page, even before your setup is complete.
-- Session views differ by sign-in method. **Team management** lists phone number users and is only visible when you're signed in with a phone number. **SSO configuration** lists SSO users and is only visible when you're signed in with SSO.
+<ReadingNotes list>
+<Note icon="grid">SSO is configured per project, not for your whole organization. You can have some projects with SSO and others without.</Note>
+<Note icon="both">To use SSO on multiple projects, you must enable SCIM provisioning in the SSO provider's admin portal.</Note>
+<Note icon="eye">The **Sign in with SSO** option is visible to everyone on the Dashboard sign-in page, even before your setup is complete.</Note>
+</ReadingNotes>
+
+Session views differ by sign-in method.
+
+<SessionViews>
+<SessionView kind="user" icon="phone" title="Team management">Lists phone number users and is only visible when you're signed in with a phone number.</SessionView>
+<SessionView kind="swan" icon="lock" title="SSO configuration">Lists SSO users and is only visible when you're signed in with SSO.</SessionView>
+</SessionViews>
 
 ## Troubleshooting {#troubleshooting}
 
-| Issue | What to check |
-| --- | --- |
-| The IT administrator didn't receive the invitation | Confirm the email address is correct, then resend the invitation from the SSO settings. |
-| The IT administrator can't access the SSO provider's admin portal | Confirm the invitation was accepted and the initial sign-in and one-time password verification were completed. |
-| Users can't sign in with SSO | Confirm users are assigned to the IdP application and the claimed domain matches their company email domain. |
-| Domain verification is pending | Confirm the exact TXT record generated by the admin portal was added to the correct DNS zone, then allow time for DNS propagation. |
-| A user has the wrong Dashboard role | Check the IdP group membership and group-to-role mapping, then ask the user to sign out and sign in again. |
+<Fixes>
+<Fix icon="mail" title="The IT administrator didn't receive the invitation">Confirm the email address is correct, then resend the invitation from the SSO settings. <BackTo>[Step 1](#setup-invite)</BackTo></Fix>
+<Fix icon="user" title="The IT administrator can't access the SSO provider's admin portal">Confirm the invitation was accepted and the initial sign-in and one-time password verification were completed. <BackTo>[Step 2](#setup-activate)</BackTo></Fix>
+<Fix icon="lock" title="Users can't sign in with SSO">Confirm users are assigned to the IdP application and the claimed domain matches their company email domain. <BackTo>[Step 3](#setup-idp) [Step 4](#setup-domain)</BackTo></Fix>
+<Fix icon="globe" title="Domain verification is pending">Confirm the exact TXT record generated by the admin portal was added to the correct DNS zone, then allow time for DNS propagation. <BackTo>[Step 4](#setup-domain)</BackTo></Fix>
+<Fix icon="both" title="A user has the wrong Dashboard role">Check the IdP group membership and group-to-role mapping, then ask the user to sign out and sign in again. <BackTo>[Step 3](#setup-idp)</BackTo></Fix>
+</Fixes>

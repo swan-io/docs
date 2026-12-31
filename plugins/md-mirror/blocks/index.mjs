@@ -23,8 +23,9 @@ import YourProject from "./YourProject.mjs";
 import ActivateProject from "./ActivateProject.mjs";
 import RunOperations from "./RunOperations.mjs";
 import NavigateDashboard from "./NavigateDashboard.mjs";
+import SingleSignOn from "./SingleSignOn.mjs";
 
-export const TABLES = { theme, FieldRequirements, Lesson, DataModel, blocks, HowSwanWorks, BecomePartner, CountryCoverage, RestrictedBusinesses, LicenseStatus, OriasRegistration, BrandRules, Protections, ChooseIntegration, Quickstart, YourProject, ActivateProject, RunOperations, NavigateDashboard };
+export const TABLES = { theme, FieldRequirements, Lesson, DataModel, blocks, HowSwanWorks, BecomePartner, CountryCoverage, RestrictedBusinesses, LicenseStatus, OriasRegistration, BrandRules, Protections, ChooseIntegration, Quickstart, YourProject, ActivateProject, RunOperations, NavigateDashboard, SingleSignOn };
 
 // One flat table, with no inherited key ("constructor" is not a block). A name
 // in two files would let the last one win without a word: refuse it.

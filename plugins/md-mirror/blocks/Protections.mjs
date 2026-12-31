@@ -61,7 +61,7 @@ export default {
   LanguageLinks: unwrap,
   StepCards: rows(["StepCard"], { ordered: true }),
   // A step of several paragraphs stays one item: a space between them.
-  StepCard: (node, k) => asInline(k.flow(node).flatMap((p, i) => [...(i ? [text(" ")] : []), ...p.children])),
+  StepCard: (node, k) => attr(node, "title") ? asInline(titled(node, k)) : asInline(k.flow(node).flatMap((p, i) => [...(i ? [text(" ")] : []), ...p.children])),
   NeverAsk: (node, k) => (attr(node, "title") ? section : unwrap)(node, k),
   Channels: rows(["Channel"]),
   // "**Situation**: what to do". The text links to the channel already, so the button is left out.

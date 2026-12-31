@@ -1421,3 +1421,12 @@ The user, on a capture of the "Partial authorization options" table of `build/ev
 - **Found and left:** the page scrolls sideways by 106 px at 1024 px wide and 42 px at 1280, the same as before this work. At 1024, the two audience tags of the right rail stick out.
 - **Checks:** `yarn test` 64 of 64, `yarn build` exit 0, docs-check 0 error and 0 warning; no other page's Markdown copy changed; Chrome on the built page at seven widths from 320 to 1440 px in light, 1440 in dark. Not checked: Safari, Firefox, a real phone.
 - **Files:** `docs/get-started/become-a-partner/protections/secure-integration.mdx`, `src/components/Protections/index.jsx`, `src/css/ia-how.css`, `plugins/md-mirror/`, `MIGRATION-MANIFEST.md`, this file.
+
+### Common types of fraud, a line before each type (31 December 2026, DOC-1883, the user's picks)
+
+- **The ask:** "sometimes, a horizontal ruler could be a great help in making the content more parsable. Or would several nested child pages work better here?" The user picked a line, on pages built from long repeated sections only, then the look on a private pick page. The line: `{"ticket":"DOC-1883","scope":"fraud-types-dividers","round":1,"letters":"1C 2B 3A 4D"}` (edge to edge, 64 px over and 40 px under, title size unchanged, follows the scroll).
+- **What was built:** `<TopicLines />`, one tag in the page. The line is tied to the scroll in CSS, with no script. It is drawn in full where a browser can't do that, in print, and with reduced motion.
+- **Found on the way:** on a 1400 px tall window the last line stopped at 83%, because the page ends first. It now completes after 560 px of scroll at most.
+- **Words and anchors:** none changed. The Markdown copy leaves the line out.
+- **Checks:** `yarn test` 64 of 64, `yarn build` exit 0, docs-check 0 error and 0 warning; Chrome from 320 to 2560 px wide in light, 1440 in dark, and with reduced motion. Not checked: Safari, Firefox, a real phone.
+- **Files:** `docs/get-started/become-a-partner/protections/fraud-types.mdx`, `src/components/blocks/index.jsx`, `src/css/ia-shell.css`, `plugins/md-mirror/blocks/blocks.mjs`, `MIGRATION-MANIFEST.md`, this file.

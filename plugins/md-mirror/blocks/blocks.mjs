@@ -11,4 +11,6 @@ export default {
   },
   LinkBox: (node, k) =>
     asBlocks([paragraph([strong([text(attr(node, "title"))]), text(": "), ...k.body(node), text(" "), link(attr(node, "to"), [text(attr(node, "action"))])])]),
+  // Lines between topics: a drawing, with no words.
+  TopicLines: () => asBlocks([]),
 };

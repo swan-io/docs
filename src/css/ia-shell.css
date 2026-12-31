@@ -62,6 +62,33 @@
 .markdown > .ia-old-id:has(+ h3) + h3,
 .markdown > .ia-old-id:has(+ h4) + h4 { margin-top: 0; }
 
+/* A line before each topic (DOC-1883, picked 31 December 2026): <TopicLines />,
+   written once in a page, draws one before every h2 that follows it, across the
+   whole card. The line grows with the scroll and shrinks on the way back; in a
+   browser that can't tie it to the scroll, in print, and with reduced motion,
+   it is drawn in full. It is complete after 560px of scroll at most, so the
+   last one also finishes on a tall screen, where the page ends early. */
+.ia-topics { display: none; }
+.markdown > .ia-topics ~ h2 { --topic-over: 64px; --topic-under: 40px; position: relative; margin-top: calc(var(--topic-over) + var(--topic-under)); }
+.markdown > .ia-topics ~ h2::before {
+  content: ""; position: absolute; top: calc(-1 * var(--topic-under)); right: -32px; left: -32px; height: 1px;
+  background: var(--ifm-color-emphasis-300); pointer-events: none;
+}
+/* an old id takes its heading's top margin: see the block before this one */
+.markdown > .ia-topics ~ .ia-old-id:has(+ h2) { margin-top: 104px; }
+.markdown > .ia-topics ~ .ia-old-id:has(+ h2) + h2 { margin-top: 0; }
+@media (max-width: 600px) {
+  .markdown > .ia-topics ~ h2 { --topic-over: 52px; --topic-under: 32px; }
+  .markdown > .ia-topics ~ .ia-old-id:has(+ h2) { margin-top: 84px; }
+}
+@keyframes ia-topic-line { from { transform: scaleX(0); } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .markdown > .ia-topics ~ h2 { view-timeline: --topic block; }
+    .markdown > .ia-topics ~ h2::before { transform-origin: 0 50%; animation: ia-topic-line linear both; animation-timeline: --topic; animation-range: cover 4% cover min(54%, 560px); }
+  }
+}
+
 /* Section landing — path columns */
 .ia-path-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
 .ia-path-column { padding: 1.1rem 1.25rem; border: 1px solid var(--ia-line); border-radius: var(--ia-radius); background: var(--ia-surface); }

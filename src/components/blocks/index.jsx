@@ -7,6 +7,7 @@ import { Block, GoLink, IconTile } from "./parts";
 //   <QuestionCards pairs><QuestionCard icon title to>question</QuestionCard></QuestionCards>
 //   <HelpLine title icon>line</HelpLine>
 //   <LinkBox icon title action to urgent>text</LinkBox>
+//   <TopicLines />   a line before every `##` heading that follows it
 // Every export of this file is a block a page can write: src/theme/MDXComponents.js
 // registers them all, and each has a renderer in plugins/md-mirror/blocks/.
 // A part that only builds blocks goes in ./parts.jsx.
@@ -50,3 +51,8 @@ export function LinkBox({ icon, title, action, to, urgent, children }) {
     </Block>
   );
 }
+
+// ---------- a line before each topic ----------
+// For a page made of long topics that all follow the same plan. Written once,
+// before the first topic; the line itself is in src/css/ia-shell.css.
+export const TopicLines = () => <span className="ia-topics" aria-hidden="true" />;

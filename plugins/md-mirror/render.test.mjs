@@ -711,6 +711,21 @@ describe("recursive partial resolution", () => {
     );
     expect(out).toContain("**SEPA Core**");
   });
+
+  it("lets a page's import win over a site-wide block of the same name", () => {
+    const ePath = "/repo/docs/x/_environments.mdx";
+    const out = renderWith(
+      "import Environments from './_environments.mdx';\n\n<Environments />",
+      { [ePath]: "The partial's own words." }
+    );
+    expect(out).toContain("The partial's own words.");
+    expect(out).not.toContain("Nothing transfers between Sandbox and Live.");
+  });
+
+  it("still renders the site-wide block when the page imports nothing by that name", () => {
+    const out = renderWith('<Environments>\n<Environment title="Sandbox">Test.</Environment>\n</Environments>', {});
+    expect(out).toContain("Nothing transfers between Sandbox and Live.");
+  });
 });
 
 describe("normalizeAdmonitions", () => {

@@ -1,6 +1,7 @@
 import React, { createContext, useContext } from "react";
 import Link from "@docusaurus/Link";
-import Icon from "@site/src/components/HowSwanWorks/icons";
+import Icon from "@site/src/components/blocks/icons";
+import { Block, IconTile, elements, group } from "@site/src/components/blocks/parts";
 
 // DOC-1883: the blocks of /get-started/become-a-partner/restricted-businesses.
 // It is a legal text: every word stays in the page as Markdown, in its order,
@@ -17,28 +18,24 @@ import Icon from "@site/src/components/HowSwanWorks/icons";
 // The map of the two groups reads its categories and its counts from the lists
 // themselves: change a list, and the map follows.
 // "Name: definition." in a list becomes a name with its definition under it.
-// Every block has a renderer in plugins/md-mirror/mdToMarkdown.mjs; the styles
-// are in src/css/ia-how.css.
+// The page also draws <QuestionCards>, a block of src/components/blocks.
+// Every block has a renderer in plugins/md-mirror/blocks/RestrictedBusinesses.mjs;
+// the styles are in src/css/ia-how.css.
 
 const KINDS = {
   prohibited: { icon: "ban", tag: "Prohibited", className: "rb-no" },
   review: { icon: "review", tag: "Additional review", className: "rb-re" },
 };
 const Kind = createContext("prohibited");
-const elements = (children) => React.Children.toArray(children).filter(React.isValidElement);
 const Colon = () => <span className="cc-sr">: </span>;
 
 // ---------- sentences beside an icon ----------
-export function ReadingNotes({ children }) {
-  return <div className="hw"><div className="rb-read">{children}</div></div>;
-}
-export function NoteCards({ children }) {
-  return <div className="hw"><div className="rb-three">{children}</div></div>;
-}
+export const ReadingNotes = group("rb-read");
+export const NoteCards = group("rb-three");
 export function Note({ icon, title, caution, children }) {
   return (
     <div className={`rb-note${caution ? " rb-note--caution" : ""}`}>
-      <span className="hw-ic"><Icon name={icon} /></span>
+      <IconTile name={icon} />
       <div>
         {title && <b>{title}</b>}
         <p>{children}</p>
@@ -68,7 +65,7 @@ export function ActivityCategory({ icon, children }) {
     <div className={`rb-row${defined.some((d, i) => d !== items[i]) ? " rb-row--defs" : ""}`}>
       {marks}
       <div className="rb-row__h">
-        <span className="hw-ic"><Icon name={icon} /></span>
+        <IconTile name={icon} />
         <div>
           {heading}
           <span className="rb-tag"><Icon name={kind.icon} />{kind.tag}</span>
@@ -86,10 +83,10 @@ export function ActivityGroup({ kind, children }) {
     <Kind.Provider value={kind}>
       <div className={KINDS[kind].className}>
         <div className="rb-h2">
-          <span className="hw-ic"><Icon name={KINDS[kind].icon} /></span>
+          <IconTile name={KINDS[kind].icon} />
           {heading}
         </div>
-        <div className="hw"><div className="rb-rows">{categories}</div></div>
+        <Block grid="rb-rows">{categories}</Block>
       </div>
     </Kind.Provider>
   );
@@ -100,36 +97,34 @@ export function RestrictedActivities({ children }) {
   const [lines, ...groups] = elements(children);
   return (
     <>
-      <div className="hw">
-        <div className="rb-doors">
-          {elements(lines.props.children).map((line, i) => {
-            const [link, sentence] = React.Children.toArray(line.props.children);
-            const kind = KINDS[groups[i].props.kind];
-            const [, ...categories] = elements(groups[i].props.children);
-            return (
-              <div key={link.props.href} className={`rb-door ${kind.className}`}>
-                <div className="rb-door__h">
-                  <span className="hw-ic"><Icon name={kind.icon} /></span>
-                  <span>{link}<Colon /></span>
-                </div>
-                <p>{sentence.replace(/^: /, "")}</p>
-                <nav aria-label={link.props.children}>
-                  {categories.map((c) => {
-                    const { heading, items } = parts(c.props);
-                    return (
-                      <Link key={heading.props.id} to={`#${heading.props.id}`}>
-                        <Icon name={c.props.icon} />
-                        <span>{heading.props.children}</span>
-                        <small>{items.length}</small>
-                      </Link>
-                    );
-                  })}
-                </nav>
+      <Block grid="rb-doors">
+        {elements(lines.props.children).map((line, i) => {
+          const [link, sentence] = React.Children.toArray(line.props.children);
+          const kind = KINDS[groups[i].props.kind];
+          const [, ...categories] = elements(groups[i].props.children);
+          return (
+            <div key={link.props.href} className={`rb-door ${kind.className}`}>
+              <div className="rb-door__h">
+                <IconTile name={kind.icon} />
+                <span>{link}<Colon /></span>
               </div>
-            );
-          })}
-        </div>
-      </div>
+              <p>{sentence.replace(/^: /, "")}</p>
+              <nav aria-label={link.props.children}>
+                {categories.map((c) => {
+                  const { heading, items } = parts(c.props);
+                  return (
+                    <Link key={heading.props.id} to={`#${heading.props.id}`}>
+                      <Icon name={c.props.icon} />
+                      <span>{heading.props.children}</span>
+                      <small>{items.length}</small>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+          );
+        })}
+      </Block>
       {groups}
     </>
   );

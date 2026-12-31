@@ -21,40 +21,17 @@ import { mdxFromMarkdown } from "mdast-util-mdx";
 import { gfm } from "micromark-extension-gfm";
 import { gfmFromMarkdown, gfmToMarkdown } from "mdast-util-gfm";
 
-// Boxes of the <DataModel /> diagram (src/components/DataModel).
-const DATA_MODEL_NODES = JSON.parse(
-  fs.readFileSync(new URL("../../src/components/DataModel/nodes.json", import.meta.url), "utf8")
-);
-// The steps of the walk over that diagram.
-const DATA_MODEL_STORY = JSON.parse(
-  fs.readFileSync(new URL("../../src/components/DataModel/story.json", import.meta.url), "utf8")
-);
-// The countries of <CoverageMap /> and <CoverageTable /> (src/components/CountryCoverage).
-const COUNTRIES = JSON.parse(
-  fs.readFileSync(new URL("../../src/components/CountryCoverage/countries.json", import.meta.url), "utf8")
-);
 import { directive } from "micromark-extension-directive";
 import { directiveFromMarkdown } from "mdast-util-directive";
 import { frontmatter } from "micromark-extension-frontmatter";
 import { frontmatterFromMarkdown } from "mdast-util-frontmatter";
 
+import { BLOCKS } from "./blocks/index.mjs";
+import { blockquote, brk, code, emphasis, exprAttr, html, image, inlineCode, link, list, paragraph, stringAttr, strong, text } from "./mdast.mjs";
+
 // ---------------------------------------------------------------------------
 // Render-table constants
 // ---------------------------------------------------------------------------
-
-// Field-requirement / support badges -> plain text. Meanings mirror
-// src/components/FieldRequirements/index.js so the prose matches the rendered
-// badge titles. <Req /> alone is bold; the rest are plain.
-const BADGE = {
-  Opt: () => [text("(optional)")],
-  Cnd: () => [text("Conditional")],
-  NA: () => [text("Not applicable")],
-  Yes: () => [text("Yes")],
-  No: () => [text("No")],
-  Supported: () => [text("Available")],
-  Unsupported: () => [text("Not available")],
-  Req: () => [strong([text("(required)")])],
-};
 
 // Docusaurus admonition name -> GFM alert type. success has no GFM equivalent;
 // mapped to TIP (closest positive tone) per spec decision.
@@ -67,17 +44,6 @@ const ADMONITION = {
   danger: "CAUTION",
   success: "TIP",
 };
-
-// Net-new mockup components, not built yet. Emit a visible marker rather than
-// leaking JSX, and never crash if one appears. Slot real rules in here later.
-const MOCKUP_COMPONENTS = new Set([
-  "AudienceMetaBox",
-  "LearningPathColumns",
-  "PathPickerCards",
-  "ConceptsGrid",
-  "RelatedProductsGrid",
-  "TypedRelTag",
-]);
 
 // HTML container tags whose wrapper is dropped, children rendered through.
 const UNWRAP_BLOCK = new Set(["div", "center", "section", "article", "figure"]);
@@ -102,21 +68,8 @@ if (Object.keys(ADMONITION).join("|") !== "note|tip|info|warning|caution|danger|
 }
 
 // ---------------------------------------------------------------------------
-// mdast node helpers
+// Block or inline (the node builders are in ./mdast.mjs)
 // ---------------------------------------------------------------------------
-
-const text = (value) => ({ type: "text", value });
-const strong = (children) => ({ type: "strong", children });
-const emphasis = (children) => ({ type: "emphasis", children });
-const inlineCode = (value) => ({ type: "inlineCode", value });
-const paragraph = (children) => ({ type: "paragraph", children });
-const heading = (depth, children) => ({ type: "heading", depth, children });
-const blockquote = (children) => ({ type: "blockquote", children });
-const html = (value) => ({ type: "html", value });
-const code = (lang, value) => ({ type: "code", lang, value });
-const link = (url, children) => ({ type: "link", url, children });
-const image = (url, alt) => ({ type: "image", url, alt: alt || "" });
-const brk = () => ({ type: "break" });
 
 const BLOCK_TYPES = new Set([
   "paragraph",
@@ -208,26 +161,8 @@ function buildImportMap(tree, dir) {
 }
 
 // ---------------------------------------------------------------------------
-// Attribute + explorer helpers
+// Explorer and raw-tag helpers
 // ---------------------------------------------------------------------------
-
-// Raw expression source of an attribute, e.g. the `require(...)` in src={...}.
-function exprAttr(node, name) {
-  for (const a of node.attributes ?? []) {
-    if (a.type === "mdxJsxAttribute" && a.name === name && a.value && typeof a.value === "object")
-      return a.value.value;
-  }
-  return undefined;
-}
-
-// Only a literal string attribute value (not an expression, not a boolean).
-function stringAttr(node, name) {
-  for (const a of node.attributes ?? []) {
-    if (a.type === "mdxJsxAttribute" && a.name === name && typeof a.value === "string")
-      return a.value;
-  }
-  return undefined;
-}
 
 // An <a> is an API Explorer link if it points at explorer.swan.io with a
 // ?query= param. Key off ?query= (catches inline prose examples), not the class.
@@ -263,488 +198,46 @@ function reconstructTag(node, { close = false, selfClose = false } = {}) {
 // Transform
 // ---------------------------------------------------------------------------
 
+// What a renderer of ./blocks/ gets beside its element: the transform, bound to
+// the page being read.
+function kitFor(ctx) {
+  // The elements named `names` inside `node`, but not the ones of a nested block
+  // of the same name.
+  const find = (node, names) => descendantsNamed(node, new Set(names), new Set([node.name]));
+  const render = (node) => renderElement(node, ctx);
+  return {
+    ctx,
+    render,
+    find,
+    inline: (children) => transformInline(children, ctx),
+    // The content of an element as inline nodes.
+    body: (node) => transformInline(node.children, ctx).nodes,
+    // The content of an element, or an array of children, as blocks.
+    flow: (nodeOrChildren) => transformChildrenAuto(Array.isArray(nodeOrChildren) ? nodeOrChildren : nodeOrChildren.children, ctx),
+    blocks: (children) => transformBlocks(children, ctx),
+    block: (child) => transformBlock(child, ctx),
+    // The rows named `names` as a list, one item each.
+    rows: (node, names, opts) => list(find(node, names).map((row) => render(row).inline), opts),
+    // The children that are not rows. Rows on consecutive lines parse as one
+    // paragraph of inline elements, so a child that holds a row goes too.
+    rest: (node, names) => {
+      const wanted = new Set(names);
+      const rows = find(node, names);
+      return (node.children ?? []).filter((c) => !rows.includes(c) && !descendantsNamed(c, wanted).length);
+    },
+  };
+}
+
 // Returns { inline: node[], blocks: node[] }. Inline-natural components fill
 // `inline`; block-natural ones fill `blocks`; the explorer link fills both
 // (a link inline + a trailing graphql code block).
 function renderElement(node, ctx) {
   const name = node.name;
-  const empty = { inline: [], blocks: [] };
-
-  // Field-requirement / support badges.
-  if (BADGE[name]) return { inline: BADGE[name](), blocks: [] };
-
-  // Legends -> plain-prose sentence (badge meanings spelled out).
-  if (name === "FieldRequirementsLegend")
-    return {
-      inline: [],
-      blocks: [
-        paragraph([
-          text(
-            "Field requirements: (required) fields must be completed; conditional fields are required only in specific situations; (optional) fields aren't required and may have a default value; not applicable fields aren't used."
-          ),
-        ]),
-      ],
-    };
-  if (name === "SupportStatusLegend")
-    return {
-      inline: [],
-      blocks: [
-        paragraph([
-          text(
-            'Support status: "Available" means the feature is available; "Not available" means it is not.'
-          ),
-        ]),
-      ],
-    };
-
-  // <TableTip>inner</TableTip> -> "Tip: inner" (bold label). Inside a table
-  // cell it stays inline behind a <br><br> separator (a block would break the
-  // GFM row); elsewhere it becomes its own paragraph.
-  if (name === "TableTip") {
-    const r = transformInline(node.children, ctx);
-    const labeled = [strong([text("Tip:")]), text(" "), ...r.nodes];
-    if (ctx.inTableCell) return { inline: [html("<br><br>"), ...labeled], blocks: r.blocks };
-    return { inline: [], blocks: [paragraph(labeled), ...r.blocks] };
-  }
-
-  // DOC-1884 lesson blocks (src/components/Lesson).
-  // <InShort>list</InShort> -> "In short" label, then the content.
-  if (name === "InShort")
-    return {
-      inline: [],
-      blocks: [paragraph([strong([text("In short")])]), ...transformChildrenAuto(node.children, ctx)],
-    };
-  // <DoAvoid><Do>..</Do><Avoid>..</Avoid></DoAvoid> -> "Do" and "Avoid" labels over their lists.
-  if (name === "DoAvoid") return { inline: [], blocks: transformChildrenAuto(node.children, ctx) };
-  if (name === "Do" || name === "Avoid")
-    return {
-      inline: [],
-      blocks: [paragraph([strong([text(name)])]), ...transformChildrenAuto(node.children, ctx)],
-    };
-  // <TourStops><TourStop to title>why</TourStop></TourStops> -> a list of links,
-  // each tagged with the page type read from the route's folder.
-  if (name === "TourStops" || name === "ProductDoors") {
-    const want = name === "TourStops" ? "TourStop" : "ProductDoor";
-    const items = descendantsNamed(node, new Set([want]), new Set([name])).map((child) => ({
-      type: "listItem",
-      spread: false,
-      children: [paragraph(renderElement(child, ctx).inline)],
-    }));
-    return { inline: [], blocks: items.length ? [{ type: "list", ordered: false, spread: false, children: items }] : [] };
-  }
-  if (name === "TourStop") {
-    const to = stringAttr(node, "to") ?? "";
-    const title = stringAttr(node, "title") ?? to;
-    const type = /\/concepts(\/|$|#)/.test(to)
-      ? "Concept"
-      : /\/guides(\/|$|#)/.test(to)
-        ? "Guide"
-        : /\/reference(\/|$|#)/.test(to)
-          ? "Resource"
-          : null;
-    const r = transformInline(node.children, ctx);
-    const why = r.nodes.length ? [text(": "), ...r.nodes] : [];
-    return {
-      inline: [link(to, [text(title)]), ...(type ? [text(` (${type})`)] : []), ...why],
-      blocks: [],
-    };
-  }
-  // <ProductDoor to="/accounts">line</ProductDoor> -> the product link, its
-  // line, then its three section hubs.
-  if (name === "ProductDoor") {
-    const to = (stringAttr(node, "to") ?? "").replace(/\/+$/, "");
-    const product = stringAttr(node, "product") ?? to.replace(/^\//, "").replace(/^./, (c) => c.toUpperCase());
-    const r = transformInline(node.children, ctx);
-    return {
-      inline: [
-        link(to, [text(product)]),
-        ...(r.nodes.length ? [text(": "), ...r.nodes] : []),
-        text(" "),
-        link(`${to}/concepts`, [text("Concepts")]),
-        text(", "),
-        link(`${to}/guides`, [text("Guides")]),
-        text(", "),
-        link(`${to}/reference`, [text("Resources")]),
-        text("."),
-      ],
-      blocks: [],
-    };
-  }
-  // <LearningPath>heading, path</LearningPath> (DOC-1884) -> its children as they are.
-  // <Shortcuts>heading <Shortcut to title>line</Shortcut></Shortcuts> -> the heading, then the rows as a list of links.
-  if (name === "LearningPath") return { inline: [], blocks: transformChildrenAuto(node.children, ctx) };
-  if (name === "Shortcuts") {
-    // Rows on consecutive lines parse as one paragraph of inline elements, so a
-    // child is kept only when it neither is a row nor holds one.
-    const wanted = new Set(["Shortcut"]);
-    const rows = descendantsNamed(node, wanted, new Set(["Shortcuts"]));
-    const rest = (node.children ?? []).filter((c) => !rows.includes(c) && !descendantsNamed(c, wanted).length);
-    const items = rows.map((child) => ({
-      type: "listItem",
-      spread: false,
-      children: [paragraph(renderElement(child, ctx).inline)],
-    }));
-    return {
-      inline: [],
-      blocks: [
-        ...transformChildrenAuto(rest, ctx),
-        ...(items.length ? [{ type: "list", ordered: false, spread: false, children: items }] : []),
-      ],
-    };
-  }
-  if (name === "Shortcut") {
-    const to = stringAttr(node, "to") ?? "";
-    const title = stringAttr(node, "title") ?? to;
-    const r = transformInline(node.children, ctx);
-    return {
-      inline: [link(to, [text(title)]), ...(r.nodes.length ? [text(": "), ...r.nodes] : [])],
-      blocks: [],
-    };
-  }
-  // <DataModel /> (DOC-1883) -> the walk as numbered steps, then the objects as
-  // a list of links, each with its links in words. Both are read from the
-  // component's own data, so they cannot drift.
-  if (name === "DataModel") {
-    const item = (children) => ({ type: "listItem", spread: false, children: [paragraph(children)] });
-    return {
-      inline: [],
-      blocks: [
-        paragraph([text("From sign-up to first payment:")]),
-        { type: "list", ordered: true, start: 1, spread: false, children: DATA_MODEL_STORY.map((s) => item([text(s.text)])) },
-        paragraph([text("Objects of the Swan data model, each with the page that explains it:")]),
-        {
-          type: "list",
-          ordered: false,
-          spread: false,
-          children: DATA_MODEL_NODES.map((n) => item([link(n.to, [text(n.label)]), text(` (${n.section}): ${n.say}`)])),
-        },
-      ],
-    };
-  }
-  // The blocks of How Swan works (DOC-1883, src/components/HowSwanWorks).
-  // A row -> "**Title**: line", its title a link when it has a page.
-  if (["Party", "Surface", "Environment", "NextLink"].includes(name)) {
-    const to = stringAttr(node, "to");
-    const title = [text(stringAttr(node, "title") ?? "")];
-    const r = transformInline(node.children, ctx);
-    return { inline: [to ? link(to, title) : strong(title), ...(r.nodes.length ? [text(": "), ...r.nodes] : [])], blocks: [] };
-  }
-  // A group of rows -> its title, if any, then the rows as a list.
-  if (["Parties", "SurfaceGroup", "Environments", "NextDoor"].includes(name)) {
-    const rows = descendantsNamed(node, new Set(["Party", "Surface", "Environment", "NextLink"]), new Set([name]));
-    const items = rows.map((child) => ({ type: "listItem", spread: false, children: [paragraph(renderElement(child, ctx).inline)] }));
-    const audience = { ops: "Operations", dev: "Developers" }[stringAttr(node, "audience")];
-    const title = [audience, stringAttr(node, "title")].filter(Boolean).join(": ");
-    return {
-      inline: [],
-      blocks: [
-        ...(title ? [paragraph([strong([text(title)])])] : []),
-        { type: "list", ordered: false, spread: false, children: items },
-        ...(name === "Environments" ? [paragraph([text("Nothing transfers between Sandbox and Live.")])] : []),
-      ],
-    };
-  }
-  if (name === "Surfaces" || name === "NextDoors") {
-    const groups = descendantsNamed(node, new Set([name === "Surfaces" ? "SurfaceGroup" : "NextDoor"]), new Set([name]));
-    return { inline: [], blocks: groups.flatMap((g) => renderElement(g, ctx).blocks) };
-  }
-  if (name === "UserConsent")
-    return {
-      inline: [],
-      blocks: [paragraph([strong([text(stringAttr(node, "title") ?? "")])]), ...transformChildrenAuto(node.children, ctx)],
-    };
-  // The blocks of Become a partner (DOC-1883, src/components/BecomePartner).
-  if (["QuestionCard", "ModelParty", "Contract", "Rate", "CountryOption"].includes(name)) {
-    const attr = (k) => stringAttr(node, k) ?? "";
-    const WHO = { you: "you", user: "your users", swan: "Swan" };
-    const cap = (s) => s[0].toUpperCase() + s.slice(1);
-    const body = transformInline(node.children, ctx).nodes;
-    const row = {
-      QuestionCard: () => [link(attr("to"), [text(attr("title"))]), text(": "), ...body],
-      ModelParty: () => [strong([text(attr("title"))]), text(": "), ...body, text(`. ${attr("say")}`)],
-      Contract: () => {
-        const [a, b] = attr("between").split(" ");
-        return [strong([text(cap(`${WHO[a]} and ${WHO[b]}`))]), text(`: ${attr("title")} (rate ${attr("rate")}). `), ...body];
-      },
-      Rate: () => [strong([text(`Rate ${attr("n")}`)]), text(`: ${WHO[attr("from")]} pay${attr("from") === "swan" ? "s" : ""} ${WHO[attr("to")]}. ${attr("what")}, based on `), ...body, text(".")],
-      CountryOption: () => [strong([text(attr("label"))]), text(`: ${attr("status")}. `), ...body, text(" "), link(attr("to"), [text(attr("page"))])],
-    }[name];
-    return { inline: row(), blocks: [] };
-  }
-  if (["QuestionCards", "PartnerModel", "Rates", "CountryStep"].includes(name)) {
-    const rows = descendantsNamed(node, new Set(["QuestionCard", "ModelParty", "Contract", "Rate", "CountryOption"]), new Set([name]));
-    const title = stringAttr(node, "title");
-    return {
-      inline: [],
-      blocks: [
-        ...(title ? [paragraph([strong([text(title)])])] : []),
-        { type: "list", ordered: false, spread: false, children: rows.map((r) => ({ type: "listItem", spread: false, children: [paragraph(renderElement(r, ctx).inline)] })) },
-      ],
-    };
-  }
-  if (name === "Commitments" || name === "Operations") {
-    const groups = descendantsNamed(node, new Set([name.slice(0, -1)]), new Set([name]));
-    return {
-      inline: [],
-      blocks: groups.flatMap((g) => [paragraph([strong([text(stringAttr(g, "title") ?? "")])]), ...transformChildrenAuto(g.children, ctx)]),
-    };
-  }
-  // The blocks of Country coverage (DOC-1883, src/components/CountryCoverage).
-  // The map -> its counts; the countries themselves are in the table.
-  if (name === "CoverageMap") {
-    const n = (key) => COUNTRIES.filter((c) => c[key]).length;
-    return {
-      inline: [],
-      blocks: [paragraph([text(`Number of countries: ${COUNTRIES.length} with accounts, ${n("cards")} with cards, ${n("localIbans")} with local IBANs, ${n("applePay")} with Apple Pay, and ${n("googlePay")} with Google Pay.`)])],
-    };
-  }
-  if (name === "CoverageTable") {
-    const row = (cells) => ({ type: "tableRow", children: cells.map((c) => ({ type: "tableCell", children: [typeof c === "string" ? text(c) : c] })) });
-    const yes = (v) => (v ? "Yes" : "No");
-    return {
-      inline: [],
-      blocks: [
-        {
-          type: "table",
-          children: [
-            row(["Country", "Accounts", "Cards", "Local IBANs", "Apple Pay", "Google Pay"]),
-            ...COUNTRIES.map((c) => row([c.name, "Yes", yes(c.cards), c.localIbans ? inlineCode(c.iso2) : "No", yes(c.applePay), yes(c.googlePay)])),
-          ],
-        },
-      ],
-    };
-  }
-  if (["Available", "Eligible", "Ineligible"].includes(name))
-    return { inline: [text({ Available: "Yes", Eligible: "Eligible", Ineligible: "Not eligible" }[name])], blocks: [] };
-  if (name === "FeatureLine" || name === "AddressLine") {
-    const title = stringAttr(node, name === "FeatureLine" ? "title" : "label") ?? "";
-    return { inline: [strong([text(title)]), text(": "), ...transformInline(node.children, ctx).nodes], blocks: [] };
-  }
-  if (name === "FeatureLines" || name === "AddressExample") {
-    const wanted = new Set([name === "FeatureLines" ? "FeatureLine" : "AddressLine"]);
-    const rows = descendantsNamed(node, wanted, new Set([name]));
-    const rest = (node.children ?? []).filter((c) => !rows.includes(c) && !descendantsNamed(c, wanted).length);
-    return {
-      inline: [],
-      blocks: [
-        { type: "list", ordered: false, spread: false, children: rows.map((r) => ({ type: "listItem", spread: false, children: [paragraph(renderElement(r, ctx).inline)] })) },
-        ...transformChildrenAuto(rest, ctx),
-      ],
-    };
-  }
-  // The blocks of Restricted businesses (DOC-1883, src/components/RestrictedBusinesses).
-  // A legal text: the wrappers go, every word stays.
-  if (["RestrictedActivities", "ActivityGroup", "ActivityCategory"].includes(name))
-    return { inline: [], blocks: transformChildrenAuto(node.children, ctx) };
-  if (name === "Note") {
-    const title = stringAttr(node, "title");
-    return { inline: [...(title ? [strong([text(title)]), text(": ")] : []), ...transformInline(node.children, ctx).nodes], blocks: [] };
-  }
-  if (name === "ReadingNotes" || name === "NoteCards") {
-    const notes = descendantsNamed(node, new Set(["Note"]), new Set([name]));
-    return { inline: [], blocks: notes.map((n) => paragraph(renderElement(n, ctx).inline)) };
-  }
-  // The blocks of License and regulatory status (DOC-1883, src/components/LicenseStatus).
-  if (["PartDoor", "LicenseFact", "StatusCard"].includes(name)) {
-    const attr = (k) => stringAttr(node, k) ?? "";
-    const body = transformInline(node.children, ctx).nodes;
-    const row = {
-      PartDoor: () => [link(attr("to"), [text(attr("title"))]), text(": "), ...body],
-      LicenseFact: () => [strong([text(attr("label"))]), text(": "), ...body, ...(attr("note") ? [text(` (${attr("note")})`)] : [])],
-      StatusCard: () => [strong([text(attr("country"))]), text(": You'll operate as a "), strong([text(attr("status"))]), text(". "), ...body, text(" "), link(attr("to"), [text(attr("page"))])],
-    }[name];
-    return { inline: row(), blocks: [] };
-  }
-  if (["PartDoors", "LicenseCard", "StatusCards"].includes(name)) {
-    const rows = descendantsNamed(node, new Set(["PartDoor", "LicenseFact", "StatusCard"]), new Set([name]));
-    const title = stringAttr(node, "title");
-    return {
-      inline: [],
-      blocks: [
-        ...(title ? [paragraph([strong([text(title)]), text(`: ${stringAttr(node, "by") ?? ""}`)])] : []),
-        { type: "list", ordered: false, spread: false, children: rows.map((r) => ({ type: "listItem", spread: false, children: [paragraph(renderElement(r, ctx).inline)] })) },
-      ],
-    };
-  }
-  if (name === "Roles") {
-    const groups = descendantsNamed(node, new Set(["Role"]), new Set([name]));
-    return {
-      inline: [],
-      blocks: groups.flatMap((g) => [paragraph([strong([text(stringAttr(g, "title") ?? "")])]), ...transformChildrenAuto(g.children, ctx)]),
-    };
-  }
-  // The blocks of Orias registration (DOC-1883, src/components/OriasRegistration).
-  if (["OriasFact", "Wait", "LaneStep", "Answer", "Moment", "HelpLine", "Blank"].includes(name)) {
-    const attr = (k) => stringAttr(node, k) ?? "";
-    const WHO = { you: "You", swan: "Swan", orias: "Orias" };
-    const body = transformInline(node.children, ctx).nodes;
-    const row = {
-      OriasFact: () => [strong([text(attr("label"))]), text(": "), ...body, ...(attr("note") ? [text(` (${attr("note")})`)] : [])],
-      Wait: () => [strong([text(attr("title"))]), text(": "), ...body],
-      LaneStep: () => [strong([text(WHO[attr("kind")])]), text(": "), link(attr("to"), body)],
-      Answer: () => [text("Choose "), strong([text(attr("choose"))]), text(": "), ...body],
-      Moment: () => [strong([text(attr("title"))]), text(". "), ...body],
-      HelpLine: () => [strong([text(attr("title"))]), text(/[?.!]$/.test(attr("title")) ? " " : ": "), ...body],
-      Blank: () => body,
-    }[name]();
-    return name === "HelpLine" ? { inline: [], blocks: [paragraph(row)] } : { inline: row, blocks: [] };
-  }
-  if (["OriasCard", "Waits", "Lanes", "Answers", "Moments"].includes(name)) {
-    const rows = descendantsNamed(node, new Set(["OriasFact", "Wait", "LaneStep", "Answer", "Moment"]), new Set([name]));
-    const helps = descendantsNamed(node, new Set(["SwanHelp"]), new Set([name]));
-    return {
-      inline: [],
-      blocks: [
-        {
-          type: "list",
-          ordered: ["Lanes", "Answers", "Moments"].includes(name),
-          start: Number(stringAttr(node, "from") ?? 1),
-          spread: false,
-          children: rows.map((r) => ({ type: "listItem", spread: false, children: [paragraph(renderElement(r, ctx).inline)] })),
-        },
-        ...helps.flatMap((h) => [paragraph([strong([text(stringAttr(h, "title") ?? "")])]), ...transformChildrenAuto(h.children, ctx)]),
-      ],
-    };
-  }
-  if (name === "ProofDoc" || name === "ProofRoute") {
-    const attr = (k) => stringAttr(node, k);
-    const from = attr("from");
-    return {
-      inline: [],
-      blocks: [
-        paragraph([strong([text(attr("title") ?? "")]), text(`${attr("fr") ? ` (${attr("fr")})` : ""}${from ? `, from ${from === "swan" ? "Swan" : "you"}` : ""}`)]),
-        ...transformChildrenAuto(node.children, ctx),
-        ...(attr("proof") ? [paragraph([text(`Proof: ${attr("proof")}`)])] : []),
-      ],
-    };
-  }
-  if (["ProofDocs", "ProofRoutes", "StepSide", "StepText", "Shot"].includes(name)) return { inline: [], blocks: transformChildrenAuto(node.children, ctx) };
-  if (name === "FillIn") return { inline: [], blocks: [blockquote(transformChildrenAuto(node.children, ctx))] };
-  // The blocks of Brand and communication rules (DOC-1883, src/components/BrandRules).
-  if (["Mention", "Ability", "OfferNote"].includes(name)) {
-    const attr = (k) => stringAttr(node, k) ?? "";
-    const body = transformInline(node.children, ctx).nodes;
-    const row = {
-      Mention: () => [strong([text(`${attr("where")}: ${attr("rule").toLowerCase()}`)]), text(". "), ...body],
-      Ability: () => [strong([text(attr("title"))]), text(": "), ...body, ...(attr("sure") ? [text(` Make sure to ${attr("sure")}`)] : [])],
-      OfferNote: () => [text(`"${attr("shows")}": `), ...body],
-    }[name]();
-    return { inline: row, blocks: [] };
-  }
-  if (["Mentions", "Abilities", "OfferExample"].includes(name)) {
-    const rows = descendantsNamed(node, new Set(["Mention", "Ability", "OfferNote"]), new Set([name]));
-    return {
-      inline: [],
-      blocks: [
-        ...(name === "OfferExample" ? [paragraph([text("What the example offer page of a partner, MyBrand, shows, and what each part means:")])] : []),
-        { type: "list", ordered: name !== "Mentions", spread: false, children: rows.map((r) => ({ type: "listItem", spread: false, children: [paragraph(renderElement(r, ctx).inline)] })) },
-      ],
-    };
-  }
-  if (["RuleSet", "Tell", "Wording"].includes(name)) {
-    const title = text(stringAttr(node, "title") ?? "");
-    const to = stringAttr(node, "to");
-    const avoid = stringAttr(node, "kind") === "avoid" ? [text(", words to avoid")] : [];
-    return { inline: [], blocks: [paragraph([strong([to ? link(to, [title]) : title, ...avoid])]), ...transformChildrenAuto(node.children, ctx)] };
-  }
-  if (["RuleSets", "TellUsers", "Limits", "Limit", "Allowed", "Wordings"].includes(name)) return { inline: [], blocks: transformChildrenAuto(node.children, ctx) };
-  // The blocks of Protections (DOC-1883, src/components/Protections).
-  if (name === "Protects") return { inline: [], blocks: transformChildrenAuto(node.children, ctx) };
-  if (name === "Protect") {
-    const title = strong([text(stringAttr(node, "title") ?? "")]);
-    if (stringAttr(node, "kind") === "both") return { inline: [], blocks: [paragraph([title, text(" "), ...transformInline(node.children, ctx).nodes, text(".")])] };
-    return { inline: [], blocks: [paragraph([title, text(":")]), ...transformChildrenAuto(node.children, ctx)] };
-  }
-  if (name === "Situation") {
-    return { inline: [...transformInline(node.children, ctx).nodes, text(": "), link(stringAttr(node, "to") ?? "", [text(stringAttr(node, "title") ?? "")])], blocks: [] };
-  }
-  if (name === "Situations") {
-    const rows = descendantsNamed(node, new Set(["Situation"]), new Set([name]));
-    return { inline: [], blocks: [{ type: "list", ordered: false, spread: false, children: rows.map((r) => ({ type: "listItem", spread: false, children: [paragraph(renderElement(r, ctx).inline)] })) }] };
-  }
-  // The ones of Data protection, same file.
-  if (name === "FactCards") return { inline: [], blocks: transformChildrenAuto(node.children, ctx) };
-  if (name === "FactCard") {
-    return { inline: [], blocks: [paragraph([strong([text(stringAttr(node, "title") ?? "")]), text(": "), ...transformInline(node.children, ctx).nodes])] };
-  }
-  if (name === "InEuropeFact") return { inline: [text(`${stringAttr(node, "title") ?? ""} `), ...transformInline(node.children, ctx).nodes], blocks: [] };
-  if (name === "InEurope") {
-    const rows = descendantsNamed(node, new Set(["InEuropeFact"]), new Set([name]));
-    return {
-      inline: [],
-      blocks: [
-        { type: "list", ordered: false, spread: false, children: rows.map((r) => ({ type: "listItem", spread: false, children: [paragraph(renderElement(r, ctx).inline)] })) },
-        paragraph([text(stringAttr(node, "note") ?? "")]),
-      ],
-    };
-  }
-  if (name === "AccessTeams") return { inline: [], blocks: [paragraph([text(`${stringAttr(node, "title") ?? ""}:`)]), ...transformChildrenAuto(node.children, ctx)] };
-  if (name === "KeepFor") {
-    const [first, ...rest] = transformChildrenAuto(node.children, ctx);
-    return { inline: [], blocks: [paragraph([strong([text(stringAttr(node, "time") ?? "")]), text(" "), ...(first?.children ?? [])]), ...rest] };
-  }
-  if (name === "LinkBox") {
-    const attr = (k) => stringAttr(node, k) ?? "";
-    return { inline: [], blocks: [paragraph([strong([text(attr("title"))]), text(": "), ...transformInline(node.children, ctx).nodes, text(" "), link(attr("to"), [text(attr("action"))])])] };
-  }
-  if (name === "TypeLegend")
-    return {
-      inline: [],
-      blocks: [
-        paragraph([
-          text(
-            "Page types: concepts explain how a feature works; guides walk through one task, step by step; resources list values to look up."
-          ),
-        ]),
-      ],
-    };
-
-  // <Term>inner</Term> -> inner text, tooltip dropped.
-  if (name === "Term") {
-    const r = transformInline(node.children, ctx);
-    return { inline: r.nodes, blocks: r.blocks };
-  }
-
-  // <Link to="X">children</Link> -> [children](X).
-  if (name === "Link") {
-    const to = stringAttr(node, "to") ?? stringAttr(node, "href") ?? "";
-    const r = transformInline(node.children, ctx);
-    const label = r.nodes.length ? r.nodes : [text(mdToString(node) || to)];
-    return { inline: [link(to, label)], blocks: r.blocks };
-  }
-
-  // <Tabs><TabItem label="X">...</TabItem></Tabs> -> ## X sections, preceded by
-  // a lead-in so an AI reader sees the sections as alternatives, not sequential
-  // content. The lead-in is an emphasis paragraph, not a heading, so it stays
-  // out of the page's heading outline/TOC. Only emitted for 2+ tabs: a single
-  // tab isn't a choice. groupId/value are intentionally dropped (out of scope).
-  if (name === "Tabs") {
-    const blocks = [];
-    // Count TabItems via descendants so the lead-in fires whether MDX parsed
-    // them as flow children (block-separated, the common case) or inline
-    // elements (tight, no blank lines between them).
-    const tabCount = descendantsNamed(node, new Set(["TabItem"]), new Set(["Tabs"])).length;
-    if (tabCount >= 2)
-      blocks.push(
-        paragraph([emphasis([text(`Choose one of the following ${tabCount} options:`)])])
-      );
-    for (const child of node.children ?? []) {
-      if (child.type === "mdxJsxFlowElement" && child.name === "TabItem") {
-        blocks.push(...renderTabItem(child, ctx));
-      } else {
-        blocks.push(...transformBlock(child, ctx));
-      }
-    }
-    return { inline: [], blocks };
-  }
-  if (name === "TabItem") return { inline: [], blocks: renderTabItem(node, ctx) };
-
-  // Net-new mockup components: visible TODO marker, no JSX leak.
-  if (MOCKUP_COMPONENTS.has(name))
-    return { inline: [], blocks: [html(`<!-- TODO: render ${name} -->`)] };
 
   // Imported partial (.md/.mdx) -> inline its transformed content. String-valued
   // attributes become props so the partial's {props.x} expressions resolve.
+  // Checked first: a page's own import wins over a site-wide block of the same
+  // name, as it does in MDX (<Environments /> is both).
   const target = ctx.imports[name];
   if (target && /\.mdx?$/.test(target)) {
     const props = {};
@@ -753,6 +246,9 @@ function renderElement(node, ctx) {
     const blocks = inlinePartial(target, ctx, props);
     return { inline: [], blocks };
   }
+
+  // A component a page can write: its renderer is in ./blocks/.
+  if (BLOCKS[name]) return BLOCKS[name](node, kitFor(ctx));
 
   // Raw HTML elements.
   if (name === "a") return renderAnchor(node, ctx);
@@ -801,11 +297,6 @@ function renderElement(node, ctx) {
 
   // Unknown lowercase tag: preserve as raw HTML, transform children.
   return rawFallback(node, ctx);
-}
-
-function renderTabItem(node, ctx) {
-  const label = stringAttr(node, "label") ?? stringAttr(node, "value") ?? "";
-  return [heading(2, [text(label)]), ...transformBlocks(node.children, ctx)];
 }
 
 function renderAnchor(node, ctx) {

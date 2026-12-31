@@ -20,12 +20,12 @@
 //
 // With no script the page is the whole list by topic, and every link works.
 import ExecutionEnvironment from "@docusaurus/ExecutionEnvironment";
+import { lessMotion as reduced } from "@site/src/lessMotion";
 
 const ROUTE = "/get-started/glossary";
 const path = (p) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
 const here = () => path(window.location.pathname).endsWith(ROUTE);
 const page = () => document.querySelector(".theme-doc-markdown .gl");
-const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const plain = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 const svg = (d) => `<svg class="gl-ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 

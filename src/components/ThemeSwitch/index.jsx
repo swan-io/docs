@@ -1,6 +1,7 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {flushSync} from 'react-dom';
 import {useColorMode} from '@docusaurus/theme-common';
+import {lessMotion} from '@site/src/lessMotion';
 import './styles.css';
 
 // The theme switch (DOC-1834): a round button in the bottom-right corner of
@@ -216,7 +217,7 @@ export default function ThemeSwitch() {
         setFollow(system);
         setColorMode(system ? deviceMode() : value);
       };
-      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const calm = lessMotion();
       if (calm || typeof document.startViewTransition !== 'function') {
         apply();
         return;

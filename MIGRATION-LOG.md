@@ -1366,3 +1366,15 @@ The user, on a capture of the "Partial authorization options" table of `build/ev
 - **No longer used:** `docs/get-started/become-a-partner/partials/_trust-center.mdx` (left in place).
 - **Checks:** `yarn test` 54 of 54, `yarn build` exit 0, docs-check 0 error and 0 warning; Chrome on the built page at seven widths from 320 to 1440 px in light, 390 and 1440 in dark. Not checked: Safari, Firefox, a real phone.
 - **Files:** `docs/get-started/become-a-partner/protections/data-protection.mdx`, `src/components/Protections/index.jsx`, `src/components/HowSwanWorks/icons.jsx`, `src/theme/MDXComponents.js`, `src/css/ia-how.css`, `plugins/md-mirror/`, `MIGRATION-MANIFEST.md`, this file.
+
+### Clean-code pass on the homepage and Get started code (31 December 2026, DOC-1883 and DOC-1834)
+
+- **The ask:** "Are all our latest additions on get Started pages + homepage proper clean code? I'm talking DRY, SRP, YAGNI, etc. We need to build a solid base for expanding and editing our pages." No visible change on any page.
+- **Bug fixed:** the `.md` copy of 66 pages lost its Sandbox and Live text, because the site-wide `Environments` block won over the page's own import of `_environments.mdx`. The import now wins. The HTML pages were right.
+- **Shared base:** `src/components/blocks/` (blocks, parts, icons). `QuestionCards`, `QuestionCard`, `HelpLine`, and `LinkBox` moved there.
+- **Registry:** `src/theme/MDXComponents.js` takes each file of blocks whole, so a block is listed once.
+- **Mirror:** one table of renderers in `plugins/md-mirror/blocks/`, one file per component folder; `mdToMarkdown.mjs` went from 1,304 to 795 lines. A new test fails when a block has no renderer.
+- **CSS:** 12 groups of repeated rules merged and one variable for the violet in `ia-how.css`; 74 unused rules deleted from `ia-shell.css`. Left alone: `.hw-ic--s` and `.bp-n .hw-ic` (different contexts).
+- **Homepage:** split into `src/components/Home/`; its tools come from `docs/build/index.mdx`, its steps from the sidebar. One reduced-motion test for the site, `src/lessMotion.js`, in place of seven.
+- **Checks:** `yarn test` 60 of 60; build exit 0; the 1,731 built files (HTML and Markdown) compared with a build made after the bug fix: same content, bundle names aside; computed styles of 13 pages at 1440 and 390 px, light and dark: same, apart from the notation of one colour. Hover, the country switch, and the path of the homepage tried in Chrome. Not checked: Safari, Firefox, a real phone.
+- **Files:** `src/components/`, `src/pages/index.js`, `src/lessMotion.js`, `src/clientModules/`, `src/theme/`, `src/css/ia-how.css`, `src/css/ia-shell.css`, `plugins/md-mirror/`, `plugins/ia-home/index.js`, `MIGRATION-MANIFEST.md`, this file. No `.mdx`.

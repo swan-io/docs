@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from "react";
 import Link from "@docusaurus/Link";
 import { useWires, useDrawIn, useTrace, endsOf, box, head, Wires } from "@site/src/components/FlowMap/Graph";
-import Icon from "@site/src/components/HowSwanWorks/icons";
+import Icon from "@site/src/components/blocks/icons";
 import NODES from "./nodes.json";
 import STORY from "./story.json";
 

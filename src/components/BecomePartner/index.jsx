@@ -1,11 +1,10 @@
 import React, { useMemo, useRef, useState } from "react";
-import Link from "@docusaurus/Link";
 import { useWires, useDrawIn, box, head, Wires } from "@site/src/components/FlowMap/Graph";
-import Icon from "@site/src/components/HowSwanWorks/icons";
+import Icon from "@site/src/components/blocks/icons";
+import { Block, GoLink, IconLine, IconTile, elements, group } from "@site/src/components/blocks/parts";
 
 // DOC-1883: the blocks of /get-started/become-a-partner. The words stay in the
 // page; these components only draw them:
-//   <QuestionCards><QuestionCard icon title to>question</QuestionCard></QuestionCards>
 //   <PartnerModel>
 //     <ModelParty kind title say>line</ModelParty>              three: you, user, swan
 //     <Contract between="you user" rate title>sentence</Contract>
@@ -14,14 +13,15 @@ import Icon from "@site/src/components/HowSwanWorks/icons";
 //   <Commitments><Commitment between title>list</Commitment></Commitments>
 //   <Operations><Operation icon title>list</Operation></Operations>
 //   <CountryStep title><CountryOption label status page to>line</CountryOption></CountryStep>
-// Every one has a renderer in plugins/md-mirror/mdToMarkdown.mjs. The styles
-// are in src/css/ia-how.css, with the ones of How Swan works.
+// The page also draws <QuestionCards>, a block of src/components/blocks.
+// Every one has a renderer in plugins/md-mirror/blocks/BecomePartner.mjs. The
+// styles are in src/css/ia-how.css, with the ones of How Swan works.
 
 const WHO = { you: "You", user: "Your users", swan: "Swan" };
-const items = (children) => React.Children.toArray(children).filter(React.isValidElement);
 
+// The icon of a party, in its colour.
 function Face({ kind, small }) {
-  return <span className={`hw-ic hw-party--${kind}${small ? " hw-ic--s" : ""}`}><Icon name={kind} /></span>;
+  return <IconTile name={kind} tone={kind} size={small ? "s" : undefined} />;
 }
 function Pair({ between }) {
   const [a, b] = between.split(" ");
@@ -29,25 +29,6 @@ function Pair({ between }) {
     <span className="bp-pair" aria-hidden="true">
       <Face kind={a} small /><i /><Face kind={b} small />
     </span>
-  );
-}
-
-// ---------- the six pages ----------
-// `pairs`: two columns, for pages that go two by two (Protections).
-export function QuestionCards({ pairs, children }) {
-  return (
-    <div className="hw">
-      <div className={`bp-six${pairs ? " bp-six--pairs" : ""}`}>{children}</div>
-    </div>
-  );
-}
-export function QuestionCard({ icon, title, to, children }) {
-  return (
-    <Link className="bp-q" to={to}>
-      <span className="hw-ic"><Icon name={icon} /></span>
-      <b>{children}</b>
-      <small>{title}</small>
-    </Link>
   );
 }
 
@@ -81,7 +62,7 @@ export function PartnerModel({ children }) {
   const [wires, svgRef] = useWires(gridRef, measure);
   const drawing = useDrawIn(rootRef);
   const [at, setAt] = useState(null);
-  const all = items(children);
+  const all = elements(children);
   const parties = all.filter((c) => c.props.kind);
   const contracts = all.filter((c) => c.props.between);
 
@@ -101,7 +82,7 @@ export function PartnerModel({ children }) {
   const on = (yes) => (lit && yes ? " is-on" : "");
 
   return (
-    <div className="hw" ref={rootRef}>
+    <Block ref={rootRef}>
       <div className={`bp-tri flowmap-model${drawing}${lit ? " is-tracing" : ""}`} ref={gridRef} onPointerOver={find} onFocus={find} onPointerLeave={clear} onBlur={clear}>
         <Wires wires={wires} svgRef={svgRef} lit={lit && lit.links} />
         {parties.map(({ props: p }) => (
@@ -126,18 +107,12 @@ export function PartnerModel({ children }) {
         <span className="hw-say__i"><Icon name="text" /></span>
         <div>{party ? party.props.say : contract ? contract.props.children : "Point at a party or a contract to read what it means."}</div>
       </div>
-    </div>
+    </Block>
   );
 }
 
 // ---------- the three rates ----------
-export function Rates({ children }) {
-  return (
-    <div className="hw">
-      <div className="bp-flows">{children}</div>
-    </div>
-  );
-}
+export const Rates = group("bp-flows");
 export function Rate({ n, from, to, what, children }) {
   return (
     <div className="bp-flow">
@@ -155,13 +130,7 @@ export function Rate({ n, from, to, what, children }) {
 }
 
 // ---------- who commits to what ----------
-export function Commitments({ children }) {
-  return (
-    <div className="hw">
-      <div className="bp-cols">{children}</div>
-    </div>
-  );
-}
+export const Commitments = group("bp-cols");
 export function Commitment({ between, title, children }) {
   return (
     <div className={`hw-party bp-col hw-party--${{ "you user": "you", "user swan": "user", "you swan": "swan" }[between]}`}>
@@ -173,43 +142,29 @@ export function Commitment({ between, title, children }) {
 }
 
 // ---------- the operations, by what the partner does ----------
-export function Operations({ children }) {
-  return (
-    <div className="hw">
-      <div className="bp-verbs">{children}</div>
-    </div>
-  );
-}
-export function Operation({ icon, title, children }) {
-  return (
-    <div className="bp-verb">
-      <span className="hw-ic hw-ic--s"><Icon name={icon} /></span>
-      <b>{title}</b>
-      <div>{children}</div>
-    </div>
-  );
+export const Operations = group("bp-verbs");
+export function Operation(props) {
+  return <IconLine className="bp-verb" {...props} />;
 }
 
 // ---------- the next step, by country ----------
 export function CountryStep({ title, children }) {
   const [at, setAt] = useState(0);
-  const options = items(children);
+  const options = elements(children);
   return (
-    <div className="hw">
-      <div className="bp-where">
-        <div className="bp-where__q">
-          <b>{title}</b>
-          <div className="bp-sw" role="group" aria-label={title}>
-            {options.map((o, i) => (
-              <button key={o.props.label} type="button" aria-pressed={i === at} onClick={() => setAt(i)}>{o.props.label}</button>
-            ))}
-          </div>
+    <Block grid="bp-where">
+      <div className="bp-where__q">
+        <b>{title}</b>
+        <div className="bp-sw" role="group" aria-label={title}>
+          {options.map((o, i) => (
+            <button key={o.props.label} type="button" aria-pressed={i === at} onClick={() => setAt(i)}>{o.props.label}</button>
+          ))}
         </div>
-        {options.map((o, i) => (
-          <div key={o.props.label} className="bp-where__a" hidden={i !== at}>{o}</div>
-        ))}
       </div>
-    </div>
+      {options.map((o, i) => (
+        <div key={o.props.label} className="bp-where__a" hidden={i !== at}>{o}</div>
+      ))}
+    </Block>
   );
 }
 export function CountryOption({ status, page, to, children }) {
@@ -220,7 +175,7 @@ export function CountryOption({ status, page, to, children }) {
         <b>{status}</b>
         <div>{children}</div>
       </div>
-      <Link className="bp-go" to={to}>{page}<Icon name="arrow" /></Link>
+      <GoLink to={to}>{page}</GoLink>
     </>
   );
 }

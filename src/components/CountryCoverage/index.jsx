@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "@docusaurus/Link";
-import Icon from "@site/src/components/HowSwanWorks/icons";
+import Icon from "@site/src/components/blocks/icons";
+import { Block, IconLine, elements, group } from "@site/src/components/blocks/parts";
 import COUNTRIES from "./countries.json";
 import OUTLINES from "./outlines.json";
 
@@ -14,8 +15,9 @@ import OUTLINES from "./outlines.json";
 // that gains a feature is changed there, and nowhere else.
 // outlines.json was traced from the mapchart.net maps the page used before, so
 // the credit stays under the map.
-// Every block has a renderer in plugins/md-mirror/mdToMarkdown.mjs; the styles
-// are in src/css/ia-how.css.
+// The page also draws <QuestionCards>, a block of src/components/blocks.
+// Every block has a renderer in plugins/md-mirror/blocks/CountryCoverage.mjs;
+// the styles are in src/css/ia-how.css.
 
 const FEATURES = [
   { key: "accounts", icon: "account", title: "Accounts", has: () => 1, off: null },
@@ -106,7 +108,7 @@ export function CoverageMap() {
     if (land) setCode(land.dataset.land);
   };
   return (
-    <div className="hw">
+    <Block>
       <div className="cc-sw" role="group" aria-label="Feature on the map">
         {FEATURES.map((f) => (
           <button key={f.key} type="button" aria-pressed={f.key === key} onClick={() => setKey(f.key)}>
@@ -127,27 +129,13 @@ export function CoverageMap() {
         <CountryCard country={COUNTRIES.find((c) => c.code === code)} />
       </div>
       <small className="cc-credit">Map outlines: mapchart.net</small>
-    </div>
+    </Block>
   );
 }
 
 // ---------- what each feature includes ----------
-export function FeatureLines({ children }) {
-  return (
-    <div className="hw">
-      <div className="cc-lines">{children}</div>
-    </div>
-  );
-}
-export function FeatureLine({ icon, title, children }) {
-  return (
-    <div>
-      <span className="hw-ic hw-ic--s"><Icon name={icon} /></span>
-      <b>{title}</b>
-      <div>{children}</div>
-    </div>
-  );
-}
+export const FeatureLines = group("cc-lines");
+export { IconLine as FeatureLine };
 
 // ---------- marks for a table cell ----------
 export function Available() {
@@ -204,14 +192,12 @@ export function AddressLine({ label, on, children }) {
   return <div className={on ? "is-on" : undefined}><small>{label}</small><span>{children}</span></div>;
 }
 export function AddressExample({ children }) {
-  const all = React.Children.toArray(children).filter(React.isValidElement);
+  const all = elements(children);
   const isLine = (c) => c.props.label;
   return (
-    <div className="hw">
-      <div className="cc-ex">
-        <div className="cc-form">{all.filter(isLine)}</div>
-        <div>{all.filter((c) => !isLine(c))}</div>
-      </div>
-    </div>
+    <Block grid="cc-ex">
+      <div className="cc-form">{all.filter(isLine)}</div>
+      <div>{all.filter((c) => !isLine(c))}</div>
+    </Block>
   );
 }

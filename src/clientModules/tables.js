@@ -16,6 +16,7 @@
 //
 // With no script a wide table still scrolls in its box.
 import ExecutionEnvironment from "@docusaurus/ExecutionEnvironment";
+import { lessMotion } from "@site/src/lessMotion";
 
 const seen = new WeakSet();
 let sizes = null;
@@ -161,7 +162,7 @@ function mark(box, rows, q) {
 // 23 in ia-feel.css), so the page under it does not jump. It is clipped on
 // the vertical side only while it moves: a wide table keeps its scroll.
 function glide(box, from) {
-  if (!box.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!box.animate || lessMotion()) return;
   box.getAnimations().forEach((a) => { if (a.id === "ia-size") a.cancel(); });
   const to = box.offsetHeight;
   if (Math.abs(to - from) < 2) return;

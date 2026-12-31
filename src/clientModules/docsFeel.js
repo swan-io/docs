@@ -34,6 +34,7 @@
 // 14 lives in the top bar (src/components/topnav), 19 and 24 in the diagram
 // (src/theme/Mermaid), and 23 in tables.js. 26 (the focus ring) is CSS only.
 import ExecutionEnvironment from "@docusaurus/ExecutionEnvironment";
+import { lessMotion as reduced } from "@site/src/lessMotion";
 
 const MOVE = "0.18s"; // --ia-feel-move
 const EASE = "cubic-bezier(0.3, 0.7, 0.2, 1)"; // --ia-feel-ease
@@ -51,7 +52,6 @@ const CLOSE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 let root = null;
 let live = false; // true once React has taken over the page the server sent
 let frame = 0;
-const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const now = () => performance.now();
 const path = (p) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
 const plainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;

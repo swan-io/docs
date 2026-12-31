@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "@docusaurus/Link";
-import Icon from "./icons";
+import Icon from "@site/src/components/blocks/icons";
+import { Block, PartyCard, elements, group } from "@site/src/components/blocks/parts";
 
 // DOC-1883: the blocks of /get-started/how-swan-works. The words stay in the
 // page as Markdown; these components only draw them:
@@ -9,45 +10,35 @@ import Icon from "./icons";
 //   <Surfaces><SurfaceGroup title><Surface kind title to>line</Surface></SurfaceGroup></Surfaces>
 //   <Environments><Environment kind title>line</Environment></Environments>
 //   <NextDoors><NextDoor audience title><NextLink title to>line</NextLink></NextDoor></NextDoors>
-// Every one has a renderer in plugins/md-mirror/mdToMarkdown.mjs. The styles
-// are in src/css/ia-how.css, their dark values in src/css/ia-dark.css.
+// Every one has a renderer in plugins/md-mirror/blocks/HowSwanWorks.mjs. The
+// styles are in src/css/ia-how.css, their dark values in src/css/ia-dark.css.
 
-export function Parties({ children }) {
-  return (
-    <div className="hw">
-      <div className="hw-three">{children}</div>
-    </div>
-  );
-}
+export const Parties = group("hw-three");
 export function Party({ kind, title, children }) {
   return (
-    <div className={`hw-party hw-party--${kind}`}>
-      <span className="hw-ic hw-ic--l"><Icon name={kind} /></span>
-      <b>{title}</b>
+    <PartyCard kind={kind} size="l" title={title}>
       <div className="hw-party__d">{children}</div>
-    </div>
+    </PartyCard>
   );
 }
 
 // The phone is a drawing: the text beside it says the same.
 export function UserConsent({ title, children }) {
   return (
-    <div className="hw">
-      <div className="hw-moment">
-        <div className="hw-ph" aria-hidden="true">
-          <span className="hw-ph__n" />
-          <span className="hw-ph__lock"><Icon name="lock" /></span>
-          <b>Confirm this transfer?</b>
-          <i />
-          <i />
-          <span className="hw-ph__b">Confirm</span>
-        </div>
-        <div className="hw-moment__b">
-          <b className="hw-moment__t">{title}</b>
-          {children}
-        </div>
+    <Block grid="hw-moment">
+      <div className="hw-ph" aria-hidden="true">
+        <span className="hw-ph__n" />
+        <span className="hw-ph__lock"><Icon name="lock" /></span>
+        <b>Confirm this transfer?</b>
+        <i />
+        <i />
+        <span className="hw-ph__b">Confirm</span>
       </div>
-    </div>
+      <div className="hw-moment__b">
+        <b className="hw-moment__t">{title}</b>
+        {children}
+      </div>
+    </Block>
   );
 }
 
@@ -80,13 +71,7 @@ const THUMBS = {
   ),
 };
 
-export function Surfaces({ children }) {
-  return (
-    <div className="hw">
-      <div className="hw-doors">{children}</div>
-    </div>
-  );
-}
+export const Surfaces = group("hw-doors");
 export function SurfaceGroup({ title, children }) {
   return (
     <div>
@@ -108,15 +93,13 @@ export function Surface({ kind, title, to, children }) {
 }
 
 export function Environments({ children }) {
-  const [sandbox, live] = React.Children.toArray(children).filter(React.isValidElement);
+  const [sandbox, live] = elements(children);
   return (
-    <div className="hw">
-      <div className="hw-env">
-        {sandbox}
-        <div className="hw-env__w"><Icon name="lock" /><span>Nothing transfers</span></div>
-        {live}
-      </div>
-    </div>
+    <Block grid="hw-env">
+      {sandbox}
+      <div className="hw-env__w"><Icon name="lock" /><span>Nothing transfers</span></div>
+      {live}
+    </Block>
   );
 }
 export function Environment({ kind, title, children }) {
@@ -129,13 +112,7 @@ export function Environment({ kind, title, children }) {
 }
 
 const AUDIENCE = { ops: "Operations", dev: "Developers" };
-export function NextDoors({ children }) {
-  return (
-    <div className="hw">
-      <div className="hw-auds">{children}</div>
-    </div>
-  );
-}
+export const NextDoors = group("hw-auds");
 export function NextDoor({ audience, title, children }) {
   return (
     <div className={`hw-aud hw-aud--${audience}`}>

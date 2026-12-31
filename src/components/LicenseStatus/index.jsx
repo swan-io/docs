@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "@docusaurus/Link";
-import Icon from "@site/src/components/HowSwanWorks/icons";
+import Icon from "@site/src/components/blocks/icons";
+import { Block, GoLink, IconTile, PartyCard } from "@site/src/components/blocks/parts";
 import OUTLINES from "@site/src/components/CountryCoverage/outlines.json";
 
 // DOC-1883: the blocks of /get-started/become-a-partner/licence-regulatory-status.
@@ -13,19 +14,18 @@ import OUTLINES from "@site/src/components/CountryCoverage/outlines.json";
 //   <StatusCards><StatusCard flag country status page to>line</StatusCard></StatusCards>
 // The map draws the outlines of Country coverage, which were traced from
 // mapchart.net: the credit stays under it. Its count is the number of outlines.
-// Every block has a renderer in plugins/md-mirror/mdToMarkdown.mjs; the styles
-// are in src/css/ia-how.css.
+// Every block has a renderer in plugins/md-mirror/blocks/LicenseStatus.mjs; the
+// styles are in src/css/ia-how.css.
 
-const Face = ({ name }) => <span className="hw-ic"><Icon name={name} /></span>;
+// The three pairs of the page are one layout, and a fact of the license is the
+// shared line of a <dl>.
+export { TwoUp as PartDoors, TwoUp as Roles, TwoUp as StatusCards, Fact as LicenseFact } from "@site/src/components/blocks/parts";
 
 // ---------- the two parts of the page ----------
-export function PartDoors({ children }) {
-  return <div className="hw"><div className="ls-two">{children}</div></div>;
-}
 export function PartDoor({ kind, title, to, children }) {
   return (
     <Link className={`ls-door hw-party--${kind}`} to={to}>
-      <Face name={kind} />
+      <IconTile name={kind} />
       <span><b>{title}</b>{children}</span>
       <Icon name="arrow" />
     </Link>
@@ -52,47 +52,25 @@ function LicenseMap() {
 }
 export function LicenseCard({ title, by, children }) {
   return (
-    <div className="hw">
-      <div className="ls-lic">
-        <LicenseMap />
-        <div>
-          <div className="ls-lic__h">
-            <Face name="shield" />
-            <span>{title}<small>{by}</small></span>
-          </div>
-          <dl>{children}</dl>
+    <Block grid="ls-lic">
+      <LicenseMap />
+      <div>
+        <div className="ls-lic__h">
+          <IconTile name="shield" />
+          <span>{title}<small>{by}</small></span>
         </div>
+        <dl>{children}</dl>
       </div>
-    </div>
-  );
-}
-export function LicenseFact({ label, note, children }) {
-  return (
-    <div>
-      <dt>{label}</dt>
-      <dd>{children}{note && <small>{note}</small>}</dd>
-    </div>
+    </Block>
   );
 }
 
 // ---------- who does what ----------
-export function Roles({ children }) {
-  return <div className="hw"><div className="ls-two">{children}</div></div>;
-}
 export function Role({ kind, title, children }) {
-  return (
-    <div className={`hw-party ls-role hw-party--${kind}`}>
-      <Face name={kind} />
-      <b>{title}</b>
-      {children}
-    </div>
-  );
+  return <PartyCard kind={kind} className="ls-role" title={title}>{children}</PartyCard>;
 }
 
 // ---------- the legal status, by country ----------
-export function StatusCards({ children }) {
-  return <div className="hw"><div className="ls-two">{children}</div></div>;
-}
 export function StatusCard({ flag, country, status, page, to, children }) {
   return (
     <div className="ls-st">
@@ -100,7 +78,7 @@ export function StatusCard({ flag, country, status, page, to, children }) {
       <small>You'll operate as a</small>
       <b>{status}</b>
       <div className="ls-st__d">{children}</div>
-      <Link className="bp-go" to={to}>{page}<Icon name="arrow" /></Link>
+      <GoLink to={to}>{page}</GoLink>
     </div>
   );
 }

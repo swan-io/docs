@@ -29,15 +29,12 @@ import {
   useMermaidRenderResult,
 } from '@docusaurus/theme-mermaid/client';
 import DOMPurify from 'dompurify';
+import {lessMotion as still} from '@site/src/lessMotion';
 
 const EASE = 'cubic-bezier(0.3, 0.7, 0.2, 1)'; // --ia-feel-ease (ia-feel.css)
 const OPEN_MS = 240;
 const CLOSE_MS = 200;
 const AT_REST = {transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 6px)'};
-const still = () =>
-  typeof window === 'undefined' ||
-  !window.matchMedia ||
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // The height each diagram took the last time it was drawn, by its source: on
 // a return visit the room held is the right one, and nothing moves.

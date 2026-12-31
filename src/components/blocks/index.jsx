@@ -1,0 +1,51 @@
+import React from "react";
+import Link from "@docusaurus/Link";
+import { Block, GoLink, IconTile } from "./parts";
+
+// The blocks that more than one page draws. The words stay in the page; these
+// components only draw them:
+//   <QuestionCards pairs><QuestionCard icon title to>question</QuestionCard></QuestionCards>
+//   <HelpLine title icon>line</HelpLine>
+//   <LinkBox icon title action to>text</LinkBox>
+// Every export of this file is a block a page can write: src/theme/MDXComponents.js
+// registers them all, and each has a renderer in plugins/md-mirror/blocks/.
+// A part that only builds blocks goes in ./parts.jsx.
+
+// ---------- questions, each a door to its page ----------
+// `pairs`: two columns, for pages that go two by two (Protections).
+export function QuestionCards({ pairs, children }) {
+  return <Block grid={`bp-six${pairs ? " bp-six--pairs" : ""}`}>{children}</Block>;
+}
+export function QuestionCard({ icon, title, to, children }) {
+  return (
+    <Link className="bp-q" to={to}>
+      <IconTile name={icon} />
+      <b>{children}</b>
+      <small>{title}</small>
+    </Link>
+  );
+}
+
+// ---------- one line of help, beside an icon ----------
+export function HelpLine({ title, icon = "call", children }) {
+  return (
+    <Block grid="os-call">
+      <IconTile name={icon} />
+      <div><b>{title}</b><div>{children}</div></div>
+    </Block>
+  );
+}
+
+// ---------- one box, one button ----------
+export function LinkBox({ icon, title, action, to, children }) {
+  return (
+    <Block grid="pr-box">
+      <IconTile name={icon} />
+      <div className="pr-box__t">
+        <b>{title}</b>
+        <div>{children}</div>
+      </div>
+      <GoLink to={to}>{action}</GoLink>
+    </Block>
+  );
+}

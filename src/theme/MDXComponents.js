@@ -1,282 +1,49 @@
-import React from 'react';
 import MDXComponents from '@theme-original/MDXComponents';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
-import { 
-  Req, 
-  Opt, 
-  Cnd, 
-  NA, 
-  Supported, 
-  Unsupported, 
-  Yes, 
-  No, 
-  FieldRequirementsLegend,
-  SupportStatusLegend
-} from '@site/src/components/FieldRequirements';
 import FlowMap from '@site/src/components/FlowMap';
 import Term from '@site/src/components/Term';
 import TableTip from '@site/src/components/TableTip';
-import {
-  InShort,
-  DoAvoid,
-  Do,
-  Avoid,
-  TourStops,
-  TourStop,
-  TypeLegend,
-  ProductDoors,
-  ProductDoor,
-  Shortcuts,
-  Shortcut,
-  LearningPath,
-} from '@site/src/components/Lesson';
 import DataModel from '@site/src/components/DataModel';
-import {
-  Parties,
-  Party,
-  UserConsent,
-  Surfaces,
-  SurfaceGroup,
-  Surface,
-  Environments,
-  Environment,
-  NextDoors,
-  NextDoor,
-  NextLink,
-} from '@site/src/components/HowSwanWorks';
-import {
-  QuestionCards,
-  QuestionCard,
-  PartnerModel,
-  ModelParty,
-  Contract,
-  Rates,
-  Rate,
-  Commitments,
-  Commitment,
-  Operations,
-  Operation,
-  CountryStep,
-  CountryOption,
-} from '@site/src/components/BecomePartner';
-import {
-  CoverageMap,
-  FeatureLines,
-  FeatureLine,
-  CoverageTable,
-  Available,
-  Eligible,
-  Ineligible,
-  AddressExample,
-  AddressLine,
-} from '@site/src/components/CountryCoverage';
-import {
-  ReadingNotes,
-  NoteCards,
-  Note,
-  RestrictedActivities,
-  ActivityGroup,
-  ActivityCategory,
-} from '@site/src/components/RestrictedBusinesses';
-import {
-  PartDoors,
-  PartDoor,
-  LicenseCard,
-  LicenseFact,
-  Roles,
-  Role,
-  StatusCards,
-  StatusCard,
-} from '@site/src/components/LicenseStatus';
-import {
-  OriasCard,
-  OriasFact,
-  SwanHelp,
-  Waits,
-  Wait,
-  Lanes,
-  LaneStep,
-  ProofDocs,
-  ProofDoc,
-  ProofRoutes,
-  ProofRoute,
-  StepSide,
-  StepText,
-  Shot,
-  Answers,
-  Answer,
-  Moments,
-  Moment,
-  HelpLine,
-  FillIn,
-  Blank,
-} from '@site/src/components/OriasRegistration';
-import {
-  RuleSets,
-  RuleSet,
-  Mentions,
-  Mention,
-  TellUsers,
-  Tell,
-  Limits,
-  Limit,
-  Allowed,
-  Wordings,
-  Wording,
-  Abilities,
-  Ability,
-  OfferExample,
-  OfferNote,
-} from '@site/src/components/BrandRules';
-import {
-  Protects,
-  Protect,
-  Situations,
-  Situation,
-  LinkBox,
-  FactCards,
-  FactCard,
-  InEurope,
-  InEuropeFact,
-  AccessTeams,
-  KeepFor,
-} from '@site/src/components/Protections';
+import * as FieldRequirements from '@site/src/components/FieldRequirements';
+import * as Lesson from '@site/src/components/Lesson';
+import * as blocks from '@site/src/components/blocks';
+import * as HowSwanWorks from '@site/src/components/HowSwanWorks';
+import * as BecomePartner from '@site/src/components/BecomePartner';
+import * as CountryCoverage from '@site/src/components/CountryCoverage';
+import * as RestrictedBusinesses from '@site/src/components/RestrictedBusinesses';
+import * as LicenseStatus from '@site/src/components/LicenseStatus';
+import * as OriasRegistration from '@site/src/components/OriasRegistration';
+import * as BrandRules from '@site/src/components/BrandRules';
+import * as Protections from '@site/src/components/Protections';
 
+// What a page can write without an import. A file taken whole (`import * as`)
+// registers every one of its exports under the export's own name: such a file
+// exports blocks only, its helpers stay private or live in
+// src/components/blocks/parts.jsx. So a new block is listed once, where it is
+// written. It also needs a renderer in plugins/md-mirror/blocks/: `yarn test`
+// fails while one is missing, or while two files export the same name.
 export default {
-  // Re-use the default mapping
   ...MDXComponents,
-  // Swan custom components
-  Req,
-  Opt,
-  Cnd,
-  NA,
-  Supported,
-  Unsupported,
-  Yes,
-  No,
-  FieldRequirementsLegend,
-  SupportStatusLegend,
   Tabs,
   TabItem,
   FlowMap,
   Term,
   TableTip,
-  // DOC-1884: Developer resources lesson blocks
-  InShort,
-  DoAvoid,
-  Do,
-  Avoid,
-  TourStops,
-  TourStop,
-  TypeLegend,
-  ProductDoors,
-  ProductDoor,
-  Shortcuts,
-  Shortcut,
-  LearningPath,
+  // Badges and legends of the resource tables
+  ...FieldRequirements,
+  // DOC-1884: the blocks of a Developer resources lesson
+  ...Lesson,
   // DOC-1883: the linked data model diagram of How Swan works
   DataModel,
-  // DOC-1883: the blocks of How Swan works
-  Parties,
-  Party,
-  UserConsent,
-  Surfaces,
-  SurfaceGroup,
-  Surface,
-  Environments,
-  Environment,
-  NextDoors,
-  NextDoor,
-  NextLink,
-  // DOC-1883: the blocks of Become a partner
-  QuestionCards,
-  QuestionCard,
-  PartnerModel,
-  ModelParty,
-  Contract,
-  Rates,
-  Rate,
-  Commitments,
-  Commitment,
-  Operations,
-  Operation,
-  CountryStep,
-  CountryOption,
-  // DOC-1883: the blocks of Country coverage
-  CoverageMap,
-  FeatureLines,
-  FeatureLine,
-  CoverageTable,
-  Available,
-  Eligible,
-  Ineligible,
-  AddressExample,
-  AddressLine,
-  // DOC-1883: the blocks of Restricted businesses
-  ReadingNotes,
-  NoteCards,
-  Note,
-  RestrictedActivities,
-  ActivityGroup,
-  ActivityCategory,
-  // DOC-1883: the blocks of License and regulatory status
-  PartDoors,
-  PartDoor,
-  LicenseCard,
-  LicenseFact,
-  Roles,
-  Role,
-  StatusCards,
-  StatusCard,
-  // DOC-1883: the blocks of Orias registration
-  OriasCard,
-  OriasFact,
-  SwanHelp,
-  Waits,
-  Wait,
-  Lanes,
-  LaneStep,
-  ProofDocs,
-  ProofDoc,
-  ProofRoutes,
-  ProofRoute,
-  StepSide,
-  StepText,
-  Shot,
-  Answers,
-  Answer,
-  Moments,
-  Moment,
-  HelpLine,
-  FillIn,
-  Blank,
-  // DOC-1883: the blocks of Brand and communication rules
-  RuleSets,
-  RuleSet,
-  Mentions,
-  Mention,
-  TellUsers,
-  Tell,
-  Limits,
-  Limit,
-  Allowed,
-  Wordings,
-  Wording,
-  Abilities,
-  Ability,
-  OfferExample,
-  OfferNote,
-  // DOC-1883: the blocks of Protections and of Data protection
-  Protects,
-  Protect,
-  Situations,
-  Situation,
-  LinkBox,
-  FactCards,
-  FactCard,
-  InEurope,
-  InEuropeFact,
-  AccessTeams,
-  KeepFor,
+  // DOC-1883: the blocks more than one page draws, then the ones of each page
+  ...blocks,
+  ...HowSwanWorks,
+  ...BecomePartner,
+  ...CountryCoverage,
+  ...RestrictedBusinesses,
+  ...LicenseStatus,
+  ...OriasRegistration,
+  ...BrandRules,
+  ...Protections,
 };

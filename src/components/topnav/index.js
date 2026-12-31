@@ -4,6 +4,7 @@ import Link from "@docusaurus/Link";
 import { useLocation } from "@docusaurus/router";
 import useIsomorphicLayoutEffect from "@docusaurus/useIsomorphicLayoutEffect";
 import { useNavbarMobileSidebar } from "@docusaurus/theme-common/internal";
+import { lessMotion as still } from "@site/src/lessMotion";
 
 // Shared behaviour of the top nav (DOC-1834), used by SectionDropdown and
 // DevelopersDropdown:
@@ -26,7 +27,6 @@ const JOIN = 10; // px: the overlap of the two parts of a split surface, and the
 const IN_MS = 250; // ms: the line under the label opens into the panel (ia-topnav.css: .is-in, ia-tn-line-in)
 const OUT_MS = 180; // ms: the panel closes back into the line (ia-topnav.css: .is-out, ia-tn-line-out)
 // A reader who asks for less motion gets an instant panel.
-const still = () => typeof window === "undefined" || !window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export const norm = (s) => {
   let r = String(s || "").trim();

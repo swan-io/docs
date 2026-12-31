@@ -673,6 +673,87 @@ describe("badge mappings", () => {
     expect(out).not.toMatch(/<(ProtectionArea|AreaFact|FakeAddress|Goal|StepCard|Channel|EmailDraft|Recover)/);
   });
 
+  it("renders the blocks of Common types of fraud", () => {
+    const out = render(
+      [
+        "<FraudDoors>",
+        '<FraudDoor tone="cards" icon="card" title="Card" to="#card">They steal cards</FraudDoor>',
+        "</FraudDoors>",
+        "",
+        "<SideBySide>",
+        "",
+        "### Warning signs {#signs}",
+        "",
+        "<Signs>",
+        "",
+        "- A sign",
+        "",
+        "A note.",
+        "",
+        "</Signs>",
+        "",
+        "### Example {#example}",
+        "",
+        '<Story icon="call">',
+        "",
+        "A user receives a call.",
+        "",
+        "<WhatToDo>Hang up.</WhatToDo>",
+        "",
+        "</Story>",
+        "",
+        "</SideBySide>",
+        "",
+        '<NeverAsk title="Never">',
+        "",
+        "- A code",
+        "",
+        "</NeverAsk>",
+        "",
+        "<ContactNames>",
+        '<ContactName icon="mail" title="Phishing">Email</ContactName>',
+        '<Technique icon="user" title="Spoofing" note="All use it.">Fake sender</Technique>',
+        "</ContactNames>",
+        "",
+        "<AttackSteps>",
+        '<AttackStep by="user">A click.</AttackStep>',
+        '<AttackStep by="fraudster">A call.</AttackStep>',
+        "</AttackSteps>",
+        "",
+        "<AccessFlow>",
+        '<AccessSide urgent title="They can:">',
+        '<AreaFact icon="pay">Make **payments**</AreaFact>',
+        "</AccessSide>",
+        "</AccessFlow>",
+        "",
+        "<FakeEmail>",
+        "",
+        "Subject: <RedFlag>Urgent</RedFlag> matter",
+        "",
+        "Pay <RedFlag>now</RedFlag>.",
+        "",
+        "<WhatToDo>Don't reply.</WhatToDo>",
+        "",
+        "</FakeEmail>",
+        "",
+        '<Tips title="Tips">',
+        "",
+        "- One tip.",
+        "",
+        "</Tips>",
+      ].join("\n")
+    );
+    expect(out).toContain("- [Card](#card): They steal cards");
+    expect(out).toContain("### Warning signs\n\n- A sign\n\nA note.\n\n### Example\n\nA user receives a call.\n\nHang up.");
+    expect(out).toContain("**Never**\n\n- A code");
+    expect(out).toMatch(/[-*] \*\*Phishing\*\*: Email\n[-*] \*\*Spoofing\*\*: Fake sender\n\nAll use it\./);
+    expect(out).toContain("1. A click.\n2. A call.");
+    expect(out).toMatch(/They can:\n\n[-*] Make \*\*payments\*\*/);
+    expect(out).toContain("> Subject: Urgent matter\n>\n> Pay now.\n\nDon't reply.");
+    expect(out).toContain("**Tips**\n\n- One tip.");
+    expect(out).not.toMatch(/<[A-Z]/);
+  });
+
   it("has an outline for every country of the coverage map", () => {
     const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../src/components/CountryCoverage/${f}.json`, import.meta.url), "utf8"));
     const codes = read("countries").map((c) => c.code).sort();

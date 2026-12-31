@@ -1401,3 +1401,12 @@ The user, on a capture of the "Partial authorization options" table of `build/ev
 - **Found and left:** at 1024 px wide, the audience tag of the right rail makes pages scroll sideways by 59 px. It was there before, on the three pages measured (Fraud obligations, Data protection, Common types of fraud).
 - **Checks:** `yarn test` 62 of 62, `yarn build` exit 0, docs-check 0 error and 0 warning; no other page's Markdown copy changed; Chrome on the built page at eight widths from 320 to 1440 px in light, 1440 in dark; both copy buttons and the keyboard focus. Not checked: Safari, Firefox, a real phone.
 - **Files:** `docs/get-started/become-a-partner/protections/fraud-obligations.mdx`, `docs/get-started/become-a-partner/partials/_report-fraud.mdx`, `src/components/Protections/index.jsx`, `src/components/OriasRegistration/index.jsx`, `src/components/blocks/`, `src/css/ia-how.css`, `plugins/md-mirror/`, `MIGRATION-MANIFEST.md`, this file.
+
+### Common types of fraud, redrawn (31 December 2026, DOC-1883, the user's picks)
+
+- **The ask:** ten questions on a private pick page. The line: `{"ticket":"DOC-1883","scope":"fraud-types","round":1,"letters":"1B 2C 3B 4C 5B 6B 7C 8B 9A 10C"}`.
+- **What was built:** eight doors, one per type and one to the report section; the tricks as rows, twice; the warning signs beside the example, with what to do at its end; what an institution never asks, in red; the tips in green, seven times; phishing, vishing, and smishing over the spoofing they share; the combined attack with the user on one side and the fraudster on the other; the ways into an account, then the damage; the CEO's email with its warning signs marked. The three invoice frauds stay a list.
+- **Words:** no word of the page lost (compared on the built page). New: the lines of the doors, taken from the sections, and the labels "The user" and "The fraudster". The sentence on what fraudsters do once connected is now a list.
+- **Anchors:** all kept, and the table of contents is the same. None new.
+- **Checks:** `yarn test` 63 of 63, `yarn build` exit 0, docs-check 0 error and 0 warning; no other page's Markdown copy changed; Chrome on the built page at seven widths from 320 to 1440 px in light, 1440 in dark. Not checked: Safari, Firefox, a real phone.
+- **Files:** `docs/get-started/become-a-partner/protections/fraud-types.mdx`, `src/components/Protections/index.jsx`, `src/css/ia-how.css`, `plugins/md-mirror/`, `MIGRATION-MANIFEST.md`, this file.

@@ -1,5 +1,5 @@
-import { asBlocks, asInline, attr, inlineCode, link, list, paragraph, strong, text } from "../mdast.mjs";
-import { door, rows, unwrap } from "./shapes.mjs";
+import { asBlocks, asInline, attr, blockquote, inlineCode, link, list, paragraph, strong, text } from "../mdast.mjs";
+import { door, rows, section, unwrap } from "./shapes.mjs";
 
 // "**Title**: content", as a row.
 const titled = (node, k) => [strong([text(attr(node, "title"))]), text(": "), ...k.body(node)];
@@ -8,7 +8,8 @@ const fakes = (node) =>
   attr(node, "fakes").replace(/[[\]]/g, "").split(", ").flatMap((fake, i) => [...(i ? [text(" or ")] : []), inlineCode(fake)]);
 
 // DOC-1883: the blocks of Protections, of Data protection, of Financial
-// protections, and of Fraud obligations (src/components/Protections).
+// protections, of Fraud obligations, and of Common types of fraud
+// (src/components/Protections).
 export default {
   Protects: unwrap,
   // An area -> "**Title**:", then its list; the overlap -> one sentence.
@@ -60,7 +61,7 @@ export default {
   LanguageLinks: unwrap,
   StepCards: rows(["StepCard"], { ordered: true }),
   StepCard: (node, k) => asInline(k.body(node)),
-  NeverAsk: unwrap,
+  NeverAsk: (node, k) => (attr(node, "title") ? section : unwrap)(node, k),
   Channels: rows(["Channel"]),
   // "**Situation**: what to do". The text links to the channel already, so the button is left out.
   Channel: (node, k) => {
@@ -75,4 +76,27 @@ export default {
   Recovery: (node, k) => asInline([...titled(node, k), text(` ${attr(node, "tag")}.`)]),
   WhatToSay: rows(["SayLine"]),
   SayLine: (node, k) => asInline(k.body(node)),
+
+  FraudDoors: rows(["FraudDoor"]),
+  FraudDoor: door,
+  Tricks: rows(["Trick"]),
+  Trick: (node, k) => asInline(titled(node, k)),
+  SideBySide: unwrap,
+  Signs: unwrap,
+  Story: unwrap,
+  WhatToDo: (node, k) => asBlocks([paragraph(k.body(node))]),
+  Tips: section,
+  // The channels and the technique as one list, then the note on the technique.
+  ContactNames: (node, k) =>
+    asBlocks([k.rows(node, ["ContactName", "Technique"]), ...k.find(node, ["Technique"]).map((t) => paragraph([text(attr(t, "note"))]))]),
+  ContactName: (node, k) => asInline(titled(node, k)),
+  Technique: (node, k) => asInline(titled(node, k)),
+  AttackSteps: rows(["AttackStep"], { ordered: true }),
+  AttackStep: (node, k) => asInline(k.body(node)),
+  AccessFlow: unwrap,
+  AccessSide: (node, k) => asBlocks([paragraph([text(attr(node, "title"))]), k.rows(node, ["AreaFact"])]),
+  // The email as a quote, then what to do.
+  FakeEmail: (node, k) =>
+    asBlocks([blockquote(k.flow(k.rest(node, ["WhatToDo"]))), ...k.find(node, ["WhatToDo"]).flatMap((todo) => k.render(todo).blocks)]),
+  RedFlag: (node, k) => asInline(k.body(node)),
 };

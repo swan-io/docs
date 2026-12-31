@@ -1,7 +1,7 @@
 import React, { useRef } from "react";
 import Link from "@docusaurus/Link";
 import Icon from "@site/src/components/blocks/icons";
-import { Block, CopyButton, GoLink, IconTile, PartyCard, elements, group } from "@site/src/components/blocks/parts";
+import { Block, CopyButton, GoLink, IconLine, IconTile, PartyCard, elements, group } from "@site/src/components/blocks/parts";
 
 // DOC-1883: the blocks of /get-started/become-a-partner/protections. The words stay in the
 // page; these components only draw them:
@@ -36,7 +36,19 @@ import { Block, CopyButton, GoLink, IconTile, PartyCard, elements, group } from 
 //   <EmailDraft to>list</EmailDraft>
 //   <Recoveries><Recovery tone icon title tag>text</Recovery></Recoveries>
 //   <WhatToSay><SayLine kind="do | never">line</SayLine></WhatToSay>
-// and <LanguageLinks>list of links</LanguageLinks>, of the partial it shares with Common types of fraud.
+// and <LanguageLinks>list of links</LanguageLinks>, of the partial it shares with Common types of fraud,
+// and the ones of that page:
+//   <FraudDoors><FraudDoor tone icon title to="#section" urgent>line</FraudDoor></FraudDoors>
+//   <Tricks><Trick icon title>text</Trick></Tricks>
+//   <SideBySide>### Warning signs, <Signs>, ### Example, <Story></SideBySide>
+//   <Signs>a list, then a note</Signs>
+//   <Story icon>paragraphs, then <WhatToDo>what to do</WhatToDo></Story>
+//   <Tips title>a list, then a note</Tips>
+//   <NeverAsk title>, the same block with one line per thing
+//   <ContactNames><ContactName icon title>channel</ContactName>, then <Technique icon title note>line</Technique></ContactNames>
+//   <AttackSteps><AttackStep by="user | fraudster">step</AttackStep></AttackSteps>
+//   <AccessFlow><AccessSide urgent title><AreaFact icon>line</AreaFact></AccessSide></AccessFlow>
+//   <FakeEmail>the subject, the paragraphs with <RedFlag>words</RedFlag>, then <WhatToDo></FakeEmail>
 // Protections, Data protection, and Fraud obligations also draw blocks of src/components/blocks.
 // Every one has a renderer in plugins/md-mirror/blocks/Protections.mjs. The
 // styles are in src/css/ia-how.css, with the ones of How Swan works.
@@ -264,8 +276,10 @@ export function StepCard({ n, icon, urgent, children }) {
     </li>
   );
 }
-// A sentence, then the list of what never to ask for.
-export const NeverAsk = group("fo-never fo-urgent");
+// A sentence, then the list of what never to ask for: chips, or one line each under a title.
+export function NeverAsk({ title, children }) {
+  return <Block grid={title ? "ft-list ft-never fo-urgent" : "fo-never fo-urgent"}>{title && <b>{title}</b>}{children}</Block>;
+}
 
 // ---------- the channel that matches the situation ----------
 export const Channels = group("hw-three");
@@ -311,3 +325,93 @@ export const WhatToSay = group("fo-say");
 export function SayLine({ kind, children }) {
   return <div className={`br--${kind === "never" ? "cant" : "can"}`}><Icon name={kind === "never" ? "cross" : "check"} /><span>{children}</span></div>;
 }
+
+// ---------- the types of fraud: a door to each ----------
+export const FraudDoors = group("ls-two");
+export function FraudDoor({ tone, icon, title, to, urgent, children }) {
+  return (
+    <Link className={`ft-door ${urgent ? "fo-urgent" : `hw-a--${tone}`}`} to={to}>
+      <IconTile name={icon} size="s" />
+      <span><b>{title}</b><small>{children}</small></span>
+    </Link>
+  );
+}
+
+// ---------- how a fraud works, one row per trick ----------
+export const Tricks = group("ft-rows");
+export const Trick = ({ icon, title, children }) => <IconLine icon={icon} title={title}>{children}</IconLine>;
+
+// ---------- the warning signs beside an example; what to do ends the example ----------
+// The headings stay in the page, so the table of contents and their anchors work.
+export const SideBySide = group("ft-side");
+export const Signs = group("ft-list ft-signs");
+export const WhatToDo = ({ children }) => <div className="ft-do"><Icon name="check" /><div>{children}</div></div>;
+// The children of a block, without what to do, then what to do.
+const withAction = (children) => {
+  const parts = elements(children);
+  return [parts.filter((c) => c.type !== WhatToDo), parts.filter((c) => c.type === WhatToDo)];
+};
+export function Story({ icon, children }) {
+  const [story, action] = withAction(children);
+  return (
+    <Block grid="ft-story">
+      <div className="ft-story__t"><IconTile name={icon} size="s" /><div>{story}</div></div>
+      {action}
+    </Block>
+  );
+}
+export function Tips({ title, children }) {
+  return (
+    <Block grid="ft-list ft-tips">
+      <div className="ft-tips__h"><IconTile name="shield" size="s" /><b>{title}</b></div>
+      {children}
+    </Block>
+  );
+}
+
+// ---------- three ways to make contact, and the technique all three use ----------
+export function ContactNames({ children }) {
+  return (
+    <Block>
+      <div className="hw-three">{elements(children, ContactName)}</div>
+      {elements(children, Technique)}
+    </Block>
+  );
+}
+export function ContactName({ icon, title, children }) {
+  return <div className="hw-party ft-name hw-a--users"><IconTile name={icon} /><b>{title}</b><div className="hw-party__d">{children}</div></div>;
+}
+export function Technique({ icon, title, note, children }) {
+  return <div className="ft-tech fo-urgent"><IconTile name={icon} size="s" /><div><b>{title}</b><div>{children}</div><small>{note}</small></div></div>;
+}
+
+// ---------- an attack, step by step: the user on one side, the fraudster on the other ----------
+export function AttackSteps({ children }) {
+  return (
+    <Block grid="ft-lanes">
+      <div className="ft-lanes__h">
+        <span className="hw-a--users"><Icon name="user" />The user</span>
+        <span className="fo-urgent"><Icon name="warn" />The fraudster</span>
+      </div>
+      <ol>{children}</ol>
+    </Block>
+  );
+}
+export const AttackStep = ({ by, children }) => <li className={by === "fraudster" ? "is-them fo-urgent" : "hw-a--users"}><div>{children}</div></li>;
+
+// ---------- the ways in, then the damage ----------
+export const AccessFlow = group("ft-flow");
+export const AccessSide = ({ title, urgent, children }) => <div className={urgent ? "fo-urgent" : "hw-a--users"}><b>{title}</b>{children}</div>;
+
+// ---------- a fraudulent email, its warning signs marked ----------
+export function FakeEmail({ children }) {
+  const [[subject, ...body], action] = withAction(children);
+  return (
+    <Block grid="ft-mail">
+      <div className="ft-mail__h"><Icon name="mail" />{subject}</div>
+      <div className="ft-mail__b">{body}</div>
+      {action}
+    </Block>
+  );
+}
+export const RedFlag = ({ children }) => <mark className="ft-flag">{children}</mark>;
